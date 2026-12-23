@@ -1,0 +1,63 @@
+# Solution and build files
+
+Run every `dotnet` command from the repository root. The files below make that work without arguments.
+
+| File | Purpose |
+| --- | --- |
+| [KingdomZombies.slnx](../../KingdomZombies.slnx) | The solution with every project. Open it in the IDE |
+| [global.json](../../global.json) | The .NET SDK version, and Microsoft.Testing.Platform as the runner behind `dotnet test` |
+| [nuget.config](../../nuget.config) | The one package source, nuget.org |
+| [Directory.Build.props](../../Directory.Build.props) | Settings every project inherits: target framework, language version, nullable, analyzers and [strict mode](../code/rules.md#strict-mode) |
+| [Directory.Packages.props](../../Directory.Packages.props) | Every package version, and the analyzers every project gets |
+| [Directory.Build.targets](../../Directory.Build.targets) | Attaches the [banned API lists](../../build/README.md) |
+| [tests/Directory.Build.props](../../tests/Directory.Build.props) | Turns every project in `tests/` whose name ends in `.Tests` into an xUnit test program with Shouldly |
+| [.editorconfig](../../.editorconfig) | The [code rules](../code/rules.md) |
+
+Because of these files, a project file holds only its references.
+
+## Add a source project
+
+1. Create `src/KingdomZombies.<Name>/KingdomZombies.<Name>.csproj`:
+
+   ```xml
+   <Project Sdk="Microsoft.NET.Sdk">
+     <ItemGroup>
+       <ProjectReference Include="../KingdomZombies.Core/KingdomZombies.Core.csproj" />
+     </ItemGroup>
+   </Project>
+   ```
+
+2. Add it to the solution: `dotnet sln add src/KingdomZombies.<Name>`.
+3. Write `README.md` in the project folder: what belongs in the project and what it may reference. Link it from the [architecture index](README.md).
+4. Reference the project from each project that uses it, and add it to the [layers page](layers.md).
+5. Add its test project.
+
+## Add a test project
+
+1. Create `tests/KingdomZombies.<Name>.Tests/KingdomZombies.<Name>.Tests.csproj`. The name must end in `.Tests`:
+
+   ```xml
+   <Project Sdk="Microsoft.NET.Sdk">
+     <ItemGroup>
+       <ProjectReference Include="../../src/KingdomZombies.<Name>/KingdomZombies.<Name>.csproj" />
+     </ItemGroup>
+   </Project>
+   ```
+
+2. Add it to the solution: `dotnet sln add tests/KingdomZombies.<Name>.Tests`.
+3. Add a row to the table in the [testing index](../testing/README.md).
+
+## Add a package
+
+1. Add `<PackageVersion Include="..." Version="..." />` to [Directory.Packages.props](../../Directory.Packages.props).
+2. Add `<PackageReference Include="..." />` without a version to the project that uses it.
+
+Core takes no packages: an [architecture test](../../tests/KingdomZombies.Conventions.Tests/ArchitectureTests.cs) fails if it does.
+
+## Godot and the solution
+
+- The Godot project is [src/KingdomZombies.Game](../../src/KingdomZombies.Game/README.md). Its `project.godot` sets `dotnet/project/solution_directory` to the repository root, so Godot finds `KingdomZombies.slnx`.
+- Godot builds the game project and the projects it references when you press Play. A `dotnet build` from the root produces the same output.
+- The engine version is the `Godot.NET.Sdk` version in [KingdomZombies.Game.csproj](../../src/KingdomZombies.Game/KingdomZombies.Game.csproj). It must equal the version of the Godot editor you run.
+
+To move to a new Godot version, change it in three places in one pull request: the project file, `GODOT_VERSION` and the archive checksum in the [CI workflow](../../.github/workflows/checks.yml), and the [setup page](../workflow/setup.md).

@@ -17,9 +17,9 @@ public sealed class DocumentationTests
     private const string AgentGuide = "AGENTS.md";
     private const string ClaudeGuide = "CLAUDE.md";
 
-    // About 4 characters make one token: an index costs at most ~1,250 tokens, any other page ~3,000.
-    private const int IndexCharacterBudget = 5_000;
-    private const int PageCharacterBudget = 12_000;
+    // About 4 characters make one token: an index costs at most ~1,000 tokens, any other page ~2,000.
+    private const int IndexCharacterBudget = 4_000;
+    private const int PageCharacterBudget = 8_000;
 
     [Fact]
     public void ClaudeGuide_ImportsAgentGuide()

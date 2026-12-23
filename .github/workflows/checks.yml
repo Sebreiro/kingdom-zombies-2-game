@@ -1,0 +1,64 @@
+name: Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Format, build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DOTNET_NOLOGO: '1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      # The Godot version equals the Godot.NET.Sdk version in src/KingdomZombies.Game/KingdomZombies.Game.csproj.
+      # The checksum is the line for this archive in SHA512-SUMS.txt of the same release.
+      GODOT_VERSION: 4.7.2
+      GODOT_SHA512: 1855960b27ee3ef5e66e5e228cced69d55637b24334a7411162687dcd077d8f9f645348cdb8eae984bec8135d49ed855a1e3a16476786b8bce60774fd8402d13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore Godot from the cache
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/godot
+          key: godot-${{ env.GODOT_VERSION }}-mono-linux-x86_64
+
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          archive="Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64.zip"
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/$archive"
+          echo "${GODOT_SHA512}  $RUNNER_TEMP/$archive" | sha512sum --check --strict
+          unzip -q "$RUNNER_TEMP/$archive" -d "$RUNNER_TEMP/godot"
+
+      - name: Point the engine tests at Godot
+        run: |
+          godot="$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64"
+          test -x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+
+      - name: Check formatting
+        run: dotnet format --verify-no-changes
+
+      - name: Build and test
+        run: dotnet test -p:Strict=true

@@ -1,0 +1,50 @@
+# Engine tests
+
+An engine test starts the Godot editor binary without a window on the real game project, waits for it to exit and checks what it printed. The tests live in [KingdomZombies.Game.Tests](../../tests/KingdomZombies.Game.Tests) and run with every `dotnet test`.
+
+## When to write one
+
+Write an engine test for what only the engine can prove:
+
+- the project imports and the main scene starts without an error
+- a scene loads with its scripts and resources attached
+
+Everything else is cheaper as a unit test in Core or Application. An engine test starts a process and takes seconds, so keep them few.
+
+## How Godot is found
+
+[GodotExecutable](../../tests/KingdomZombies.Game.Tests/Engine/GodotExecutable.cs) looks in this order:
+
+1. The `GODOT` environment variable: the full path of the Godot .NET executable.
+2. `PATH`: a file named `godot`, `godot4` or `godot-4` (with `.exe` on Windows).
+
+On a machine without Godot the engine tests are skipped, and the skip message says how to set it up. In CI they never skip: a missing engine fails the run. [Setup](../workflow/setup.md#godot) says which Godot to install.
+
+## Write one
+
+```csharp
+public sealed class GameBootTests
+{
+    [EngineFact]
+    public async Task MainScene_RunHeadless_StartsWithoutErrors()
+    {
+        GodotRun run = await GodotRunner.RunAsync(["--quit-after", "10"], TestContext.Current.CancellationToken);
+
+        run.ErrorLines.ShouldBeEmpty(run.Transcript);
+        run.ExitCode.ShouldBe(0, run.Transcript);
+        run.Output.ShouldContain("KingdomZombies started");
+    }
+}
+```
+
+- Mark the test with `[EngineFact]` instead of `[Fact]`. It handles the skip.
+- [GodotRunner](../../tests/KingdomZombies.Game.Tests/Engine/GodotRunner.cs) runs `godot --headless --path <game project>` with your arguments. `--quit-after 10` ends the game after ten frames; the first argument can also be a scene path.
+- [GodotRun](../../tests/KingdomZombies.Game.Tests/Engine/GodotRun.cs) holds the exit code, the output and `ErrorLines`: every line Godot printed as an error.
+- Pass `run.Transcript` as the message, so a failure shows everything Godot printed.
+
+## What happens around the test
+
+- The game project is built first. The test project references it for build order only; Godot loads the Debug build.
+- [GameProjectImport](../../tests/KingdomZombies.Game.Tests/Engine/GameProjectImport.cs) runs `godot --headless --import` once before the first test, as opening the editor would. A fresh checkout has no import cache.
+- Engine tests run one at a time, because they share the project folder. [AssemblySetup.cs](../../tests/KingdomZombies.Game.Tests/AssemblySetup.cs) sets both.
+- A Godot process that has not exited after five minutes is stopped and the test fails.
