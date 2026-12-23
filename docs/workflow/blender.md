@@ -46,6 +46,19 @@ With Blender open, ask the agent: "List the objects in the open Blender scene." 
 - **A minimized Blender does not redraw.** The screenshot tools then return the last frame Blender drew, not the scene as it is. Keep the window visible, or ask for a render, which works off-screen.
 - **"Cannot connect to Blender".** Blender is closed, or the add-on's server is stopped: see step 4.
 
+## From Blender to the game
+
+A model goes into the game project as a binary glTF file (`.glb`), next to the scene that uses it. Godot imports that file by itself, so only the export needs Blender.
+
+The game holds no model yet. The way below was tried from start to end with a model that does not move and with an animated character.
+
+- **Scale and direction.** One unit is one metre, and the origin of a model is on the ground. A model faces -Y in Blender, which is +Z in Godot.
+- **Export.** Build the model in its own collection and export that collection with Blender's glTF exporter, `bpy.ops.export_scene.gltf`: format `GLB`, Y up, and the model's own object as the origin of the file (`collection_center_mode="OBJECT_POSITION"`). Where the model stands in the Blender scene then does not matter.
+- **Animations.** An animation is a Blender action on the armature. The exporter writes the active action and each action that is stashed on an NLA track, one animation per action.
+- **Loops.** An action whose name ends in `-loop` loops in Godot, and Godot drops the ending: `walk-loop` plays as `walk`.
+- **Check the options.** The API pages the MCP server searches can describe another Blender version. Ask the running Blender which options an operator has: `bpy.ops.export_scene.gltf.get_rna_type().properties`.
+- **Import.** A test run imports a new model and writes its `.import` file: the [game project](../../src/KingdomZombies.Game/README.md#working-in-this-project) says what to commit.
+
 ## Claude desktop app on Windows
 
 The Claude desktop app is a packaged Windows app. Windows redirects what the app and the programs it starts write under `AppData` into storage that belongs to the app. uv keeps its Python under `AppData` and links to it by its path, and that link points nowhere when the download happens inside the app. Step 2 downloads the Python from outside the app, into the real folder, where the app can read it.
