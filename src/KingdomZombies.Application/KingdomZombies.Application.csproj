@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Play sessions and the data the screen shows. Engine-free: see README.md in this folder. -->
+  <ItemGroup>
+    <ProjectReference Include="../KingdomZombies.Core/KingdomZombies.Core.csproj" />
+  </ItemGroup>
+</Project>

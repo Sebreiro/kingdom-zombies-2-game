@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Helpers shared by the test projects. It holds no tests. -->
+</Project>

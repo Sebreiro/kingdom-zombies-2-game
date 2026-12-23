@@ -1,0 +1,37 @@
+<Project>
+  <!-- Settings every project inherits. Code rules: docs/code/README.md. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <!-- Explicit usings: implicit System.IO and System.Threading names collide with Godot types such as FileAccess. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- A project states every project it uses; nothing arrives through another project. -->
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Run the .editorconfig style rules (IDExxxx) in every build, not only in the IDE. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- The unused-using rule (IDE0005) only runs in a build when documentation output is on. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591: documentation comments are written where they help, not on every public member. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      Strict mode turns every warning into an error. It is off by default, so the IDE and the Godot editor can run
+      unfinished code, and on in CI (GitHub Actions sets CI=true). Locally: dotnet test -p:Strict=true
+    -->
+    <Strict Condition="'$(Strict)' == '' and '$(CI)' == 'true'">true</Strict>
+    <Strict Condition="'$(Strict)' == ''">false</Strict>
+    <TreatWarningsAsErrors>$(Strict)</TreatWarningsAsErrors>
+    <MSBuildTreatWarningsAsErrors>$(Strict)</MSBuildTreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,13 @@
+P:System.DateTime.Now;Core is deterministic: time arrives as simulation ticks
+P:System.DateTime.UtcNow;Core is deterministic: time arrives as simulation ticks
+P:System.DateTime.Today;Core is deterministic: time arrives as simulation ticks
+P:System.DateTimeOffset.Now;Core is deterministic: time arrives as simulation ticks
+P:System.DateTimeOffset.UtcNow;Core is deterministic: time arrives as simulation ticks
+T:System.Diagnostics.Stopwatch;Core is deterministic: time arrives as simulation ticks
+P:System.Environment.TickCount;Core is deterministic: time arrives as simulation ticks
+P:System.Environment.TickCount64;Core is deterministic: time arrives as simulation ticks
+P:System.Random.Shared;Core is deterministic: take a seeded random source as an input
+M:System.Random.#ctor;Core is deterministic: pass the seed explicitly
+M:System.Guid.NewGuid;Core is deterministic: identities come from the simulation state
+T:System.IO.File;Core does no input or output: the caller passes the data in
+T:System.IO.Directory;Core does no input or output: the caller passes the data in

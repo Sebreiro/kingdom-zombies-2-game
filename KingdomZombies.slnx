@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KingdomZombies.Application/KingdomZombies.Application.csproj" />
+    <Project Path="src/KingdomZombies.Core/KingdomZombies.Core.csproj" />
+    <Project Path="src/KingdomZombies.Game/KingdomZombies.Game.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KingdomZombies.Application.Tests/KingdomZombies.Application.Tests.csproj" />
+    <Project Path="tests/KingdomZombies.Conventions.Tests/KingdomZombies.Conventions.Tests.csproj" />
+    <Project Path="tests/KingdomZombies.Core.Tests/KingdomZombies.Core.Tests.csproj" />
+    <Project Path="tests/KingdomZombies.Game.Tests/KingdomZombies.Game.Tests.csproj" />
+    <Project Path="tests/KingdomZombies.Testing/KingdomZombies.Testing.csproj" />
+  </Folder>
+</Solution>

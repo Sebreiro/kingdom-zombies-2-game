@@ -1,0 +1,1 @@
+T:Xunit.Assert;Use Shouldly assertions (value.ShouldBe(expected)) so every test reads the same way

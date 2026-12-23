@@ -1,0 +1,4 @@
+M:System.Threading.Thread.Sleep(System.Int32);Blocks the frame. Use a timer or await
+M:System.Threading.Thread.Sleep(System.TimeSpan);Blocks the frame. Use a timer or await
+M:System.Threading.Tasks.Task.Wait;Blocks the frame and can deadlock. Use await
+P:System.Threading.Tasks.Task`1.Result;Blocks the frame and can deadlock. Use await

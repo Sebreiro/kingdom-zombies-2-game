@@ -1,0 +1,12 @@
+<Project>
+  <!-- Banned API lists (rule RS0030). build/README.md says which list covers which projects. -->
+  <ItemGroup Condition="'$(IsTestProject)' != 'true'">
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)build/BannedSymbols.txt" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'KingdomZombies.Core'">
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)build/BannedSymbols.Core.txt" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)build/BannedSymbols.Tests.txt" />
+  </ItemGroup>
+</Project>
