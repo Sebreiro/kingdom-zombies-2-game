@@ -44,8 +44,10 @@ dotnet_diagnostic.IDE0005.severity = warning
 # ---- Namespaces: file-scoped, equal to the folder path ----
 csharp_style_namespace_declarations = file_scoped
 dotnet_diagnostic.IDE0161.severity = warning
+# The IDE suggests the namespace fix. A test in SourceFileTests enforces it instead of the build, because the
+# automatic fix of IDE0130 makes dotnet format crash.
 dotnet_style_namespace_match_folder = true
-dotnet_diagnostic.IDE0130.severity = warning
+dotnet_diagnostic.IDE0130.severity = suggestion
 
 # ---- Braces always; block bodies for methods, constructors, operators and local functions ----
 csharp_prefer_braces = true

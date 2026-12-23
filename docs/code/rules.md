@@ -8,7 +8,7 @@
 | Code quality, complexity, coupling | The .NET SDK analyzers, tuned in `.editorconfig` | `CA....` |
 | One type per file, sealed classes, method length and more | Meziantou.Analyzer, tuned in `.editorconfig` | `MA....` |
 | APIs a project may not call | The [banned API lists](../../build/README.md) | `RS0030` |
-| File length | [SourceFileTests](../../tests/KingdomZombies.Conventions.Tests/SourceFileTests.cs) | A failing test |
+| File length, namespace equal to the folder path | [SourceFileTests](../../tests/KingdomZombies.Conventions.Tests/SourceFileTests.cs) | A failing test |
 | Project references | [ArchitectureTests](../../tests/KingdomZombies.Conventions.Tests/ArchitectureTests.cs) | A failing test |
 
 A comment next to each rule in `.editorconfig` says what it asks for. Read that file for the exact values.
@@ -21,7 +21,7 @@ A comment next to each rule in `.editorconfig` says what it asks for. Read that 
 
 ## Fix a finding
 
-1. Run `dotnet format` from the repository root. It applies every rule that has an automatic fix: layout, usings, `var`, braces, namespaces, modifiers and more.
+1. Run `dotnet format` from the repository root. It applies every rule that has an automatic fix: layout, usings, `var`, braces, file-scoped namespaces, modifiers, `sealed` and more.
 2. Fix what is left by hand. These rules need a decision from you:
 
 | Finding | What to do |
@@ -30,7 +30,8 @@ A comment next to each rule in `.editorconfig` says what it asks for. Read that 
 | `CA1506` too many types used | Split the class by responsibility |
 | File over the line limit | Split the type. One file holds one idea |
 | `MA0048` type and file name differ | Rename the file, or move the second type to its own file |
-| `IDE0130` namespace and folder differ | Move the file, or use the IDE fix to change the namespace |
+| Namespace and folder differ (a failing test; the IDE shows it as suggestion `IDE0130`) | Move the file, or use the IDE fix to change the namespace |
+| `IDE1006` name breaks a naming rule | Rename it with the IDE's rename, so every use follows |
 | `CA1034` visible nested type | Make it private, or move it to its own file |
 | `RS0030` banned API | Use what the message names instead. The call is banned for a reason given in the list |
 
@@ -41,6 +42,8 @@ Strict mode turns every warning into an error. [Directory.Build.props](../../Dir
 - It is **off** in a normal build, so the IDE and the Godot editor can run code you have not finished.
 - It is **on** in CI, where the `CI` environment variable is `true`.
 - Turn it on yourself with `-p:Strict=true`. The gate does: `dotnet test -p:Strict=true`.
+
+Switching the mode recompiles every project, so a strict run never reuses the result of a normal build.
 
 A warning you leave behind fails the pull request. Run the gate before you push.
 
