@@ -1,6 +1,6 @@
 # Pull requests
 
-`main` changes only through pull requests. `main` always passes the [gate](checks.md).
+Change `main` only through a pull request, and merge only when CI is green. Then `main` always passes the [gate](checks.md).
 
 ## Steps
 
@@ -19,6 +19,15 @@ A reviewer should not need the conversation that produced the change. Write:
 - **What changed**: the main parts, in the order a reviewer should read them.
 - **How it was checked**: the commands you ran and their result.
 - **Decisions to look at**: choices the reviewer may want to question, with a link to the decision page if there is one.
+
+## What a review looks at
+
+The gate checks style, structure, references and links. A reviewer checks what it cannot:
+
+- The code is in the right project and follows the [conventions](../code/conventions.md).
+- New behavior has a test that fails without it.
+- Each [exemption](../code/rules.md#exemptions) has a reason that holds.
+- The pages the change touches are still true.
 
 ## Keep it reviewable
 

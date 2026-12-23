@@ -6,7 +6,7 @@ This page is the entry point of the documentation. Read it, then open only the p
 
 ## Rules for every task
 
-1. **Put code in the right project.** Game rules go in `KingdomZombies.Core`. Sessions and the data a screen shows go in `KingdomZombies.Application`. Only code that needs Godot goes in `KingdomZombies.Game`. The [layers page](docs/architecture/layers.md) has the placement table.
+1. **Put code in the right project.** Game rules go in `KingdomZombies.Core`. Sessions and the data a screen shows go in `KingdomZombies.Application`. Only code that needs Godot goes in `KingdomZombies.Game`. The [layers page](docs/architecture/layers.md) has the placement table. Inside a project, name types and folders by the [conventions](docs/code/conventions.md): no tool checks them.
 2. **Write the test with the code.** [Testing](docs/testing/README.md) says which test project it belongs in.
 3. **Run the gate before you call the work done.** From the repository root:
 
@@ -24,7 +24,7 @@ This page is the entry point of the documentation. Read it, then open only the p
 
 | Need | Read |
 | --- | --- |
-| The projects, what each may reference, where new code goes, why it is built this way | [Architecture](docs/architecture/README.md) |
+| The projects, what each may reference, where new code goes, adding a project or a package, the Godot version, why it is built this way | [Architecture](docs/architecture/README.md) |
 | The code rules, how to fix a finding, conventions no tool checks | [Code](docs/code/README.md) |
 | Which test to write, how to run one test, tests that start Godot | [Testing](docs/testing/README.md) |
 | Setting up a machine, the checks, branches and pull requests, writing documentation | [Workflow](docs/workflow/README.md) |

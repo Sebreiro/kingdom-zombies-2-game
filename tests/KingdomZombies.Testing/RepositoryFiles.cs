@@ -5,11 +5,14 @@ using System.Linq;
 
 namespace KingdomZombies.Testing;
 
-/// <summary>Finds the authored files of the checkout: build output, caches and tool folders are skipped.</summary>
+/// <summary>
+/// Finds the authored files of the checkout. Build output, caches, tool folders and Godot add-ons, which are other
+/// people's code, are skipped.
+/// </summary>
 public static class RepositoryFiles
 {
     private static readonly string[] _buildOutputFolders = ["bin", "obj"];
-    private static readonly string[] _toolFolders = ["TestResults", "node_modules"];
+    private static readonly string[] _foreignFolders = ["TestResults", "node_modules", "addons"];
 
     /// <summary>Returns the absolute paths of all authored files with the extension, for example ".md".</summary>
     public static IReadOnlyList<string> WithExtension(string extension, string folder = "")
@@ -54,7 +57,7 @@ public static class RepositoryFiles
         {
             string name = Path.GetFileName(child);
             bool isSkipped = name.StartsWith('.')
-                || _toolFolders.Contains(name, StringComparer.OrdinalIgnoreCase)
+                || _foreignFolders.Contains(name, StringComparer.OrdinalIgnoreCase)
                 || (isProjectFolder && _buildOutputFolders.Contains(name, StringComparer.OrdinalIgnoreCase));
             if (!isSkipped)
             {

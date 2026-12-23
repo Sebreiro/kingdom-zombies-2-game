@@ -14,6 +14,8 @@ dotnet test -p:Strict=true
 
 Both pass, or the work is not done. Report a failure as it is; do not weaken the check. [Code rules](../code/rules.md#fix-a-finding) says how to fix a finding.
 
+Read the summary of the test run: `skipped` must be 0. A skipped engine test means Godot was not found, so the engine was not tested. Say so when you report the result.
+
 `dotnet test` compiles the test projects and the projects they reference, and nothing else. [SolutionTests](../../tests/KingdomZombies.Conventions.Tests/SolutionTests.cs) fail when a project is missing from the solution or no test project references it, so the gate covers every project.
 
 ## Everyday commands
@@ -24,7 +26,9 @@ Both pass, or the work is not done. Report a failure as it is; do not weaken the
 | Run every test | `dotnet test` |
 | Run one project, class or test | See [writing tests](../testing/writing-tests.md#run-tests) |
 | Check formatting without changing files | `dotnet format --verify-no-changes` |
-| Start the game from a terminal | `godot --path src/KingdomZombies.Game` |
+| Start the game from a terminal | `dotnet build`, then `godot --path src/KingdomZombies.Game` |
+
+Godot started from a terminal runs the last build and does not compile, so build first. Use the name your Godot executable has. A fresh checkout must be imported once before it can run: open it in the editor, or run the tests.
 
 ## What CI runs
 

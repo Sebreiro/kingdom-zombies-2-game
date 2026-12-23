@@ -37,13 +37,13 @@ Each project holds one small class, and together they prove the chain from rules
 - [GameSession](../../src/KingdomZombies.Application/Sessions/GameSession.cs) in Application owns the simulation.
 - [Main](../../src/KingdomZombies.Game/Main.cs) in Game creates the session and steps it once per physics frame.
 
-They are a starting point. Change or replace them when the first real feature arrives.
+They are a starting point. Change or replace them when the first real feature arrives, and delete this section then.
 
 ## How the rules are enforced
 
 | Rule | Enforced by |
 | --- | --- |
-| A project uses only the projects it references | The compiler. `DisableTransitiveProjectReferences` in [Directory.Build.props](../../Directory.Build.props) stops a reference from arriving through another project |
+| A project uses only the projects it references | The compiler. `DisableTransitiveProjectReferences` in [Directory.Build.props](../../Directory.Build.props) stops a reference from arriving through another project. Test projects are exempt, so a test can name every type its project works with |
 | Core references no project and no package | [ArchitectureTests](../../tests/KingdomZombies.Conventions.Tests/ArchitectureTests.cs) |
 | An engine-free project references no Godot project and no Godot package | ArchitectureTests |
 | Core reads no clock, no random source without a seed and no file | The banned API list [BannedSymbols.Core.txt](../../build/BannedSymbols.Core.txt), reported as RS0030. It names the usual ways to do those things, not every one; a reviewer catches the rest |

@@ -1,6 +1,14 @@
 <Project>
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
+  <!--
+    A test names the types of the project it tests and the types that project works with, so a test project also
+    sees what its references reference. The source projects stay strict: each states every project it uses.
+  -->
+  <PropertyGroup>
+    <DisableTransitiveProjectReferences>false</DisableTransitiveProjectReferences>
+  </PropertyGroup>
+
   <!-- Every project in tests/ whose name ends in .Tests is an xUnit v3 test program with Shouldly. -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
     <IsTestProject>true</IsTestProject>

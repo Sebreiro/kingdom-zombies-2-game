@@ -39,12 +39,6 @@ internal sealed class ProjectFile
 
     public IReadOnlyList<string> PackageReferences => [.. Includes("PackageReference")];
 
-    /// <summary>The names of the properties the file sets, such as <c>OutputType</c>.</summary>
-    public IReadOnlyList<string> Properties =>
-    [
-        .. _document.Descendants("PropertyGroup").Elements().Select(property => property.Name.LocalName),
-    ];
-
     private string Sdk => _document.Root?.Attribute("Sdk")?.Value ?? string.Empty;
 
     /// <summary>Loads every project file in the checkout.</summary>

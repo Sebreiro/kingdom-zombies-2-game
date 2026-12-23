@@ -12,7 +12,7 @@ Two tools are needed. Nothing else is installed by hand: packages restore on the
 1. Extract the archive to a folder outside the repository. Keep the `GodotSharp` folder next to the executable.
 2. Let the tests find it, in one of two ways:
    - set the environment variable `GODOT` to the full path of the executable, or
-   - put the folder on `PATH` with the executable named `godot`, `godot4` or `godot-4`.
+   - rename the executable to `godot`, `godot4` or `godot-4` (keep `.exe` on Windows) and put its folder on `PATH`.
 3. Open the game: start Godot, choose Import and select [src/KingdomZombies.Game/project.godot](../../src/KingdomZombies.Game/project.godot).
 
 The Godot version must equal the `Godot.NET.Sdk` version in the game project file; the engine tests fail with a clear message when it does not. [Solution and build files](../architecture/solution.md#godot-and-the-solution) says how to upgrade.

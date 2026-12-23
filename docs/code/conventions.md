@@ -6,19 +6,19 @@ Tools check the [code rules](rules.md). The conventions here need judgment, so a
 
 - A name says what the thing is for: `WaveSchedule`, not `Manager2` or `Phase3Helper`.
 - No ticket, phase or plan numbers in names. They mean nothing a month later.
-- The file is named after its type. A Godot scene is named after its root node's script: `Main.tscn` with `Main.cs`.
+- A Godot scene is named after its root node's script: `Main.tscn` with `Main.cs`.
 
 ## Folders
 
 - A folder is a feature of the game, not a kind of class: `Camp/`, `Combat/`, `Waves/`, not `Models/`, `Services/`, `Helpers/`.
-- Folder names are PascalCase and equal the namespace part, so the IDE writes the right namespace for a new file.
+- The folder names the feature and the type names the thing in it: `Hud/HudScreen.cs`, not `Hud/Hud.cs`. A folder is a namespace, and a type that has the name of its namespace is reported as `MA0049`.
 - A test file mirrors the path of the type it tests: `Simulation/GameSimulation.cs` is tested in `Simulation/GameSimulationTests.cs`.
 
 ## Layers
 
 The [layers page](../architecture/layers.md) says which project code goes in. Inside a project:
 
-- **Core is deterministic.** Time arrives as simulation ticks and randomness as a seeded source passed in. The same inputs always give the same world. Core reads no file and prints nothing.
+- **Core is deterministic.** Time arrives as simulation ticks and randomness as a seeded source passed in. The same inputs always give the same world. Core reads no file and prints nothing. The [banned API list](../../build/README.md) stops the usual mistakes; the rule is wider than the list.
 - **Application holds no engine types.** What a screen needs is worked out here as plain data.
 - **A Godot node is thin.** It reads state, draws it and forwards input. A node that makes a game decision has code that belongs in Core or Application.
 
@@ -30,5 +30,6 @@ The [layers page](../architecture/layers.md) says which project code goes in. In
 
 ## Dependencies
 
-- A class receives what it needs through its constructor. No service locator and no static mutable state.
+- A class receives what it needs through its constructor. No global object that hands out dependencies, and no static state that changes.
+- Godot creates a node itself, so a node cannot take constructor arguments. The node that owns it passes what it needs through one setup method, before the node is used. `Main` owns the session, so `Main` is where the session is handed to the nodes below it.
 - Before you add a package, check that the .NET library does not already do the job. [Solution and build files](../architecture/solution.md#add-a-package) has the steps.

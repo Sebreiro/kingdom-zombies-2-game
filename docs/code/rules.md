@@ -12,7 +12,9 @@
 | Project references | [ArchitectureTests](../../tests/KingdomZombies.Conventions.Tests/ArchitectureTests.cs) | A failing test |
 | Ways to switch a rule off | [ExemptionTests](../../tests/KingdomZombies.Conventions.Tests/ExemptionTests.cs) | A failing test |
 
-A comment next to each rule in `.editorconfig` says what it asks for. Read that file for the exact values.
+`.editorconfig` holds the rules this project chose or tuned, each with a comment that says what it asks for. Read that file for the exact values.
+
+The analyzers also run their own default rules: `AnalysisLevel` in [Directory.Build.props](../../Directory.Build.props) selects the .NET SDK set, and Meziantou.Analyzer runs with its defaults. A finding whose id is not in `.editorconfig`, such as `CA1305` or `MA0011`, comes from those defaults. It counts like any other, and the link in its message explains it.
 
 ## How a rule reaches you
 
@@ -22,12 +24,19 @@ A comment next to each rule in `.editorconfig` says what it asks for. Read that 
 
 ## Fix a finding
 
-1. Run `dotnet format` from the repository root. It applies every rule that has an automatic fix: layout, usings, `var`, braces, file-scoped namespaces, modifiers, `sealed` and more.
-2. Fix what is left by hand. These rules need a decision from you:
+1. Run `dotnet format` from the repository root. It applies the rules that `.editorconfig` names and that have an automatic fix: layout, usings, `var`, braces, file-scoped namespaces, modifiers, `sealed`, `static` and more.
+2. For a finding it left, try the fix of that one rule. This is the command-line form of the IDE quick fix, and it works for a default rule that `.editorconfig` does not name:
+
+   ```sh
+   dotnet format --diagnostics CA1847 --severity info
+   ```
+
+3. Fix what is left by hand. These rules need a decision from you:
 
 | Finding | What to do |
 | --- | --- |
 | `MA0051` method too long, `CA1502` too many paths | Extract a method with a name that says what the part does |
+| `MA0049` type named like its namespace | Rename the type. The folder names the feature and the type names the thing: `Hud/HudScreen.cs`, not `Hud/Hud.cs` |
 | `CA1506` too many types used | Split the class by responsibility |
 | File over the line limit | Split the type. One file holds one idea |
 | `MA0048` type and file name differ | Rename the file, or move the second type to its own file |
@@ -59,15 +68,25 @@ A rule sometimes does not fit one place. Then:
    [SuppressMessage("Design", "MA0051:Method is too long", Justification = "One table of 80 rows reads better whole.")]
    ```
 
-3. Use a pragma only where an attribute cannot be placed, and write it with the rule and the reason:
+3. Use a pragma only where an attribute cannot be placed, such as one statement inside a method. Write it with the rule id and the reason, and restore the rule right after the code. Without the `restore` line the rule stays off to the end of the file:
 
    ```csharp
-   #pragma warning disable CA1822 // The engine calls this method on the instance.
+   #pragma warning disable CA0000 // The reason this statement cannot follow the rule.
+   DoTheOneThing();
+   #pragma warning restore CA0000
    ```
 
-Every other way to silence a rule is closed. A test fails on a pragma without a rule id and a reason, on a file named or marked as generated code, and on a project file that sets `NoWarn` or another rule setting. Do not lower a severity in `.editorconfig` to pass one case.
+A test closes the usual shortcuts. It fails on:
 
-A rule that is wrong for a whole folder is switched off in `.editorconfig` in a section for that folder, with a comment that gives the reason. The file has examples at its end.
+- a pragma without a rule id and a reason, or without its `restore`
+- a `[SuppressMessage]` without a `Justification`, or one for a whole assembly or module
+- a file named or marked as generated code
+- a rule setting such as `NoWarn` outside the root `Directory.Build.props`
+- a second `.editorconfig` in a subfolder
+
+No test sees the rest, so a reviewer rejects it: a reason that does not hold, and a lower severity in `.editorconfig` to pass one case.
+
+A rule that is wrong for a whole folder is switched off in the root `.editorconfig` in a section for that folder, with a comment that gives the reason. The file has examples at its end.
 
 ## Change a rule
 

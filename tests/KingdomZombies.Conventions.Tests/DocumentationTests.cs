@@ -107,7 +107,7 @@ public sealed class DocumentationTests
     {
         IEnumerable<string> missing = ProjectFile.SourceProjects()
             .Select(project => Path.Combine(Path.GetDirectoryName(project.Path)!, IndexFile))
-            .Where(readme => !File.Exists(readme))
+            .Where(readme => !RepositoryFiles.Exists(readme))
             .Select(RepositoryPaths.Relative);
 
         missing.ShouldBeEmpty("Each source project explains what belongs in it in its own README.md.");

@@ -2,7 +2,9 @@
 
 ## Which project
 
-Test code where it lives: a type in `KingdomZombies.Core` is tested in `KingdomZombies.Core.Tests`, a type in `KingdomZombies.Application` in `KingdomZombies.Application.Tests`. The test file mirrors the path of the type and adds `Tests` to the name.
+A type is tested in the test project of its own project: a type in `KingdomZombies.Core` in `KingdomZombies.Core.Tests`, a type in `KingdomZombies.Application` in `KingdomZombies.Application.Tests`. The test file mirrors the path of the type and adds `Tests` to the name.
+
+A test project sees the project it references and the projects that one references. A test in `KingdomZombies.Application.Tests` can therefore create Core types without a change to its project file.
 
 Most behavior belongs in those two projects, where a test needs no engine. Write an [engine test](engine-tests.md) only for what Godot itself must prove, such as a scene that loads.
 

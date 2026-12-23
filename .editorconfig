@@ -161,6 +161,8 @@ dotnet_diagnostic.MA0053.severity = warning
 MA0053.public_class_should_be_sealed = true
 # A nested type is an implementation detail: it is private.
 dotnet_diagnostic.CA1034.severity = warning
+# A member that uses no instance state is static. Named here so that dotnet format applies it.
+dotnet_diagnostic.CA1822.severity = warning
 # A method fits on one screen and can be tested as one unit.
 dotnet_diagnostic.MA0051.severity = warning
 MA0051.maximum_lines_per_method = 60
@@ -188,6 +190,16 @@ dotnet_diagnostic.MA0047.severity = none
 # No visible static fields that can change: CA2211.
 dotnet_diagnostic.MA0069.severity = none
 
+# ---- Rules that are wrong for one folder ----
 [tests/**.cs]
 # Test names read Method_Scenario_Outcome.
 dotnet_diagnostic.CA1707.severity = none
+
+[src/KingdomZombies.Game/**.cs]
+# The engine calls a node's methods on the instance, by name: signals, animations, groups. Such a method stays an
+# instance method even when it uses no state.
+dotnet_diagnostic.CA1822.severity = none
+
+[src/KingdomZombies.Game/addons/**.cs]
+# Godot add-ons are other people's code: the rules do not apply to it.
+generated_code = true

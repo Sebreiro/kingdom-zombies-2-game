@@ -16,7 +16,7 @@ Everything else is cheaper as a unit test in Core or Application. An engine test
 [GodotExecutable](../../tests/KingdomZombies.Game.Tests/Engine/GodotExecutable.cs) uses one of two sources:
 
 1. The `GODOT` environment variable, when it is set: the full path of the Godot .NET executable. `PATH` is then not searched, and a path that does not exist fails the tests.
-2. Otherwise `PATH`: the first file named `godot`, `godot4` or `godot-4` (with `.exe` on Windows).
+2. Otherwise `PATH`: the first file with one of the names the [setup page](../workflow/setup.md#godot) lists.
 
 When neither gives an executable, the engine tests are skipped, and the skip message says how to set it up. In CI they never skip: a missing engine fails the run. [Setup](../workflow/setup.md#godot) says which Godot to install.
 
@@ -48,5 +48,5 @@ public sealed class GameBootTests
 
 - The game project is built first. The test project references it for build order only. Godot always loads the Debug build, so the game is built as Debug even for `dotnet test -c Release`.
 - [GameProjectImport](../../tests/KingdomZombies.Game.Tests/Engine/GameProjectImport.cs) checks the Godot version and runs `godot --headless --import` once before the first test, as opening the editor would. A fresh checkout has no import cache.
-- Engine tests run one at a time, because they share the project folder. [AssemblySetup.cs](../../tests/KingdomZombies.Game.Tests/AssemblySetup.cs) sets both.
-- A Godot process that has not exited after five minutes is stopped. The test fails with everything Godot printed until then.
+- Engine tests run one at a time, because they share the project folder. [AssemblySetup.cs](../../tests/KingdomZombies.Game.Tests/AssemblySetup.cs) sets the single import and the one-at-a-time run.
+- A Godot process that runs past the time limit in `GodotRunner` is stopped. The test fails with everything Godot printed until then.

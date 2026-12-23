@@ -13,7 +13,7 @@ AGENTS.md            rules for every task, and the index of the areas
 ## Rules
 
 1. **One topic per page.** If a page answers two unrelated questions, split it.
-2. **Every page is linked from the index of its folder.** A new folder gets a `README.md` index, linked from `AGENTS.md`.
+2. **Every page is linked from the index of its folder.** A new folder gets a `README.md` index, linked from the index one level up. An index directly below `docs/` is linked from `AGENTS.md`.
 3. **Pages stay small.** An index fits on about one screen and a page on about three. The exact budgets are constants in [DocumentationTests](../../tests/KingdomZombies.Conventions.Tests/DocumentationTests.cs). Over budget means split the page, not raise the budget.
 4. **Describe the project as it is now.** No dated amendments, no status notes, no "previously". The reason for a choice goes in a [decision page](../architecture/decisions/README.md); the history is in Git.
 5. **Say a thing once.** A value that a tool reads lives in the tool's file. The page links to that file and explains why and what to do. It does not copy the value.
@@ -40,7 +40,7 @@ Before you add a page, ask whether a comment in the config file or the code woul
 
 - a link or an image in a Markdown file points to a file that does not exist under exactly that name, capital letters included, or to a heading the target page does not have
 - a reference link such as `[text][label]` has no definition
-- a page in `docs/` is not linked from the `README.md` of its folder, or an area index is not linked from `AGENTS.md`
+- a page in `docs/` is not linked from the `README.md` of its folder, or an index is not linked from the index one level up
 - a Markdown page anywhere else cannot be reached from `AGENTS.md` by following links
 - a page is larger than its budget
 - `CLAUDE.md` no longer loads `AGENTS.md`
