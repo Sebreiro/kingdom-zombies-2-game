@@ -30,9 +30,14 @@ internal sealed partial class MarkdownPage
     private readonly MarkdownDocument _document;
 
     public MarkdownPage(string path)
+        : this(path: path, text: File.ReadAllText(path))
+    {
+    }
+
+    /// <summary>Reads a page from its text. The path says where its relative links start.</summary>
+    public MarkdownPage(string path, string text)
     {
         Path = path;
-        string text = File.ReadAllText(path);
         Characters = text.Length;
         _document = Markdown.Parse(text, _pipeline);
     }
@@ -47,14 +52,15 @@ internal sealed partial class MarkdownPage
 
     /// <summary>True for a page whose job is to route the reader: the agent guide and every docs index.</summary>
     public bool IsIndex =>
-        RelativePath == "AGENTS.md" || (RelativePath.StartsWith("docs/", StringComparison.Ordinal) && FileName == "README.md");
+        RelativePath == "AGENTS.md"
+        || (RelativePath.StartsWith("docs/", StringComparison.Ordinal) && FileName == "README.md");
 
     /// <summary>The links and images that point to local files and folders. Web links are left out.</summary>
     public IReadOnlyList<MarkdownLink> Links =>
     [
         .. _document.Descendants<LinkInline>().Select(link => link.Url)
             .Concat(_document.Descendants<LinkReferenceDefinition>().Select(definition => definition.Url))
-            .Concat(HtmlFragments().SelectMany(html => HtmlTargetPattern().Matches(html)).Select(match => match.Groups["target"].Value))
+            .Concat(HtmlMatches(HtmlTargetPattern()).Select(match => match.Groups["target"].Value))
             .OfType<string>()
             .Where(target => target.Length > 0)
             .Where(target => !target.Contains("://", StringComparison.Ordinal))
@@ -65,7 +71,7 @@ internal sealed partial class MarkdownPage
     /// <summary>The anchors a link can name after <c>#</c>: one per heading, and every HTML id.</summary>
     public IReadOnlySet<string> Anchors =>
         _document.Descendants<HeadingBlock>().Select(heading => heading.GetAttributes().Id)
-            .Concat(HtmlFragments().SelectMany(html => HtmlIdPattern().Matches(html)).Select(match => match.Groups["id"].Value))
+            .Concat(HtmlMatches(HtmlIdPattern()).Select(match => match.Groups["id"].Value))
             .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
 
@@ -122,6 +128,11 @@ internal sealed partial class MarkdownPage
         {
             yield return run.ToString();
         }
+    }
+
+    private IEnumerable<Match> HtmlMatches(Regex pattern)
+    {
+        return HtmlFragments().SelectMany(html => pattern.Matches(html));
     }
 
     /// <summary>The raw HTML of the page, without HTML comments.</summary>

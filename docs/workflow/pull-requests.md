@@ -13,7 +13,7 @@ Change `main` only through a pull request, and merge only when CI is green. Then
 
 ## The description
 
-A reviewer should not need the conversation that produced the change. Write:
+A reviewer should not need the conversation that produced the change. The [template](../../.github/pull_request_template.md) has the four headings. Write:
 
 - **What and why**: the goal in two or three sentences.
 - **What changed**: the main parts, in the order a reviewer should read them.

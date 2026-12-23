@@ -23,6 +23,7 @@ public sealed partial class ExemptionTests
     // The settings that decide which rules run and how hard they count.
     private static readonly string[] _rulesSettings =
     [
+        "Nullable",
         "NoWarn",
         "WarningLevel",
         "WarningsNotAsErrors",
@@ -63,6 +64,18 @@ public sealed partial class ExemptionTests
     }
 
     [Fact]
+    public void NullableChecks_StayOn()
+    {
+        IEnumerable<string> switchedOff =
+            from file in RepositoryFiles.WithExtension(".cs")
+            from line in File.ReadLines(file).Index()
+            where NullableDisablePattern().IsMatch(line.Item)
+            select $"{RepositoryPaths.Relative(file)}:{line.Index + 1}";
+
+        switchedOff.ShouldBeEmpty("#nullable disable hides every null finding below it. Say what can be null.");
+    }
+
+    [Fact]
     public void Suppressions_GiveAReasonAndCoverOnePlace()
     {
         IEnumerable<string> weak =
@@ -79,7 +92,8 @@ public sealed partial class ExemptionTests
     public void AuthoredFiles_AreNotMarkedAsGenerated()
     {
         IEnumerable<string> marked = RepositoryFiles.WithExtension(".cs")
-            .Where(file => GeneratedNamePattern().IsMatch(Path.GetFileName(file)) || HeaderComment(file).Any(IsGeneratedMark))
+            .Where(file => GeneratedNamePattern().IsMatch(Path.GetFileName(file))
+                || HeaderComment(file).Any(IsGeneratedMark))
             .Select(RepositoryPaths.Relative);
 
         marked.ShouldBeEmpty("The analyzers skip a file that is named or marked as generated code. " + RulesPage);
@@ -149,6 +163,9 @@ public sealed partial class ExemptionTests
 
     [GeneratedRegex(@"^\s*#pragma\s+warning\s+restore\b", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
     private static partial Regex RestorePattern();
+
+    [GeneratedRegex(@"^\s*#nullable\s+disable\b", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex NullableDisablePattern();
 
     // One suppression attribute with its arguments, which may span lines. The scope group is set for an attribute
     // on the assembly or the module.

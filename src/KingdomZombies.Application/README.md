@@ -6,7 +6,7 @@ Everything between the rules and the engine: play sessions, and the data a scree
 
 - A play session: creating the simulation, stepping it, ending it.
 - Turning what the player wants into a change of the game state.
-- Screen data worked out from the game state as plain values, such as a countdown text or the list of things the player can build. A Godot node only draws it.
+- Screen data that has to be worked out from the game state, as plain values: the seconds until the next wave, the list of things the player can build. A Godot node formats, translates and draws it. A value Core already holds is passed on as it is, without a second type here.
 - Interfaces for what the game needs from outside, such as storage. [Layers](../../docs/architecture/layers.md#when-a-new-project-is-needed) says where the implementation goes.
 
 ## Does not belong here

@@ -22,7 +22,8 @@ Core and Application are engine-free. That is the point of the split: their test
 | A value or a piece of state of the game world | Core |
 | Starting, pausing or ending a play session | [Application](../../src/KingdomZombies.Application/README.md) |
 | Turning what the player wants ("build a wall here") into a change of the game state | Application |
-| What a screen shows, worked out from the game state: a health value, a countdown text, a list of build options | Application |
+| What a screen shows, when it has to be worked out from the game state: the seconds until the next wave, a list of build options. Plain values, not finished text: the node formats and translates them | Application |
+| A value the game state already holds | Stays in Core. The session passes it on as it is, without a second type in Application |
 | A scene, a node, a shader, a sound, an animation | [Game](../../src/KingdomZombies.Game/README.md) |
 | Reading the mouse, the keyboard or a gamepad | Game |
 | Creating the session and passing engine time to it | Game |

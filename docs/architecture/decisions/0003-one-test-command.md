@@ -18,7 +18,8 @@ The first KingdomZombies ran its engine and gameplay checks through Node scripts
 - One command checks everything, and the IDE test window shows and debugs every test.
 - No Node, Python or shell scripts are needed to test.
 - An engine test starts a process and takes seconds. Logic belongs in the engine-free projects, where a test takes milliseconds.
-- A machine without Godot skips the engine tests and says so. CI never skips them.
+- A machine without Godot skips the engine tests in a plain run and says so. The gate and CI never skip them.
+- An engine test sees only what Godot prints, so a node prints what a test must check.
 
 ## Alternatives turned down
 

@@ -35,7 +35,9 @@ public static class RepositoryFiles
         foreach (string name in names.Where(name => name != "."))
         {
             bool isListed = Directory.Exists(current)
-                && Directory.EnumerateFileSystemEntries(current).Select(Path.GetFileName).Contains(name, StringComparer.Ordinal);
+                && Directory.EnumerateFileSystemEntries(current)
+                    .Select(Path.GetFileName)
+                    .Contains(name, StringComparer.Ordinal);
             if (!isListed)
             {
                 return false;

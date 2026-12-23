@@ -67,5 +67,5 @@ Core takes no packages: an [architecture test](../../tests/KingdomZombies.Conven
 To move to a new Godot version:
 
 1. Install the new editor: see [setup](../workflow/setup.md#godot). Until then the engine tests fail on the version check.
-2. Change the version in one pull request: the project file, `GODOT_VERSION` and the archive checksum in the [CI workflow](../../.github/workflows/checks.yml), and the setup page.
+2. Change the version in one pull request: the project file, `GODOT_VERSION` and the archive checksum in the [CI workflow](../../.github/workflows/checks.yml), and the setup page. Godot names the first release of a minor version without a patch number: the SDK version `4.8.0` goes with Godot `4.8`, and `GODOT_VERSION` is then `4.8`.
 3. For a new minor version, also change "Godot 4.7" in [AGENTS.md](../../AGENTS.md) and [README.md](../../README.md), and open the project in the new editor once: it updates `config/features` in `project.godot`.

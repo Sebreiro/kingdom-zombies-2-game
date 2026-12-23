@@ -14,7 +14,9 @@ dotnet test -p:Strict=true
 
 Both pass, or the work is not done. Report a failure as it is; do not weaken the check. [Code rules](../code/rules.md#fix-a-finding) says how to fix a finding.
 
-Read the summary of the test run: `skipped` must be 0. A skipped engine test means Godot was not found, so the engine was not tested. Say so when you report the result.
+The gate needs Godot. Without it the engine tests fail in the gate; only a plain `dotnet test` skips them.
+
+After the gate, run `git status`. Godot writes a `.uid` file beside a new script and an `.import` file beside a new asset during the test run. Commit them with the change.
 
 `dotnet test` compiles the test projects and the projects they reference, and nothing else. [SolutionTests](../../tests/KingdomZombies.Conventions.Tests/SolutionTests.cs) fail when a project is missing from the solution or no test project references it, so the gate covers every project.
 
@@ -39,8 +41,9 @@ dotnet format --verify-no-changes
 dotnet test -p:Strict=true
 ```
 
-That is the gate, so a green gate on your machine means a green pull request. Three differences are deliberate:
+Then it fails if the run created or changed a file. That is how a `.uid` or `.import` file you did not commit shows up.
+
+That is the gate, so a green gate and a clean `git status` on your machine mean a green pull request. Two differences are deliberate:
 
 - CI checks the formatting and changes nothing. If it reports a difference after your `dotnet format`, run the command once more: a fix that moves `using` lines can need a second pass.
 - CI runs on Linux. The game and the tests must not depend on Windows paths or tools.
-- CI never skips an engine test. A missing Godot fails the run there.

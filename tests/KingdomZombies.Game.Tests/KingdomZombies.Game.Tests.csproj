@@ -11,4 +11,8 @@
                       SetConfiguration="Configuration=Debug"
                       AdditionalProperties="Configuration=Debug" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Tells the tests whether this is a gate run. In one, a machine without Godot fails the engine tests. -->
+    <AssemblyMetadata Include="Strict" Value="$(Strict)" />
+  </ItemGroup>
 </Project>

@@ -58,7 +58,8 @@ internal static partial class GodotRunner
         if (!File.Exists(executable))
         {
             throw new FileNotFoundException(
-                $"The {GodotExecutable.EnvironmentVariable} environment variable names a file that does not exist: {executable}",
+                $"The {GodotExecutable.EnvironmentVariable} environment variable names a file that does not exist: "
+                + executable,
                 executable);
         }
 

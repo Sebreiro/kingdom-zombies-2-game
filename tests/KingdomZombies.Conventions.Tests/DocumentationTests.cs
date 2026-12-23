@@ -87,7 +87,8 @@ public sealed class DocumentationTests
             where !pages.TryGetValue(index, out MarkdownPage? indexPage) || !indexPage.LinksTo(page.Path)
             select $"{page.RelativePath} is not linked from {RepositoryPaths.Relative(index)}";
 
-        unlisted.ShouldBeEmpty("A page is listed in the README.md of its folder; an area index is listed in AGENTS.md.");
+        unlisted.ShouldBeEmpty(
+            "A page is listed in the README.md of its folder; an index is listed in the index one level up.");
     }
 
     [Fact]

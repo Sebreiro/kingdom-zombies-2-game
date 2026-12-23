@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 
 namespace KingdomZombies.Game.Tests.Engine;
 
@@ -19,9 +20,13 @@ internal static class GodotExecutable
     /// <summary>The executable to start, or null when nothing is configured and nothing is on <c>PATH</c>.</summary>
     public static string? Path { get; } = Find();
 
-    /// <summary>True in CI, where a missing engine fails the tests instead of skipping them.</summary>
-    public static bool IsRequired { get; } =
-        string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// True in a gate run, where a missing engine fails the tests instead of skipping them. The build writes its
+    /// <c>Strict</c> setting into this assembly: see the project file.
+    /// </summary>
+    public static bool IsRequired { get; } = typeof(GodotExecutable).Assembly
+        .GetCustomAttributes<AssemblyMetadataAttribute>()
+        .Any(metadata => metadata.Key == "Strict" && bool.TryParse(metadata.Value, out bool strict) && strict);
 
     private static string? Find()
     {

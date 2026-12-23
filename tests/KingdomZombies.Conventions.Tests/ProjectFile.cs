@@ -23,7 +23,7 @@ internal sealed class ProjectFile
 
     public string Name => System.IO.Path.GetFileNameWithoutExtension(Path);
 
-    /// <summary>True for a project that <c>dotnet test</c> runs. tests/Directory.Build.props uses the same rule.</summary>
+    /// <summary>True for a project that <c>dotnet test</c> runs. tests/Directory.Build.props has this rule too.</summary>
     public bool IsTestProject => Name.EndsWith(".Tests", StringComparison.Ordinal);
 
     /// <summary>True for a project built with the Godot SDK: only such a project may use the engine.</summary>

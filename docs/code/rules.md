@@ -24,8 +24,8 @@ The analyzers also run their own default rules: `AnalysisLevel` in [Directory.Bu
 
 ## Fix a finding
 
-1. Run `dotnet format` from the repository root. It applies the rules that `.editorconfig` names and that have an automatic fix: layout, usings, `var`, braces, file-scoped namespaces, modifiers, `sealed`, `static` and more.
-2. For a finding it left, try the fix of that one rule. This is the command-line form of the IDE quick fix, and it works for a default rule that `.editorconfig` does not name:
+1. Run `dotnet format` from the repository root. It applies the automatic fix of every finding it sees as a warning: the rules `.editorconfig` names, the Meziantou rules and compiler warnings. That covers layout, usings, `var`, braces, file-scoped namespaces, modifiers, `sealed`, `static` and more. One of its fixes is not the one you want: it makes a field that is set later (`CS8618`) nullable. For a Godot node, write the field as the [conventions](conventions.md#godot-nodes) say.
+2. For a finding it left, try the fix of that one rule. `dotnet format` does not see a default `CA....` rule that `.editorconfig` does not name; this command is the command-line form of the IDE quick fix for it:
 
    ```sh
    dotnet format --diagnostics CA1847 --severity info
@@ -79,9 +79,10 @@ A rule sometimes does not fit one place. Then:
 A test closes the usual shortcuts. It fails on:
 
 - a pragma without a rule id and a reason, or without its `restore`
+- `#nullable disable`
 - a `[SuppressMessage]` without a `Justification`, or one for a whole assembly or module
 - a file named or marked as generated code
-- a rule setting such as `NoWarn` outside the root `Directory.Build.props`
+- a rule setting such as `NoWarn` or `Nullable` outside the root `Directory.Build.props`
 - a second `.editorconfig` in a subfolder
 
 No test sees the rest, so a reviewer rejects it: a reason that does not hold, and a lower severity in `.editorconfig` to pass one case.

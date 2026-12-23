@@ -24,7 +24,10 @@ public sealed class ArchitectureTests
     public void EngineFreeProjects_DoNotReferenceGodot()
     {
         IReadOnlyList<ProjectFile> projects = ProjectFile.SourceProjects();
-        HashSet<string> godotProjects = [.. projects.Where(project => project.UsesGodot).Select(project => project.Path)];
+        HashSet<string> godotProjects =
+        [
+            .. projects.Where(project => project.UsesGodot).Select(project => project.Path),
+        ];
 
         foreach (ProjectFile project in projects.Where(project => !project.UsesGodot))
         {

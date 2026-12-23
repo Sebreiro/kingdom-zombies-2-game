@@ -39,7 +39,8 @@ public sealed class SolutionTests
     {
         var projects = ProjectFile.All().ToDictionary(project => project.Path, StringComparer.Ordinal);
         HashSet<string> compiled = new(StringComparer.Ordinal);
-        Queue<string> queue = new(projects.Values.Where(project => project.IsTestProject).Select(project => project.Path));
+        Queue<string> queue = new(
+            projects.Values.Where(project => project.IsTestProject).Select(project => project.Path));
         while (queue.TryDequeue(out string? path))
         {
             if (projects.TryGetValue(path, out ProjectFile? project) && compiled.Add(path))

@@ -21,7 +21,8 @@ jobs:
     env:
       DOTNET_NOLOGO: '1'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
-      # The Godot version equals the Godot.NET.Sdk version in src/KingdomZombies.Game/KingdomZombies.Game.csproj.
+      # The Godot release that belongs to the Godot.NET.Sdk version in src/KingdomZombies.Game/KingdomZombies.Game.csproj.
+      # The first release of a minor version has no patch number here: 4.8 for the SDK version 4.8.0.
       # The checksum is the line for this archive in SHA512-SUMS.txt of the same release.
       GODOT_VERSION: 4.7.2
       GODOT_SHA512: 1855960b27ee3ef5e66e5e228cced69d55637b24334a7411162687dcd077d8f9f645348cdb8eae984bec8135d49ed855a1e3a16476786b8bce60774fd8402d13
@@ -62,3 +63,14 @@ jobs:
 
       - name: Build and test
         run: dotnet test -p:Strict=true
+
+      # Godot writes a .uid file beside a new script and an .import file beside a new asset. They belong in the
+      # commit: without them the next checkout gets new ids, and scenes that name the old ones lose their links.
+      - name: Check that the run left nothing uncommitted
+        run: |
+          changes="$(git status --porcelain)"
+          if [ -n "$changes" ]; then
+            echo "::error::The run created or changed files that are not committed. Commit the .uid and .import files Godot writes."
+            echo "$changes"
+            exit 1
+          fi

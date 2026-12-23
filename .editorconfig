@@ -21,6 +21,7 @@ insert_final_newline = unset
 trim_trailing_whitespace = unset
 
 [*.cs]
+# A guide for the editor's ruler and for wrapping by hand. No build checks it.
 max_line_length = 120
 
 # ---- Layout: the formatter applies all of it ----
@@ -180,6 +181,11 @@ dotnet_diagnostic.MA0004.severity = none
 dotnet_diagnostic.MA0006.severity = none
 # TODO comments are allowed while a branch is in progress; review removes them.
 dotnet_diagnostic.MA0026.severity = suggestion
+# StructLayout on every struct: the layout matters for interop, and the game has none.
+dotnet_diagnostic.MA0008.severity = none
+# Events as EventHandler<TEventArgs>: an event in the game rules is a plain Action, with no argument class and
+# no allocation each time it is raised. A Godot signal has its own delegate form.
+dotnet_diagnostic.MA0046.severity = none
 # Two analyzers report these four problems. One report each is enough; the rule named in the comment stays on.
 # Sealed classes: MA0053.
 dotnet_diagnostic.CA1852.severity = none
