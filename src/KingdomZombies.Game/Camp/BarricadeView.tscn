@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Camp/BarricadeView.cs" id="1_view"]
+[ext_resource type="PackedScene" path="res://Camp/barricade.glb" id="2_model"]
+
+[node name="BarricadeView" type="Node3D"]
+script = ExtResource("1_view")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

@@ -32,11 +32,11 @@ One question settles most cases: would this code stay the same if the game moved
 
 ## What exists today
 
-Each project holds one small class, and together they prove the chain from rules to engine:
+A small slice proves the chain from rules to engine:
 
-- [GameSimulation](../../src/KingdomZombies.Core/Simulation/GameSimulation.cs) in Core counts simulation ticks.
-- [GameSession](../../src/KingdomZombies.Application/Sessions/GameSession.cs) in Application owns the simulation.
-- [Main](../../src/KingdomZombies.Game/Main.cs) in Game creates the session and steps it once per physics frame.
+- [GameSimulation](../../src/KingdomZombies.Core/Simulation/GameSimulation.cs) in Core counts simulation ticks and steps one [Zombie](../../src/KingdomZombies.Core/Zombies/Zombie.cs), which stands, walks to the barricade and strikes it.
+- [GameSession](../../src/KingdomZombies.Application/Sessions/GameSession.cs) in Application owns the simulation and passes on what the zombie does.
+- [Main](../../src/KingdomZombies.Game/Main.cs) in Game creates the session, steps it once per physics frame and hands it to the nodes that show it. [ZombieView](../../src/KingdomZombies.Game/Zombies/ZombieView.cs) plays the animation of what the zombie does, and [BarricadeView](../../src/KingdomZombies.Game/Camp/BarricadeView.cs) rocks the barricade when a strike lands.
 
 They are a starting point. Change or replace them when the first real feature arrives, and delete this section then.
 

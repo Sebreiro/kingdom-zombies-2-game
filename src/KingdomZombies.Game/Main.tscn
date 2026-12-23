@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Main.cs" id="1_main"]
-[ext_resource type="PackedScene" path="res://Camp/barricade.glb" id="2_barricade"]
+[ext_resource type="PackedScene" path="res://Camp/BarricadeView.tscn" id="2_barricade"]
+[ext_resource type="PackedScene" path="res://Zombies/ZombieView.tscn" id="3_zombie"]
 
 [sub_resource type="Environment" id="Environment_camp"]
 background_mode = 1
@@ -28,9 +29,12 @@ transform = Transform3D(0.81915, -0.46985, 0.32899, 0, 0.57358, 0.81915, -0.5735
 shadow_enabled = true
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(0.79543, -0.16049, 0.58441, 0, 0.96431, 0.26481, -0.60604, -0.21064, 0.76704, 1.92, 1.42, 2.52)
+transform = Transform3D(0.43857, -0.11218, 0.89166, 0, 0.99217, 0.12483, -0.8987, -0.05475, 0.43513, 5, 1.6, 0.6)
+fov = 45.0
 
 [node name="Ground" type="MeshInstance3D" parent="."]
 mesh = SubResource("PlaneMesh_ground")
 
 [node name="Barricade" parent="." instance=ExtResource("2_barricade")]
+
+[node name="Zombie" parent="." instance=ExtResource("3_zombie")]
