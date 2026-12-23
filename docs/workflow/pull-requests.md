@@ -2,6 +2,8 @@
 
 Change `main` only through a pull request, and merge only when CI is green. Then `main` always passes the [gate](checks.md).
 
+GitHub enforces this. `main` is a protected branch: it takes a change only after the check of the [CI workflow](../../.github/workflows/checks.yml) has passed on it, for the owner of the repository too.
+
 ## Steps
 
 1. Create a branch from `main`: `feature/<short-name>` for new work, `fix/<short-name>` for a correction.
