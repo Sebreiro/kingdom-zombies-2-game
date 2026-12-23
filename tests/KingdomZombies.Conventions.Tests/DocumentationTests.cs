@@ -43,8 +43,12 @@ public sealed class DocumentationTests
             let problem = Problem(link, pages)
             where problem is not null
             select $"{page.RelativePath} -> {RepositoryPaths.Relative(link.Path)}: {problem}";
+        IEnumerable<string> undefined =
+            from page in pages.Values
+            from reference in page.UndefinedReferences
+            select $"{page.RelativePath}: the reference link {reference} has no definition";
 
-        broken.ShouldBeEmpty();
+        broken.Concat(undefined).ShouldBeEmpty();
     }
 
     [Fact]
@@ -111,9 +115,9 @@ public sealed class DocumentationTests
 
     private static string? Problem(MarkdownLink link, Dictionary<string, MarkdownPage> pages)
     {
-        if (!File.Exists(link.Path) && !Directory.Exists(link.Path))
+        if (!RepositoryFiles.Exists(link.Path))
         {
-            return "the file does not exist";
+            return "no file or folder has this name, spelled with these capital and small letters";
         }
 
         bool isMissingHeading = link.Anchor.Length > 0

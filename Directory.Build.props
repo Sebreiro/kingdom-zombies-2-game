@@ -22,6 +22,21 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- CS1591: documentation comments are written where they help, not on every public member. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- The documentation output exists for the rule above: an exported game does not ship it. -->
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+  </PropertyGroup>
+
+  <!--
+    Godot builds the game as Debug, ExportDebug or ExportRelease and hands that name to every project the game
+    references. The .NET SDK knows only Debug and Release, so the plain projects get the settings of the two export
+    names here, equal to what Godot.NET.Sdk gives the game project.
+  -->
+  <PropertyGroup Condition="'$(UsingGodotNETSdk)' != 'true' and '$(Configuration)' == 'ExportDebug'">
+    <Optimize>false</Optimize>
+    <DefineConstants>$(DefineConstants);DEBUG</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(UsingGodotNETSdk)' != 'true' and '$(Configuration)' == 'ExportRelease'">
+    <Optimize>true</Optimize>
   </PropertyGroup>
 
   <PropertyGroup>

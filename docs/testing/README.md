@@ -7,7 +7,7 @@ Every check is an xUnit v3 test. `dotnet test` from the repository root runs all
 | [KingdomZombies.Core.Tests](../../tests/KingdomZombies.Core.Tests) | Game rules in Core | Milliseconds |
 | [KingdomZombies.Application.Tests](../../tests/KingdomZombies.Application.Tests) | Sessions and screen data in Application | Milliseconds |
 | [KingdomZombies.Game.Tests](../../tests/KingdomZombies.Game.Tests) | The real game, started in Godot without a window | Seconds |
-| [KingdomZombies.Conventions.Tests](../../tests/KingdomZombies.Conventions.Tests) | The repository itself: project references, documentation links, file length | Milliseconds |
+| [KingdomZombies.Conventions.Tests](../../tests/KingdomZombies.Conventions.Tests) | The repository itself: the solution, project references, documentation links, file length, rule exemptions | Milliseconds |
 
 [KingdomZombies.Testing](../../tests/KingdomZombies.Testing) holds helpers the test projects share. It has no tests.
 

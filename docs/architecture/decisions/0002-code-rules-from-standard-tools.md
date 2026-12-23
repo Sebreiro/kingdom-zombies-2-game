@@ -10,7 +10,7 @@ The first KingdomZombies enforced its style with fifteen analyzers written for t
 
 - Rules are defined in [.editorconfig](../../../.editorconfig) and reported by the analyzers of the .NET SDK, Meziantou.Analyzer and the banned API analyzer. The project writes no analyzers.
 - A style rule is enforced only if `dotnet format` or the IDE can apply it.
-- The few limits no analyzer offers are tests in [KingdomZombies.Conventions.Tests](../../../tests/KingdomZombies.Conventions.Tests/SourceFileTests.cs).
+- The few limits no analyzer offers are tests in [KingdomZombies.Conventions.Tests](../../../tests/KingdomZombies.Conventions.Tests): file length, namespaces, and the ways to switch a rule off.
 - Findings are warnings while you work. [Strict mode](../../code/rules.md#strict-mode) turns them into errors in CI and in the gate command.
 - NuGet lock files and exact SDK pins are not used. Package versions are fixed in one file and the SDK may move to a newer feature band.
 

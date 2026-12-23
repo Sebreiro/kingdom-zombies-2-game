@@ -10,6 +10,7 @@
 | APIs a project may not call | The [banned API lists](../../build/README.md) | `RS0030` |
 | File length, namespace equal to the folder path | [SourceFileTests](../../tests/KingdomZombies.Conventions.Tests/SourceFileTests.cs) | A failing test |
 | Project references | [ArchitectureTests](../../tests/KingdomZombies.Conventions.Tests/ArchitectureTests.cs) | A failing test |
+| Ways to switch a rule off | [ExemptionTests](../../tests/KingdomZombies.Conventions.Tests/ExemptionTests.cs) | A failing test |
 
 A comment next to each rule in `.editorconfig` says what it asks for. Read that file for the exact values.
 
@@ -58,7 +59,13 @@ A rule sometimes does not fit one place. Then:
    [SuppressMessage("Design", "MA0051:Method is too long", Justification = "One table of 80 rows reads better whole.")]
    ```
 
-3. Do not use `#pragma warning disable` without a reason, `NoWarn` in a project file, or a lower severity in `.editorconfig` to pass one case.
+3. Use a pragma only where an attribute cannot be placed, and write it with the rule and the reason:
+
+   ```csharp
+   #pragma warning disable CA1822 // The engine calls this method on the instance.
+   ```
+
+Every other way to silence a rule is closed. A test fails on a pragma without a rule id and a reason, on a file named or marked as generated code, and on a project file that sets `NoWarn` or another rule setting. Do not lower a severity in `.editorconfig` to pass one case.
 
 A rule that is wrong for a whole folder is switched off in `.editorconfig` in a section for that folder, with a comment that gives the reason. The file has examples at its end.
 

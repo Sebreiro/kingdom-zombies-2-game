@@ -15,7 +15,7 @@ Two tools are needed. Nothing else is installed by hand: packages restore on the
    - put the folder on `PATH` with the executable named `godot`, `godot4` or `godot-4`.
 3. Open the game: start Godot, choose Import and select [src/KingdomZombies.Game/project.godot](../../src/KingdomZombies.Game/project.godot).
 
-The Godot version must equal the `Godot.NET.Sdk` version in the game project file. [Solution and build files](../architecture/solution.md#godot-and-the-solution) says how to upgrade.
+The Godot version must equal the `Godot.NET.Sdk` version in the game project file; the engine tests fail with a clear message when it does not. [Solution and build files](../architecture/solution.md#godot-and-the-solution) says how to upgrade.
 
 ## Check the setup
 

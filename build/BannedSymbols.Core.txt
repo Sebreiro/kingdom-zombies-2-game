@@ -4,6 +4,7 @@ P:System.DateTime.Today;Core is deterministic: time arrives as simulation ticks
 P:System.DateTimeOffset.Now;Core is deterministic: time arrives as simulation ticks
 P:System.DateTimeOffset.UtcNow;Core is deterministic: time arrives as simulation ticks
 T:System.Diagnostics.Stopwatch;Core is deterministic: time arrives as simulation ticks
+P:System.TimeProvider.System;Core is deterministic: time arrives as simulation ticks
 P:System.Environment.TickCount;Core is deterministic: time arrives as simulation ticks
 P:System.Environment.TickCount64;Core is deterministic: time arrives as simulation ticks
 P:System.Random.Shared;Core is deterministic: take a seeded random source as an input

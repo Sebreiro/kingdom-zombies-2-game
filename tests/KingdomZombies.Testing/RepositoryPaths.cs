@@ -11,6 +11,9 @@ public static class RepositoryPaths
     /// <summary>The folder that holds the solution file.</summary>
     public static string Root { get; } = FindRoot();
 
+    /// <summary>The solution file that <c>dotnet</c> commands in the root folder use.</summary>
+    public static string Solution => Path.Combine(Root, SolutionFile);
+
     /// <summary>The Godot project folder, where <c>res://</c> starts.</summary>
     public static string GameProject => Path.Combine(Root, "src", "KingdomZombies.Game");
 

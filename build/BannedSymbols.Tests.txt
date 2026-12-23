@@ -1,1 +1,11 @@
 T:Xunit.Assert;Use Shouldly assertions (value.ShouldBe(expected)) so every test reads the same way
+P:Xunit.FactAttribute.Skip;A skipped test passes the gate without running. Fix the test or delete it
+P:Xunit.FactAttribute.Explicit;An explicit test is left out of dotnet test and passes the gate without running. Fix the test or delete it
+M:System.Threading.Thread.Sleep(System.Int32);A test does not wait for time to pass. Step the simulation, or await the thing itself
+M:System.Threading.Thread.Sleep(System.TimeSpan);A test does not wait for time to pass. Step the simulation, or await the thing itself
+M:System.Threading.Tasks.Task.Delay(System.Int32);A test does not wait for time to pass. Step the simulation, or await the thing itself
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan);A test does not wait for time to pass. Step the simulation, or await the thing itself
+M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken);A test does not wait for time to pass. Step the simulation, or await the thing itself
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken);A test does not wait for time to pass. Step the simulation, or await the thing itself
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.TimeProvider);A test does not wait for time to pass. Step the simulation, or await the thing itself
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.TimeProvider,System.Threading.CancellationToken);A test does not wait for time to pass. Step the simulation, or await the thing itself

@@ -101,8 +101,17 @@ dotnet_diagnostic.IDE0305.severity = warning
 # ---- Constructors are written out; primary constructors are not suggested ----
 csharp_style_prefer_primary_constructors = false
 
-# ---- Naming: IName interfaces, TName type parameters, PascalCase constants, _camelCase private fields ----
+# ---- Naming: PascalCase types, members, constants and visible fields; IName interfaces; TName type parameters;
+# ---- _camelCase private fields; camelCase locals and parameters ----
 dotnet_diagnostic.IDE1006.severity = warning
+
+dotnet_naming_rule.types_and_members_are_pascal_case.symbols = type_and_member_symbols
+dotnet_naming_rule.types_and_members_are_pascal_case.style = pascal_case_style
+dotnet_naming_rule.types_and_members_are_pascal_case.severity = warning
+
+dotnet_naming_rule.visible_fields_are_pascal_case.symbols = visible_field_symbols
+dotnet_naming_rule.visible_fields_are_pascal_case.style = pascal_case_style
+dotnet_naming_rule.visible_fields_are_pascal_case.severity = warning
 
 dotnet_naming_rule.interfaces_start_with_i.symbols = interface_symbols
 dotnet_naming_rule.interfaces_start_with_i.style = i_pascal_case_style
@@ -124,6 +133,9 @@ dotnet_naming_rule.locals_and_parameters_are_camel_case.symbols = local_symbols
 dotnet_naming_rule.locals_and_parameters_are_camel_case.style = camel_case_style
 dotnet_naming_rule.locals_and_parameters_are_camel_case.severity = warning
 
+dotnet_naming_symbols.type_and_member_symbols.applicable_kinds = namespace, class, struct, enum, delegate, property, method, event, local_function
+dotnet_naming_symbols.visible_field_symbols.applicable_kinds = field
+dotnet_naming_symbols.visible_field_symbols.applicable_accessibilities = public, internal, protected, protected_internal, private_protected
 dotnet_naming_symbols.interface_symbols.applicable_kinds = interface
 dotnet_naming_symbols.type_parameter_symbols.applicable_kinds = type_parameter
 dotnet_naming_symbols.constant_symbols.applicable_kinds = field, local
@@ -145,7 +157,6 @@ dotnet_naming_style.underscore_camel_case_style.required_prefix = _
 # One type per file, named after the file.
 dotnet_diagnostic.MA0048.severity = warning
 # Classes are sealed unless they are designed to be inherited.
-dotnet_diagnostic.CA1852.severity = warning
 dotnet_diagnostic.MA0053.severity = warning
 MA0053.public_class_should_be_sealed = true
 # A nested type is an implementation detail: it is private.
@@ -167,6 +178,15 @@ dotnet_diagnostic.MA0004.severity = none
 dotnet_diagnostic.MA0006.severity = none
 # TODO comments are allowed while a branch is in progress; review removes them.
 dotnet_diagnostic.MA0026.severity = suggestion
+# Two analyzers report these four problems. One report each is enough; the rule named in the comment stays on.
+# Sealed classes: MA0053.
+dotnet_diagnostic.CA1852.severity = none
+# IName and TName prefixes: IDE1006.
+dotnet_diagnostic.CA1715.severity = none
+# Types in a namespace: CA1050.
+dotnet_diagnostic.MA0047.severity = none
+# No visible static fields that can change: CA2211.
+dotnet_diagnostic.MA0069.severity = none
 
 [tests/**.cs]
 # Test names read Method_Scenario_Outcome.

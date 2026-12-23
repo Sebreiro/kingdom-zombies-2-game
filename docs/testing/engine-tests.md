@@ -20,6 +20,8 @@ Everything else is cheaper as a unit test in Core or Application. An engine test
 
 When neither gives an executable, the engine tests are skipped, and the skip message says how to set it up. In CI they never skip: a missing engine fails the run. [Setup](../workflow/setup.md#godot) says which Godot to install.
 
+The Godot that was found must be the .NET build of the version the game project names. [GodotVersion](../../tests/KingdomZombies.Game.Tests/Engine/GodotVersion.cs) compares the two before the first test. Another version fails every engine test with a message that names both.
+
 ## Write one
 
 ```csharp
@@ -37,14 +39,14 @@ public sealed class GameBootTests
 }
 ```
 
-- Mark the test with `[EngineFact]` instead of `[Fact]`. It handles the skip.
+- Mark the test with `[EngineFact]` instead of `[Fact]`. It skips the test on a machine without Godot, the one skip this repository allows.
 - [GodotRunner](../../tests/KingdomZombies.Game.Tests/Engine/GodotRunner.cs) runs `godot --headless --path <game project>` with your arguments. `--quit-after 10` ends the game after ten frames; the first argument can also be a scene path.
 - [GodotRun](../../tests/KingdomZombies.Game.Tests/Engine/GodotRun.cs) holds the exit code, the output and `ErrorLines`: every line Godot printed as an error.
 - Pass `run.Transcript` as the message, so a failure shows everything Godot printed.
 
 ## What happens around the test
 
-- The game project is built first. The test project references it for build order only; Godot loads the Debug build.
-- [GameProjectImport](../../tests/KingdomZombies.Game.Tests/Engine/GameProjectImport.cs) runs `godot --headless --import` once before the first test, as opening the editor would. A fresh checkout has no import cache.
+- The game project is built first. The test project references it for build order only. Godot always loads the Debug build, so the game is built as Debug even for `dotnet test -c Release`.
+- [GameProjectImport](../../tests/KingdomZombies.Game.Tests/Engine/GameProjectImport.cs) checks the Godot version and runs `godot --headless --import` once before the first test, as opening the editor would. A fresh checkout has no import cache.
 - Engine tests run one at a time, because they share the project folder. [AssemblySetup.cs](../../tests/KingdomZombies.Game.Tests/AssemblySetup.cs) sets both.
-- A Godot process that has not exited after five minutes is stopped and the test fails.
+- A Godot process that has not exited after five minutes is stopped. The test fails with everything Godot printed until then.

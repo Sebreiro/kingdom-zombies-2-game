@@ -39,9 +39,12 @@ public sealed class GameSimulationTests
 ## Keep tests reliable
 
 - A test owns its data. It creates what it needs and shares no state with another test.
-- No sleeping and no real clock. Core takes time as ticks, so a test steps the simulation as far as it needs.
+- No waiting for time to pass and no real clock. Core takes time as ticks, so a test steps the simulation as far as it needs.
 - No random values without a fixed seed.
 - A test reads only files that are in the repository. Use [RepositoryPaths](../../tests/KingdomZombies.Testing/RepositoryPaths.cs) to find them.
+- A test runs or is deleted. A skipped test would pass the gate without running.
+
+The build enforces the waiting and the skipping rule: `Thread.Sleep`, `Task.Delay`, `Skip` and `Explicit` are on the [banned API list](../../build/README.md) for test projects.
 
 ## Run tests
 

@@ -38,7 +38,8 @@ Before you add a page, ask whether a comment in the config file or the code woul
 
 `dotnet test` fails when:
 
-- a link in a Markdown file points to a file that does not exist, or to a heading the target page does not have
+- a link or an image in a Markdown file points to a file that does not exist under exactly that name, capital letters included, or to a heading the target page does not have
+- a reference link such as `[text][label]` has no definition
 - a page in `docs/` is not linked from the `README.md` of its folder, or an area index is not linked from `AGENTS.md`
 - a Markdown page anywhere else cannot be reached from `AGENTS.md` by following links
 - a page is larger than its budget

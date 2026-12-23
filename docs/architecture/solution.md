@@ -30,7 +30,9 @@ Because of these files, a test or library project file holds only its references
 2. Add it to the solution: `dotnet sln add src/KingdomZombies.<Name>`.
 3. Write `README.md` in the project folder: what belongs in the project and what it may reference. Link it from the [architecture index](README.md).
 4. Reference the project from each project that uses it, and add it to the [layers page](layers.md).
-5. Add its test project.
+5. Add its test project. `dotnet test` compiles a project only when a test project references it.
+
+[SolutionTests](../../tests/KingdomZombies.Conventions.Tests/SolutionTests.cs) fail until steps 2 and 5 are done.
 
 ## Add a test project
 
@@ -58,6 +60,7 @@ Core takes no packages: an [architecture test](../../tests/KingdomZombies.Conven
 
 - The Godot project is [src/KingdomZombies.Game](../../src/KingdomZombies.Game/README.md). Its `project.godot` sets `dotnet/project/solution_directory` to the repository root, so Godot finds `KingdomZombies.slnx`.
 - Godot builds the game project and the projects it references when you press Play. A `dotnet build` from the root produces the same output.
-- The engine version is the `Godot.NET.Sdk` version in [KingdomZombies.Game.csproj](../../src/KingdomZombies.Game/KingdomZombies.Game.csproj). It must equal the version of the Godot editor you run.
+- Godot builds as `Debug` in the editor and as `ExportDebug` or `ExportRelease` for an export, and passes that name to the referenced projects. [Directory.Build.props](../../Directory.Build.props) gives the plain projects the matching settings, so an exported game runs optimized code from every project.
+- The engine version is the `Godot.NET.Sdk` version in [KingdomZombies.Game.csproj](../../src/KingdomZombies.Game/KingdomZombies.Game.csproj). It must equal the version of the Godot editor you run. The [engine tests](../testing/engine-tests.md#how-godot-is-found) fail when it does not.
 
 To move to a new Godot version, change it in three places in one pull request: the project file, `GODOT_VERSION` and the archive checksum in the [CI workflow](../../.github/workflows/checks.yml), and the [setup page](../workflow/setup.md).
