@@ -1,4 +1,5 @@
 using KingdomZombies.Core.Simulation;
+using KingdomZombies.Core.Zombies;
 using Shouldly;
 using Xunit;
 
@@ -24,5 +25,18 @@ public sealed class GameSimulationTests
         simulation.Step();
 
         simulation.Tick.ShouldBe(3);
+    }
+
+    [Fact]
+    public void Step_PastTheStandingTimeOfTheZombie_ZombieWalks()
+    {
+        GameSimulation simulation = new();
+
+        for (int tick = 0; tick < 3 * SimulationTick.PerSecond; tick++)
+        {
+            simulation.Step();
+        }
+
+        simulation.Zombie.Activity.ShouldBe(ZombieActivity.Walking);
     }
 }
