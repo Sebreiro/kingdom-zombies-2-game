@@ -1,0 +1,211 @@
+# Code rules for every editor and every build.
+# How the rules are enforced, fixed and changed: docs/code/rules.md
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml,xml,csproj,props,targets,slnx,config}]
+indent_size = 2
+
+# Godot writes these files itself: editors leave their whitespace alone.
+[*.{godot,tscn,tres,import,uid}]
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+[*.cs]
+# A guide for the editor's ruler and for wrapping by hand. No build checks it.
+max_line_length = 120
+
+# ---- Layout: the formatter applies all of it ----
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_preserve_single_line_statements = false
+csharp_preserve_single_line_blocks = true
+dotnet_diagnostic.IDE0055.severity = warning
+
+# ---- Usings: outside the namespace, System first, none unused ----
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+csharp_using_directive_placement = outside_namespace
+dotnet_diagnostic.IDE0065.severity = warning
+dotnet_diagnostic.IDE0005.severity = warning
+
+# ---- Namespaces: file-scoped, equal to the folder path ----
+csharp_style_namespace_declarations = file_scoped
+dotnet_diagnostic.IDE0161.severity = warning
+# The IDE suggests the namespace fix. A test in SourceFileTests enforces it instead of the build, because the
+# automatic fix of IDE0130 makes dotnet format crash.
+dotnet_style_namespace_match_folder = true
+dotnet_diagnostic.IDE0130.severity = suggestion
+
+# ---- Braces always; block bodies for methods, constructors, operators and local functions ----
+csharp_prefer_braces = true
+dotnet_diagnostic.IDE0011.severity = warning
+csharp_style_expression_bodied_methods = false
+csharp_style_expression_bodied_constructors = false
+csharp_style_expression_bodied_operators = false
+csharp_style_expression_bodied_local_functions = false
+dotnet_diagnostic.IDE0021.severity = warning
+dotnet_diagnostic.IDE0022.severity = warning
+dotnet_diagnostic.IDE0023.severity = warning
+dotnet_diagnostic.IDE0024.severity = warning
+dotnet_diagnostic.IDE0061.severity = warning
+
+# ---- var only when the type is written on the same line; otherwise the type with new() ----
+csharp_style_var_for_built_in_types = false
+csharp_style_var_when_type_is_apparent = true
+csharp_style_var_elsewhere = false
+dotnet_diagnostic.IDE0007.severity = warning
+dotnet_diagnostic.IDE0008.severity = warning
+csharp_style_implicit_object_creation_when_type_is_apparent = true
+dotnet_diagnostic.IDE0090.severity = warning
+
+# ---- Modifiers: always written, in the standard order; readonly where possible; no this. ----
+dotnet_style_require_accessibility_modifiers = for_non_interface_members
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_diagnostic.IDE0036.severity = warning
+dotnet_style_readonly_field = true
+dotnet_diagnostic.IDE0044.severity = warning
+dotnet_style_qualification_for_field = false
+dotnet_style_qualification_for_property = false
+dotnet_style_qualification_for_method = false
+dotnet_style_qualification_for_event = false
+# The build does not report this one; dotnet format reports and fixes it.
+dotnet_diagnostic.IDE0003.severity = warning
+
+# ---- Null checks use is null / is not null; collections use collection expressions ----
+dotnet_style_prefer_is_null_check_over_reference_equality_method = true
+dotnet_diagnostic.IDE0041.severity = warning
+dotnet_diagnostic.MA0141.severity = warning
+dotnet_diagnostic.MA0142.severity = warning
+dotnet_style_prefer_collection_expression = true
+dotnet_diagnostic.IDE0028.severity = warning
+dotnet_diagnostic.IDE0300.severity = warning
+dotnet_diagnostic.IDE0301.severity = warning
+dotnet_diagnostic.IDE0302.severity = warning
+dotnet_diagnostic.IDE0303.severity = warning
+dotnet_diagnostic.IDE0304.severity = warning
+dotnet_diagnostic.IDE0305.severity = warning
+
+# ---- Constructors are written out; primary constructors are not suggested ----
+csharp_style_prefer_primary_constructors = false
+
+# ---- Naming: PascalCase types, members, constants and visible fields; IName interfaces; TName type parameters;
+# ---- _camelCase private fields; camelCase locals and parameters ----
+dotnet_diagnostic.IDE1006.severity = warning
+
+dotnet_naming_rule.types_and_members_are_pascal_case.symbols = type_and_member_symbols
+dotnet_naming_rule.types_and_members_are_pascal_case.style = pascal_case_style
+dotnet_naming_rule.types_and_members_are_pascal_case.severity = warning
+
+dotnet_naming_rule.visible_fields_are_pascal_case.symbols = visible_field_symbols
+dotnet_naming_rule.visible_fields_are_pascal_case.style = pascal_case_style
+dotnet_naming_rule.visible_fields_are_pascal_case.severity = warning
+
+dotnet_naming_rule.interfaces_start_with_i.symbols = interface_symbols
+dotnet_naming_rule.interfaces_start_with_i.style = i_pascal_case_style
+dotnet_naming_rule.interfaces_start_with_i.severity = warning
+
+dotnet_naming_rule.type_parameters_start_with_t.symbols = type_parameter_symbols
+dotnet_naming_rule.type_parameters_start_with_t.style = t_pascal_case_style
+dotnet_naming_rule.type_parameters_start_with_t.severity = warning
+
+dotnet_naming_rule.constants_are_pascal_case.symbols = constant_symbols
+dotnet_naming_rule.constants_are_pascal_case.style = pascal_case_style
+dotnet_naming_rule.constants_are_pascal_case.severity = warning
+
+dotnet_naming_rule.private_fields_are_underscore_camel_case.symbols = private_field_symbols
+dotnet_naming_rule.private_fields_are_underscore_camel_case.style = underscore_camel_case_style
+dotnet_naming_rule.private_fields_are_underscore_camel_case.severity = warning
+
+dotnet_naming_rule.locals_and_parameters_are_camel_case.symbols = local_symbols
+dotnet_naming_rule.locals_and_parameters_are_camel_case.style = camel_case_style
+dotnet_naming_rule.locals_and_parameters_are_camel_case.severity = warning
+
+dotnet_naming_symbols.type_and_member_symbols.applicable_kinds = namespace, class, struct, enum, delegate, property, method, event, local_function
+dotnet_naming_symbols.visible_field_symbols.applicable_kinds = field
+dotnet_naming_symbols.visible_field_symbols.applicable_accessibilities = public, internal, protected, protected_internal, private_protected
+dotnet_naming_symbols.interface_symbols.applicable_kinds = interface
+dotnet_naming_symbols.type_parameter_symbols.applicable_kinds = type_parameter
+dotnet_naming_symbols.constant_symbols.applicable_kinds = field, local
+dotnet_naming_symbols.constant_symbols.required_modifiers = const
+dotnet_naming_symbols.private_field_symbols.applicable_kinds = field
+dotnet_naming_symbols.private_field_symbols.applicable_accessibilities = private
+dotnet_naming_symbols.local_symbols.applicable_kinds = local, parameter
+
+dotnet_naming_style.pascal_case_style.capitalization = pascal_case
+dotnet_naming_style.camel_case_style.capitalization = camel_case
+dotnet_naming_style.i_pascal_case_style.capitalization = pascal_case
+dotnet_naming_style.i_pascal_case_style.required_prefix = I
+dotnet_naming_style.t_pascal_case_style.capitalization = pascal_case
+dotnet_naming_style.t_pascal_case_style.required_prefix = T
+dotnet_naming_style.underscore_camel_case_style.capitalization = camel_case
+dotnet_naming_style.underscore_camel_case_style.required_prefix = _
+
+# ---- Structure ----
+# One type per file, named after the file.
+dotnet_diagnostic.MA0048.severity = warning
+# Classes are sealed unless they are designed to be inherited.
+dotnet_diagnostic.MA0053.severity = warning
+MA0053.public_class_should_be_sealed = true
+# A nested type is an implementation detail: it is private.
+dotnet_diagnostic.CA1034.severity = warning
+# A member that uses no instance state is static. Named here so that dotnet format applies it.
+dotnet_diagnostic.CA1822.severity = warning
+# A method fits on one screen and can be tested as one unit.
+dotnet_diagnostic.MA0051.severity = warning
+MA0051.maximum_lines_per_method = 60
+MA0051.maximum_statements_per_method = 40
+# Cyclomatic complexity above 25, and coupling above 95 types per type or 40 per member.
+dotnet_diagnostic.CA1502.severity = warning
+dotnet_diagnostic.CA1506.severity = warning
+# The banned API lists in build/.
+dotnet_diagnostic.RS0030.severity = warning
+
+# ---- Switched off, with the reason ----
+# ConfigureAwait(false): Godot code must continue on the main thread after an await.
+dotnet_diagnostic.MA0004.severity = none
+# string == string is already an ordinal comparison in C#.
+dotnet_diagnostic.MA0006.severity = none
+# TODO comments are allowed while a branch is in progress; review removes them.
+dotnet_diagnostic.MA0026.severity = suggestion
+# StructLayout on every struct: the layout matters for interop, and the game has none.
+dotnet_diagnostic.MA0008.severity = none
+# Events as EventHandler<TEventArgs>: an event in the game rules is a plain Action, with no argument class and
+# no allocation each time it is raised. A Godot signal has its own delegate form.
+dotnet_diagnostic.MA0046.severity = none
+# Two analyzers report these four problems. One report each is enough; the rule named in the comment stays on.
+# Sealed classes: MA0053.
+dotnet_diagnostic.CA1852.severity = none
+# IName and TName prefixes: IDE1006.
+dotnet_diagnostic.CA1715.severity = none
+# Types in a namespace: CA1050.
+dotnet_diagnostic.MA0047.severity = none
+# No visible static fields that can change: CA2211.
+dotnet_diagnostic.MA0069.severity = none
+
+# ---- Rules that are wrong for one folder ----
+[tests/**.cs]
+# Test names read Method_Scenario_Outcome.
+dotnet_diagnostic.CA1707.severity = none
+
+[src/KingdomZombies.Game/**.cs]
+# The engine calls a node's methods on the instance, by name: signals, animations, groups. Such a method stays an
+# instance method even when it uses no state.
+dotnet_diagnostic.CA1822.severity = none
+
+[src/KingdomZombies.Game/addons/**.cs]
+# Godot add-ons are other people's code: the rules do not apply to it.
+generated_code = true

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../KingdomZombies.Testing/KingdomZombies.Testing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Reads the Markdown pages for the documentation tests. -->
+    <PackageReference Include="Markdig" />
+  </ItemGroup>
+</Project>

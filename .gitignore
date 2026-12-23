@@ -1,3 +1,18 @@
+# Godot: import cache, editor state and the C# build output of the game project.
+.godot/
+/src/KingdomZombies.Game/android/
+
+# .NET build output.
+bin/
+obj/
+TestResults/
+
+# IDE state. Shared settings live in .editorconfig.
+.vs/
+.idea/
+*.user
+*.DotSettings.user
+
 # Per-machine Claude Code settings.
 .claude/settings.local.json
 
@@ -5,5 +20,3 @@
 Thumbs.db
 Desktop.ini
 .DS_Store
-
-# Engine and build output ignores get added here once the engine is chosen.

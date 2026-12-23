@@ -1,0 +1,11 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!-- The Godot project: scenes, nodes, input and assets. See README.md in this folder. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../KingdomZombies.Application/KingdomZombies.Application.csproj" />
+    <ProjectReference Include="../KingdomZombies.Core/KingdomZombies.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../KingdomZombies.Testing/KingdomZombies.Testing.csproj" />
+    <!--
+      Build the game before these tests start Godot; nothing is referenced. Godot always loads the Debug build, so
+      the game is built as Debug whatever configuration the tests use: dotnet test -c Release must not test an old
+      build. AdditionalProperties also holds in a solution build, where SetConfiguration alone is overridden.
+    -->
+    <ProjectReference Include="../../src/KingdomZombies.Game/KingdomZombies.Game.csproj"
+                      ReferenceOutputAssembly="false"
+                      SetConfiguration="Configuration=Debug"
+                      AdditionalProperties="Configuration=Debug" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Tells the tests whether this is a gate run. In one, a machine without Godot fails the engine tests. -->
+    <AssemblyMetadata Include="Strict" Value="$(Strict)" />
+  </ItemGroup>
+</Project>
