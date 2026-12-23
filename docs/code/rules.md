@@ -16,7 +16,7 @@ A comment next to each rule in `.editorconfig` says what it asks for. Read that 
 ## How a rule reaches you
 
 - **In the IDE**, a finding is underlined as you type. The quick fix (Alt+Enter or Ctrl+.) applies it.
-- **In a build**, the same finding is a warning with its rule id and a link to its description.
+- **In a build**, the same finding is a warning with its rule id and a link to its description. A few style rules, such as a needless `this.`, are reported only by `dotnet format`; that is why the gate runs it too.
 - **In the gate and in CI**, the warning is an error.
 
 ## Fix a finding

@@ -9,17 +9,20 @@ using Xunit;
 namespace KingdomZombies.Conventions.Tests;
 
 /// <summary>
-/// Keeps the documentation a tree an agent can walk from AGENTS.md: every link works, every page is linked, and
-/// pages stay small enough to read whole. docs/workflow/documentation.md explains the rules.
+/// Keeps the documentation a tree an agent can walk from AGENTS.md: every link works, every page is linked from its
+/// index, and pages stay small enough to read whole. docs/workflow/documentation.md explains the rules.
 /// </summary>
 public sealed class DocumentationTests
 {
     private const string AgentGuide = "AGENTS.md";
     private const string ClaudeGuide = "CLAUDE.md";
+    private const string IndexFile = "README.md";
 
     // About 4 characters make one token: an index costs at most ~1,000 tokens, any other page ~2,000.
     private const int IndexCharacterBudget = 4_000;
     private const int PageCharacterBudget = 8_000;
+
+    private static readonly string _docsFolder = Path.Combine(RepositoryPaths.Root, "docs");
 
     [Fact]
     public void ClaudeGuide_ImportsAgentGuide()
@@ -30,13 +33,16 @@ public sealed class DocumentationTests
     }
 
     [Fact]
-    public void Links_PointToExistingFiles()
+    public void Links_PointToExistingFilesAndHeadings()
     {
+        var pages = MarkdownPage.All().ToDictionary(page => page.Path, StringComparer.OrdinalIgnoreCase);
+
         IEnumerable<string> broken =
-            from page in MarkdownPage.All()
-            from target in page.LinkedPaths
-            where !File.Exists(target) && !Directory.Exists(target)
-            select $"{page.RelativePath} -> {RepositoryPaths.Relative(target)}";
+            from page in pages.Values
+            from link in page.Links
+            let problem = Problem(link, pages)
+            where problem is not null
+            select $"{page.RelativePath} -> {RepositoryPaths.Relative(link.Path)}: {problem}";
 
         broken.ShouldBeEmpty();
     }
@@ -44,17 +50,16 @@ public sealed class DocumentationTests
     [Fact]
     public void Pages_AreReachableFromAgentGuide()
     {
-        var pages = MarkdownPage.All()
-            .ToDictionary(page => page.Path, StringComparer.OrdinalIgnoreCase);
+        var pages = MarkdownPage.All().ToDictionary(page => page.Path, StringComparer.OrdinalIgnoreCase);
         HashSet<string> reached = new(StringComparer.OrdinalIgnoreCase);
         Queue<string> queue = new([Path.Combine(RepositoryPaths.Root, AgentGuide)]);
         while (queue.TryDequeue(out string? path))
         {
             if (pages.TryGetValue(path, out MarkdownPage? page) && reached.Add(path))
             {
-                foreach (string target in page.LinkedPaths)
+                foreach (MarkdownLink link in page.Links)
                 {
-                    queue.Enqueue(target);
+                    queue.Enqueue(link.Path);
                 }
             }
         }
@@ -64,6 +69,21 @@ public sealed class DocumentationTests
             .Select(page => page.RelativePath);
 
         orphans.ShouldBeEmpty("Link each page from the index of its folder, so a reader can find it.");
+    }
+
+    [Fact]
+    public void DocsPages_AreLinkedFromTheirIndex()
+    {
+        var pages = MarkdownPage.All().ToDictionary(page => page.Path, StringComparer.OrdinalIgnoreCase);
+
+        IEnumerable<string> unlisted =
+            from page in pages.Values
+            where page.RelativePath.StartsWith("docs/", StringComparison.Ordinal)
+            let index = IndexOf(page)
+            where !pages.TryGetValue(index, out MarkdownPage? indexPage) || !indexPage.LinksTo(page.Path)
+            select $"{page.RelativePath} is not linked from {RepositoryPaths.Relative(index)}";
+
+        unlisted.ShouldBeEmpty("A page is listed in the README.md of its folder; an area index is listed in AGENTS.md.");
     }
 
     [Fact]
@@ -82,10 +102,41 @@ public sealed class DocumentationTests
     public void SourceProjects_HaveReadme()
     {
         IEnumerable<string> missing = ProjectFile.SourceProjects()
-            .Select(project => Path.Combine(Path.GetDirectoryName(project.Path)!, "README.md"))
+            .Select(project => Path.Combine(Path.GetDirectoryName(project.Path)!, IndexFile))
             .Where(readme => !File.Exists(readme))
             .Select(RepositoryPaths.Relative);
 
         missing.ShouldBeEmpty("Each source project explains what belongs in it in its own README.md.");
+    }
+
+    private static string? Problem(MarkdownLink link, Dictionary<string, MarkdownPage> pages)
+    {
+        if (!File.Exists(link.Path) && !Directory.Exists(link.Path))
+        {
+            return "the file does not exist";
+        }
+
+        bool isMissingHeading = link.Anchor.Length > 0
+            && pages.TryGetValue(link.Path, out MarkdownPage? target)
+            && !target.Anchors.Contains(link.Anchor);
+        return isMissingHeading ? $"no heading gives the anchor #{link.Anchor}" : null;
+    }
+
+    /// <summary>
+    /// Returns the page that must list the given docs page: the README.md of its folder, or for an index the
+    /// README.md one folder up. The agent guide lists the indexes directly below docs/.
+    /// </summary>
+    private static string IndexOf(MarkdownPage page)
+    {
+        string folder = Path.GetDirectoryName(page.Path)!;
+        if (page.FileName != IndexFile)
+        {
+            return Path.Combine(folder, IndexFile);
+        }
+
+        string parent = Path.GetDirectoryName(folder)!;
+        return string.Equals(parent, _docsFolder, StringComparison.OrdinalIgnoreCase)
+            ? Path.Combine(RepositoryPaths.Root, AgentGuide)
+            : Path.Combine(parent, IndexFile);
     }
 }

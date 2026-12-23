@@ -81,11 +81,14 @@ dotnet_style_qualification_for_field = false
 dotnet_style_qualification_for_property = false
 dotnet_style_qualification_for_method = false
 dotnet_style_qualification_for_event = false
+# The build does not report this one; dotnet format reports and fixes it.
 dotnet_diagnostic.IDE0003.severity = warning
 
 # ---- Null checks use is null / is not null; collections use collection expressions ----
 dotnet_style_prefer_is_null_check_over_reference_equality_method = true
 dotnet_diagnostic.IDE0041.severity = warning
+dotnet_diagnostic.MA0141.severity = warning
+dotnet_diagnostic.MA0142.severity = warning
 dotnet_style_prefer_collection_expression = true
 dotnet_diagnostic.IDE0028.severity = warning
 dotnet_diagnostic.IDE0300.severity = warning
@@ -164,10 +167,6 @@ dotnet_diagnostic.MA0004.severity = none
 dotnet_diagnostic.MA0006.severity = none
 # TODO comments are allowed while a branch is in progress; review removes them.
 dotnet_diagnostic.MA0026.severity = suggestion
-
-[src/KingdomZombies.Game/**.cs]
-# A Godot signal is a public nested delegate; the Godot source generator requires that shape.
-dotnet_diagnostic.CA1034.severity = none
 
 [tests/**.cs]
 # Test names read Method_Scenario_Outcome.

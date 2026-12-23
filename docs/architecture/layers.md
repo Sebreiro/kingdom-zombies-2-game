@@ -46,7 +46,7 @@ They are a starting point. Change or replace them when the first real feature ar
 | A project uses only the projects it references | The compiler. `DisableTransitiveProjectReferences` in [Directory.Build.props](../../Directory.Build.props) stops a reference from arriving through another project |
 | Core references no project and no package | [ArchitectureTests](../../tests/KingdomZombies.Conventions.Tests/ArchitectureTests.cs) |
 | An engine-free project references no Godot project and no Godot package | ArchitectureTests |
-| Core reads no clock, no random source without a seed and no file | The banned API list [BannedSymbols.Core.txt](../../build/BannedSymbols.Core.txt), reported as RS0030 |
+| Core reads no clock, no random source without a seed and no file | The banned API list [BannedSymbols.Core.txt](../../build/BannedSymbols.Core.txt), reported as RS0030. It names the usual ways to do those things, not every one; a reviewer catches the rest |
 
 The tests read the project files, so a new project is covered without editing a list.
 

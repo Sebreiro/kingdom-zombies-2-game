@@ -11,7 +11,7 @@ An AI agent reads documentation into a limited context. In the first KingdomZomb
 - `CLAUDE.md` loads `AGENTS.md`. `AGENTS.md` holds the rules for every task and an index. Each documentation folder has a `README.md` index. Pages hang off an index.
 - A page covers one topic and describes the project as it is now. History goes into decision pages and Git.
 - A rule is stated once, where the tool reads it. A page links to that file and explains why and how to act.
-- Tests in [DocumentationTests](../../../tests/KingdomZombies.Conventions.Tests/DocumentationTests.cs) keep the tree whole: every link resolves, every page is reachable from `AGENTS.md`, and every page stays within a size budget.
+- Tests in [DocumentationTests](../../../tests/KingdomZombies.Conventions.Tests/DocumentationTests.cs) keep the tree whole: every link resolves, every page is listed in the index of its folder and reachable from `AGENTS.md`, and every page stays within a size budget.
 
 The [documentation page](../../workflow/documentation.md) has the working rules.
 

@@ -7,7 +7,7 @@ using KingdomZombies.Testing;
 
 namespace KingdomZombies.Conventions.Tests;
 
-/// <summary>One Markdown file of the repository and the local files it links to.</summary>
+/// <summary>One Markdown file of the repository: the local files it links to and the anchors it offers.</summary>
 internal sealed partial class MarkdownPage
 {
     private readonly string _text;
@@ -15,32 +15,36 @@ internal sealed partial class MarkdownPage
     public MarkdownPage(string path)
     {
         Path = path;
-        _text = File.ReadAllText(path);
+        _text = FencePattern().Replace(File.ReadAllText(path), string.Empty);
     }
 
     public string Path { get; }
 
     public string RelativePath => RepositoryPaths.Relative(Path);
 
-    public int Characters => _text.Length;
+    public string FileName => System.IO.Path.GetFileName(Path);
+
+    public int Characters => File.ReadAllText(Path).Length;
 
     /// <summary>True for a page whose job is to route the reader: the agent guide and every docs index.</summary>
     public bool IsIndex =>
-        RelativePath == "AGENTS.md"
-        || (RelativePath.StartsWith("docs/", StringComparison.Ordinal)
-            && System.IO.Path.GetFileName(Path) == "README.md");
+        RelativePath == "AGENTS.md" || (RelativePath.StartsWith("docs/", StringComparison.Ordinal) && FileName == "README.md");
 
-    /// <summary>The absolute paths of the local files and folders this page links to. Web links are left out.</summary>
-    public IReadOnlyList<string> LinkedPaths =>
+    /// <summary>The links to local files and folders. Web links are left out.</summary>
+    public IReadOnlyList<MarkdownLink> Links =>
     [
-        .. LinkPattern().Matches(CodePattern().Replace(_text, string.Empty))
+        .. LinkPattern().Matches(InlineCodePattern().Replace(_text, string.Empty))
             .Select(match => match.Groups["target"].Value)
             .Where(target => !target.Contains("://", StringComparison.Ordinal))
             .Where(target => !target.StartsWith("mailto:", StringComparison.Ordinal))
-            .Select(target => target.Split('#')[0])
-            .Where(target => target.Length > 0)
-            .Select(Resolve),
+            .Select(ToLink),
     ];
+
+    /// <summary>The anchors a link can name after <c>#</c>: one per heading, as GitHub builds it, and every id.</summary>
+    public IReadOnlySet<string> Anchors =>
+        HeadingPattern().Matches(_text).Select(match => Slug(match.Groups["title"].Value))
+            .Concat(IdPattern().Matches(_text).Select(match => match.Groups["id"].Value))
+            .ToHashSet(StringComparer.Ordinal);
 
     /// <summary>Loads every authored Markdown page of the repository.</summary>
     public static IReadOnlyList<MarkdownPage> All()
@@ -48,19 +52,58 @@ internal sealed partial class MarkdownPage
         return [.. RepositoryFiles.WithExtension(".md").Select(path => new MarkdownPage(path))];
     }
 
-    private string Resolve(string target)
+    public bool LinksTo(string path)
     {
-        string decoded = Uri.UnescapeDataString(target);
-        return decoded.StartsWith('/')
-            ? System.IO.Path.GetFullPath(decoded.TrimStart('/'), RepositoryPaths.Root)
-            : System.IO.Path.GetFullPath(decoded, System.IO.Path.GetDirectoryName(Path)!);
+        return Links.Any(link => string.Equals(link.Path, path, StringComparison.OrdinalIgnoreCase));
     }
 
-    // [text](target) and [text](target "title").
-    [GeneratedRegex(@"\[[^\]]*\]\((?<target>[^)\s]+)(\s+""[^""]*"")?\)", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    private static string Slug(string title)
+    {
+        string text = InlineLinkPattern().Replace(title, "${text}").Trim().ToLowerInvariant();
+        return string.Concat(text.Where(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '_')).Replace(' ', '-');
+    }
+
+    private MarkdownLink ToLink(string target)
+    {
+        string[] parts = Uri.UnescapeDataString(target).Split('#', count: 2);
+        string anchor = parts.Length > 1 ? parts[1] : string.Empty;
+        if (parts[0].Length == 0)
+        {
+            return new MarkdownLink(Path: Path, Anchor: anchor);
+        }
+
+        string path = parts[0].StartsWith('/')
+            ? System.IO.Path.GetFullPath(parts[0].TrimStart('/'), RepositoryPaths.Root)
+            : System.IO.Path.GetFullPath(parts[0], System.IO.Path.GetDirectoryName(Path)!);
+        return new MarkdownLink(Path: path, Anchor: anchor);
+    }
+
+    // The target of [text](target), [text](<target>), a reference definition "[label]: target" and href="target".
+    [GeneratedRegex(
+        @"\]\(\s*(<(?<target>[^>]+)>|(?<target>[^)\s]+))|^[ ]{0,3}\[[^\]]+\]:\s*<?(?<target>[^\s>]+)|href\s*=\s*""(?<target>[^""]+)""",
+        RegexOptions.Multiline | RegexOptions.ExplicitCapture,
+        matchTimeoutMilliseconds: 1000)]
     private static partial Regex LinkPattern();
 
-    // Fenced code blocks and inline code are examples, not links.
-    [GeneratedRegex(@"```.*?```|`[^`\n]*`", RegexOptions.Singleline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
-    private static partial Regex CodePattern();
+    [GeneratedRegex(@"\[(?<text>[^\]]*)\]\([^)]*\)", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex InlineLinkPattern();
+
+    [GeneratedRegex(
+        @"^#{1,6}[ \t]+(?<title>.+?)[ \t]*$",
+        RegexOptions.Multiline | RegexOptions.ExplicitCapture,
+        matchTimeoutMilliseconds: 1000)]
+    private static partial Regex HeadingPattern();
+
+    [GeneratedRegex(@"\sid\s*=\s*""(?<id>[^""]+)""", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex IdPattern();
+
+    // Fenced code blocks and inline code are examples: a link or a heading inside them does not count.
+    [GeneratedRegex(
+        @"^```.*?^```[ \t]*$",
+        RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture,
+        matchTimeoutMilliseconds: 1000)]
+    private static partial Regex FencePattern();
+
+    [GeneratedRegex(@"`[^`\n]*`", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex InlineCodePattern();
 }

@@ -13,7 +13,7 @@ Run every `dotnet` command from the repository root. The files below make that w
 | [tests/Directory.Build.props](../../tests/Directory.Build.props) | Turns every project in `tests/` whose name ends in `.Tests` into an xUnit test program with Shouldly |
 | [.editorconfig](../../.editorconfig) | The [code rules](../code/rules.md) |
 
-Because of these files, a project file holds only its references.
+Because of these files, a test or library project file holds only its references. The Godot project file also names its SDK version and target framework, because the Godot editor reads them there.
 
 ## Add a source project
 

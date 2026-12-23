@@ -7,7 +7,7 @@ namespace KingdomZombies.Game.Tests.Engine;
 /// <summary>Finds the Godot .NET editor executable that the engine tests start.</summary>
 internal static class GodotExecutable
 {
-    /// <summary>Holds the full path of the executable. It wins over the search on <c>PATH</c>.</summary>
+    /// <summary>Holds the full path of the executable. When it is set, <c>PATH</c> is not searched.</summary>
     public const string EnvironmentVariable = "GODOT";
 
     public const string MissingMessage =
@@ -16,7 +16,7 @@ internal static class GodotExecutable
 
     private static readonly string[] _names = ["godot", "godot4", "godot-4"];
 
-    /// <summary>The executable, or null when this machine has none.</summary>
+    /// <summary>The executable to start, or null when nothing is configured and nothing is on <c>PATH</c>.</summary>
     public static string? Path { get; } = Find();
 
     /// <summary>True in CI, where a missing engine fails the tests instead of skipping them.</summary>
@@ -25,10 +25,11 @@ internal static class GodotExecutable
 
     private static string? Find()
     {
+        // A configured path is used as it is. If it is wrong the tests fail: it is not replaced by a search.
         string? configured = Environment.GetEnvironmentVariable(EnvironmentVariable);
         if (!string.IsNullOrWhiteSpace(configured))
         {
-            return File.Exists(configured) ? configured : null;
+            return configured;
         }
 
         string[] extensions = OperatingSystem.IsWindows() ? [".exe"] : [string.Empty];

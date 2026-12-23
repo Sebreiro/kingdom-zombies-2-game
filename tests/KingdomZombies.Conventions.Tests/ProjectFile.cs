@@ -28,6 +28,7 @@ internal sealed class ProjectFile
     public IReadOnlyList<string> ProjectReferences =>
     [
         .. Includes("ProjectReference")
+            .Select(include => include.Replace('\\', '/'))
             .Select(include => System.IO.Path.GetFullPath(include, System.IO.Path.GetDirectoryName(Path)!)),
     ];
 

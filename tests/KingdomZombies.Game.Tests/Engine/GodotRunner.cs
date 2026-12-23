@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using KingdomZombies.Testing;
@@ -16,6 +17,13 @@ internal static class GodotRunner
     public static async Task<GodotRun> RunAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken)
     {
         string executable = GodotExecutable.Path ?? throw new InvalidOperationException(GodotExecutable.MissingMessage);
+        if (!File.Exists(executable))
+        {
+            throw new FileNotFoundException(
+                $"The {GodotExecutable.EnvironmentVariable} environment variable names a file that does not exist.",
+                executable);
+        }
+
         ProcessStartInfo startInfo = new(executable)
         {
             RedirectStandardOutput = true,

@@ -4,8 +4,8 @@ Each file lists APIs that a group of projects may not call, with the reason show
 
 | File | Covers | Bans |
 | --- | --- | --- |
-| [BannedSymbols.txt](BannedSymbols.txt) | Every project that is not a test project | Calls that block the frame: `Thread.Sleep`, `Task.Wait`, `Task.Result` |
-| [BannedSymbols.Core.txt](BannedSymbols.Core.txt) | `KingdomZombies.Core` | The clock, random sources without a seed, new GUIDs and files, so the rules stay deterministic |
+| [BannedSymbols.txt](BannedSymbols.txt) | Every project that is not a test project | Calls that block the frame: `Thread.Sleep`, `Task.Wait`, `Task.Result`, `GetAwaiter().GetResult()` |
+| [BannedSymbols.Core.txt](BannedSymbols.Core.txt) | `KingdomZombies.Core` | The clock, random sources without a seed, new GUIDs, the file types and the console, so the rules stay deterministic and free of input and output |
 | [BannedSymbols.Tests.txt](BannedSymbols.Tests.txt) | Every test project | `Xunit.Assert`, so every assertion is written with Shouldly |
 
 A line has the form `<symbol id>;<message>`. The [analyzer help](https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) describes the symbol ids.

@@ -11,3 +11,9 @@ M:System.Random.#ctor;Core is deterministic: pass the seed explicitly
 M:System.Guid.NewGuid;Core is deterministic: identities come from the simulation state
 T:System.IO.File;Core does no input or output: the caller passes the data in
 T:System.IO.Directory;Core does no input or output: the caller passes the data in
+T:System.IO.FileInfo;Core does no input or output: the caller passes the data in
+T:System.IO.DirectoryInfo;Core does no input or output: the caller passes the data in
+T:System.IO.FileStream;Core does no input or output: the caller passes the data in
+T:System.IO.StreamReader;Core does no input or output: the caller passes the data in
+T:System.IO.StreamWriter;Core does no input or output: the caller passes the data in
+T:System.Console;Core does no input or output: return a value or raise an event

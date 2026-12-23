@@ -1,6 +1,6 @@
 # Godot: import cache, editor state and the C# build output of the game project.
 .godot/
-/android/
+/src/KingdomZombies.Game/android/
 
 # .NET build output.
 bin/

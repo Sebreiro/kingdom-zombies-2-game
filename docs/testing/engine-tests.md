@@ -13,12 +13,12 @@ Everything else is cheaper as a unit test in Core or Application. An engine test
 
 ## How Godot is found
 
-[GodotExecutable](../../tests/KingdomZombies.Game.Tests/Engine/GodotExecutable.cs) looks in this order:
+[GodotExecutable](../../tests/KingdomZombies.Game.Tests/Engine/GodotExecutable.cs) uses one of two sources:
 
-1. The `GODOT` environment variable: the full path of the Godot .NET executable.
-2. `PATH`: a file named `godot`, `godot4` or `godot-4` (with `.exe` on Windows).
+1. The `GODOT` environment variable, when it is set: the full path of the Godot .NET executable. `PATH` is then not searched, and a path that does not exist fails the tests.
+2. Otherwise `PATH`: the first file named `godot`, `godot4` or `godot-4` (with `.exe` on Windows).
 
-On a machine without Godot the engine tests are skipped, and the skip message says how to set it up. In CI they never skip: a missing engine fails the run. [Setup](../workflow/setup.md#godot) says which Godot to install.
+When neither gives an executable, the engine tests are skipped, and the skip message says how to set it up. In CI they never skip: a missing engine fails the run. [Setup](../workflow/setup.md#godot) says which Godot to install.
 
 ## Write one
 
