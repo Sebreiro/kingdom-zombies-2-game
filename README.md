@@ -26,3 +26,4 @@ AI agents start at [AGENTS.md](AGENTS.md).
 | [build](build/README.md) | The lists of banned APIs |
 | [.editorconfig](.editorconfig) and the `Directory.*.props` files | Code rules and build settings shared by every project: see [solution and build files](docs/architecture/solution.md) |
 | [.github/workflows](.github/workflows/checks.yml) | The checks that run on every pull request |
+| [.mcp.json](.mcp.json) | The MCP servers an AI agent may start in this repository: see [Blender](docs/workflow/blender.md) |

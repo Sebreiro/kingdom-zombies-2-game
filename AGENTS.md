@@ -27,5 +27,5 @@ This page is the entry point of the documentation. Read it, then open only the p
 | The projects, what each may reference, where new code goes, adding a project or a package, the Godot version, why it is built this way | [Architecture](docs/architecture/README.md) |
 | The code rules, how to fix a finding, conventions no tool checks | [Code](docs/code/README.md) |
 | Which test to write, how to run one test, tests that start Godot | [Testing](docs/testing/README.md) |
-| Setting up a machine, the checks, branches and pull requests, writing documentation | [Workflow](docs/workflow/README.md) |
+| Setting up a machine, working in Blender, the checks, branches and pull requests, writing documentation | [Workflow](docs/workflow/README.md) |
 | What the repository contains and how a person starts the game | [README](README.md) |

@@ -7,6 +7,8 @@ Two tools are needed. Nothing else is installed by hand: packages restore on the
 | [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | 10.0, at least the version in [global.json](../../global.json) | A newer 10.0 SDK is accepted |
 | [Godot Engine, .NET build](https://godotengine.org/download/archive/4.7.2-stable/) | 4.7.2 | The download named ".NET". The standard build cannot run C# |
 
+Modelling in Blender with an agent needs more tools, which the build and the tests do not use: see [Blender](blender.md).
+
 ## Godot
 
 1. Extract the archive to a folder outside the repository. Keep the `GodotSharp` folder next to the executable. On Windows the archive holds two executables: use the one without `_console` in its name.
