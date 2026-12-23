@@ -18,7 +18,8 @@ This page is the entry point of the documentation. Read it, then open only the p
    The first command applies the style rules. The second builds everything with warnings as errors and runs every test. Both must pass. Details: [checks](docs/workflow/checks.md).
 4. **Do not silence a rule to get past it.** [Code rules](docs/code/rules.md#exemptions) says when an exemption is right and how to write one.
 5. **Work on a feature branch and open a pull request to `main`.** See [pull requests](docs/workflow/pull-requests.md).
-6. **Keep the documentation true.** A change that makes a page wrong fixes that page in the same pull request. See [documentation](docs/workflow/documentation.md).
+6. **Clean up after yourself.** Before the pull request is ready, remove the worktrees you no longer use and the files the work left behind. After the merge, delete the local branch. See [clean up](docs/workflow/pull-requests.md#clean-up).
+7. **Keep the documentation true.** A change that makes a page wrong fixes that page in the same pull request. See [documentation](docs/workflow/documentation.md).
 
 ## Index
 

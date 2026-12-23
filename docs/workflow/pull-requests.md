@@ -10,8 +10,9 @@ GitHub enforces this. `main` is a protected branch: it takes a change only after
 2. Open a draft pull request early, as soon as the first commit is pushed. The description says what the change is for.
 3. Commit in small steps. Each commit message starts with one line in the imperative that says what the commit does: "Add wave schedule to Core".
 4. Run the [gate](checks.md#the-gate) before each push.
-5. When the work is complete and CI is green, rewrite the description and mark the pull request ready for review.
-6. The owner of the repository merges it.
+5. When the work is complete and CI is green, [clean up](#clean-up), rewrite the description and mark the pull request ready for review.
+6. The owner of the repository merges it. GitHub then deletes the branch on its side.
+7. After the merge, delete the local branch: see [clean up](#clean-up).
 
 ## The description
 
@@ -30,6 +31,26 @@ The gate checks style, structure, references and links. A reviewer checks what i
 - New behavior has a test that fails without it.
 - Each [exemption](../code/rules.md#exemptions) has a reason that holds.
 - The pages the change touches are still true.
+
+## Clean up
+
+The work leaves nothing behind that the pull request does not need.
+
+Before you mark the pull request ready for review:
+
+- Remove every worktree you created and no longer use. `git worktree list` shows them and `git worktree remove <path>` removes one.
+- Delete the files you produced on the way that are not part of the change, inside the repository and outside it: probe code, logs, reports, drafts of the description.
+- Run `git status`: nothing of yours is left uncommitted.
+
+After the pull request is merged, delete the local branch:
+
+```sh
+git switch main
+git pull --prune
+git branch -d feature/<short-name>
+```
+
+GitHub has already deleted the branch on its side, and `--prune` removes the local reference to it. After a squash merge `git branch -d` refuses, because Git cannot see that the branch is merged. Check that the pull request shows as merged and use `-D`.
 
 ## Keep it reviewable
 
