@@ -22,8 +22,11 @@ public static class CampStart
     [
         (ItemIds.Wood, 40), (ItemIds.Scrap, 20), (ItemIds.Cloth, 20), (ItemIds.Food, 40), (ItemIds.Water, 14),
         (ItemIds.Parts, 4), (ItemIds.Bandage, 4), (ItemIds.Splint, 1), (ItemIds.SmallKit, 1), (ItemIds.Axe, 3),
-        (ItemIds.Hammer, 2), (ItemIds.Bat, 1), ("9x19_fmj", 60),
+        (ItemIds.Hammer, 2), (ItemIds.Bat, 1), ("9x19_fmj", 60), ("762x39_fmj", 60), ("556x45_fmj", 60),
     ];
+
+    // One loaded rifle of each family, for the first players who want more than a pistol.
+    private static readonly string[] _rifles = ["akm", "m4"];
 
     public static void Build(GameWorld world)
     {
@@ -42,6 +45,11 @@ public static class CampStart
         foreach ((string item, int count) in _stock)
         {
             world.Store(item, count);
+        }
+
+        foreach (string rifle in _rifles)
+        {
+            world.Camp.Stash.Add(world.Items.Build(WeaponBuilds.Of(rifle)));
         }
 
         world.Clock.SetFraction(MorningShare);

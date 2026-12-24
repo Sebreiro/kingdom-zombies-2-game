@@ -13,7 +13,6 @@ The keys are input actions of the Godot project: [project.godot](../../src/Kingd
 | C | Crouch |
 | X | Lie down |
 | Q, E | Lean left, lean right |
-| Caps Lock | Walk slowly and quietly |
 
 ## Fighting
 
@@ -25,19 +24,18 @@ The keys are input actions of the Godot project: [project.godot](../../src/Kingd
 | B | Change the fire mode |
 | T | Clear a jam |
 | 1, 2, 3, 4 | First long weapon, second long weapon, sidearm, melee weapon |
-| Left Alt | Hold breath while aiming |
-| L | Switch the light or laser on the weapon |
+| L | Switch the light or laser on the weapon. Without one on the weapon, the torch from the pocket |
 
 ## The camp and the world
 
 | Key | Action |
 | --- | --- |
-| F | Use what is in front: open a crate or the stash, pick up or put down a log, hammer at a building site, talk to a survivor |
-| Tab | The inventory |
+| F | Use what is in front: search a crate, pick up a log, open the screen of a building or of a survivor |
+| Tab | The inventory. Near the camp center it shows the stash too |
 | N | The build menu. Left button places, R turns, right button cancels |
-| G | Drop the log being carried |
-| H | Ring or stop the alarm bell, from the command post on |
-| Esc | Close a screen, or open the menu |
+| G | Put down the log being carried. Near the camp center it goes into the stash as wood |
+| H | Ring or stop the alarm bell, from camp level 2 on |
+| Esc | Close a screen or end placing a building; otherwise the pause screen, with the keys and the address friends join at |
 
 ## Screens
 

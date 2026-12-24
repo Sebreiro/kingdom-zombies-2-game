@@ -24,6 +24,20 @@ public sealed class WorldGeneratorTests
     }
 
     [Fact]
+    public void Generate_PutsALoadedRifleOfEachFamilyAndRoundsIntoTheStash()
+    {
+        GameWorld world = WorldGenerator.Generate(7);
+
+        string[] rifles = [.. world.Camp.Stash.Tabs
+            .SelectMany(tab => tab.Placements)
+            .Where(placement => placement.Item.Template.Weapon is not null && placement.Item.Chambered is not null)
+            .Select(placement => placement.Item.Template.Id)];
+        rifles.ShouldBe(["akm", "m4"], ignoreOrder: true);
+        world.Camp.Stash.Count("762x39_fmj").ShouldBe(60);
+        world.Camp.Stash.Count("556x45_fmj").ShouldBe(60);
+    }
+
+    [Fact]
     public void Generate_PutsForestRuinsAndFilledContainersOnTheMap()
     {
         GameWorld world = WorldGenerator.Generate(7);
