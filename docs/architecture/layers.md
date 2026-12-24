@@ -26,19 +26,11 @@ Core and Application are engine-free. That is the point of the split: their test
 | A value the game state already holds | Stays in Core. The session passes it on as it is, without a second type in Application |
 | A scene, a node, a shader, a sound, an animation | [Game](../../src/KingdomZombies.Game/README.md) |
 | Reading the mouse, the keyboard or a gamepad | Game |
-| Creating the session and passing engine time to it | Game |
+| What the host tells the players and what a player asks of the host: the messages, the commands, writing and reading them as bytes | Application |
+| A player's copy of the world, kept up to date from the host's messages | Application |
+| Carrying those bytes between the machines, and stepping the host's session with engine time | Game. [The host runs the world](decisions/0005-host-runs-the-world.md) says why |
 
 One question settles most cases: would this code stay the same if the game moved to another engine? If yes, it does not belong in Game.
-
-## What exists today
-
-Each project holds one small class, and together they prove the chain from rules to engine:
-
-- [GameSimulation](../../src/KingdomZombies.Core/Simulation/GameSimulation.cs) in Core counts simulation ticks.
-- [GameSession](../../src/KingdomZombies.Application/Sessions/GameSession.cs) in Application owns the simulation.
-- [Main](../../src/KingdomZombies.Game/Main.cs) in Game creates the session and steps it once per physics frame.
-
-They are a starting point. Change or replace them when the first real feature arrives, and delete this section then.
 
 ## How the rules are enforced
 

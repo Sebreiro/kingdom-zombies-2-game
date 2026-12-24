@@ -8,6 +8,7 @@ Write an engine test for what only the engine can prove:
 
 - the project imports and the main scene starts without an error
 - a scene loads with its scripts and resources attached
+- a hosted game shows its world, and a second process joins it over the network
 
 Everything else is cheaper as a unit test in Core or Application. An engine test starts a process and takes seconds, so keep them few.
 
@@ -55,3 +56,36 @@ public sealed class GameBootTests
 - [GameProjectImport](../../tests/KingdomZombies.Game.Tests/Engine/GameProjectImport.cs) checks the Godot version and runs `godot --headless --import` once before the first test, as opening the editor would. A fresh checkout has no import cache.
 - Engine tests run one at a time, because they share the project folder. [AssemblySetup.cs](../../tests/KingdomZombies.Game.Tests/AssemblySetup.cs) sets the single import and the one-at-a-time run.
 - A Godot process that runs past the time limit in `GodotRunner` is stopped. The test fails with everything Godot printed until then.
+
+## Run the game for a check
+
+The game takes arguments after `--`. A person starts it without any. [RunOptions](../../src/KingdomZombies.Game/Play/RunOptions.cs) and [SmokeRun](../../src/KingdomZombies.Game/Play/SmokeRun.cs) read them.
+
+| Argument | What it does |
+| --- | --- |
+| `--host` | Hosts a game at once with seed 1, so every run has the same world |
+| `--join=127.0.0.1` | Joins the game hosted at that address at once |
+| `--port=47950` | The port to host on or join at. Give each test its own, so a game that is running does not get in the way |
+| `--skip=2060` | The hosted world runs that many seconds ahead before it is shown. A day is 1,200 seconds and the second night starts at 2,000 |
+| `--quit-on-world` | Ends the run half a second after the world is shown |
+| `--quit-when-left` | Ends a hosted run once a guest has come and gone |
+
+Two processes that talk to each other need real time: pass `--max-fps 60` instead of `--fixed-fps 60`, as [LanPlayTests](../../tests/KingdomZombies.Game.Tests/LanPlayTests.cs) does.
+
+To look at the game without playing it, start it with a window and ask for a picture. These arguments need `--snap` or `--warp`:
+
+| Argument | What it does |
+| --- | --- |
+| `--snap=C:/shots/a.png` | Saves a picture of the screen and ends the run |
+| `--snap-after=6` | The seconds until the picture. Three without it |
+| `--menu` | The picture is one of the main menu |
+| `--warp=203,216,8,-4` | Puts the player at x and z, turned and tilted by degrees. The camp center is at 201, 201 |
+| `--visit=zombie` | Puts the player in front of the nearest `zombie`, `tree`, `box` or `ruin`. `--tilt=-35` makes them look down by that many degrees there |
+| `--press=fire@1.5,aim@2+3` | Presses an input action at a second of the run, held for 0.1 seconds or for the seconds after `+` |
+| `--open=build` | Opens a screen two seconds before the picture: `inventory`, `build`, `building`, `survivor`, `pause`, `ghost` |
+| `--lose=camp` | On the host, buries every survivor after `--lose-after=2` seconds, so the end of the game shows. `--lose=body` spares the bodies of the other players |
+| `--inventory-demo=ctrl=store.m4,wait` | Opens the inventory and plays the mouse on it step by step. [ScreenDemo](../../src/KingdomZombies.Game/Bags/ScreenDemo.cs) lists the steps. It needs none of the other arguments |
+
+```sh
+godot-4 --path src/KingdomZombies.Game -- --host --visit=tree --press=weapon_4@0.5,fire@1.6 --snap=C:/shots/chop.png --snap-after=4
+```

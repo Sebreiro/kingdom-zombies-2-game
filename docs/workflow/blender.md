@@ -68,3 +68,15 @@ If the server fails with "Missing expected target directory for Python minor ver
 ## Upgrade
 
 Change the release tag in [.mcp.json](../../.mcp.json) to a newer [release of Blender MCP](https://projects.blender.org/lab/blender_mcp/releases), and update the add-on in Blender to the same release.
+
+## Model scripts
+
+The models of the game are made by Python scripts in [tools/blender/models](../../tools/blender/models), so a model can be made again or changed in a review. [Models](../game/models.md) lists the files and the names the game relies on.
+
+```sh
+uv run tools/blender/run_in_blender.py tools/blender/models/<script>.py
+```
+
+- [run_in_blender.py](../../tools/blender/run_in_blender.py) sends the script to the open Blender over the bridge of the add-on, the same one the MCP server uses. It needs Blender open and no agent.
+- [kz.py](../../tools/blender/kz.py) holds what the scripts share: boxes, cylinders and roofs, flat-colour materials, `export`, which writes one collection as a `.glb` into the game project, and `preview`, which renders one collection to a picture outside the repository.
+- A script builds each model in a collection of its own and leaves the rest of the scene alone, so scripts can run one after another in the same Blender.

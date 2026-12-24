@@ -14,6 +14,16 @@ A 3D game about defending a camp from waves of zombies, built with Godot 4.7 (.N
 3. Open the game in Godot: import [src/KingdomZombies.Game/project.godot](src/KingdomZombies.Game/project.godot) and press Play.
 4. Open the code in your IDE: [KingdomZombies.slnx](KingdomZombies.slnx).
 
+## Play with friends
+
+The game is played on one local network. Every player needs the game: a build that one of you makes and sends around, or this repository and the two tools, started from Godot. [Make a build](docs/workflow/export.md) says how to make one and what to send.
+
+1. One player presses **Host a game**. That machine runs the world: when it leaves, the game ends for everyone.
+2. The others see the game under **Games on the local network** and click it. When the list stays empty, they type the address of the host and press **Join at this address**. The host finds the address on the Esc screen.
+3. The game uses UDP ports 47800 and 47801. When nobody can join, allow the game through the firewall of the host: the build, or Godot when the game is started from it.
+
+[Overview](docs/game/overview.md) says how the game plays and [controls](docs/game/controls.md) lists the keys.
+
 AI agents start at [AGENTS.md](AGENTS.md).
 
 ## Repository map

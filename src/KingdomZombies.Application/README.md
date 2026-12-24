@@ -4,8 +4,10 @@ Everything between the rules and the engine: play sessions, and the data a scree
 
 ## Belongs here
 
-- A play session: creating the simulation, stepping it, ending it.
-- Turning what the player wants into a change of the game state.
+- A play session: creating the world, letting players join and leave, stepping it.
+- Turning what the player wants into a change of the game state: the commands a player sends, and the router that applies them.
+- What the host tells the players: the four kinds of message, and writing and reading them as bytes.
+- A player's copy of the world, built from those messages, and what it lets a screen ask: what can be built, whether a place is free, which stores of items are in reach and where an item would fit.
 - Screen data that has to be worked out from the game state, as plain values: the seconds until the next wave, the list of things the player can build. A Godot node formats, translates and draws it. A value Core already holds is passed on as it is, without a second type here.
 - Interfaces for what the game needs from outside, such as storage. [Layers](../../docs/architecture/layers.md#when-a-new-project-is-needed) says where the implementation goes.
 
