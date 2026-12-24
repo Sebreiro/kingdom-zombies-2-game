@@ -30,9 +30,22 @@ A magazine is filled from loose rounds, and it fires the last round put in first
 
 ## Ammunition and armor
 
-A round has damage, penetration, damage to armor, speed and a chance to fragment in flesh. Each calibre has several rounds, from soft points that hurt flesh to armor-piercing ones.
+A round has damage, penetration, damage to armor, speed, a ballistic coefficient and a chance to fragment in flesh. Each calibre has several rounds, from soft points that hurt flesh to armor-piercing ones.
 
-A shot is a straight line from the muzzle, turned aside by the spread of the weapon. A round loses damage and penetration with distance, sooner when it leaves the barrel slowly.
+A round can also change the recoil and the spread of the weapon that fires it: an armor-piercing round kicks harder.
+
+## Bullets in flight
+
+A shot is not a line. The round leaves the barrel at its own speed, changed by the barrel and the parts of the weapon, turned aside by the spread, and then it flies ([BulletFlight](../../src/KingdomZombies.Core/Ballistics/BulletFlight.cs)):
+
+- **Gravity** pulls it down, 9.81 m/s² as on earth.
+- **Drag** slows it, by the square of its speed and by its ballistic coefficient. A pointed rifle round keeps its speed and a blunt pistol round does not: a 7.62x39 full jacket leaves at about 715 m/s and has about 490 m/s left at 300 m; a 9x19 leaves at 370 m/s and is under 300 m/s at 100 m.
+- **It takes time.** That rifle round needs half a second for 300 m and falls more than a metre on the way, so a runner has to be led and a far target held over.
+- **Speed is harm.** Damage follows the energy that is left, the square of the share of the speed, and penetration follows the speed. At 300 m the rifle round does less than half its damage.
+- **Sights are set to a distance.** The barrel sits under the line of sight and points up a little, so that the round crosses the line at the distance the sights are set to. Nearer it strikes a little off the line, further it drops below. Page Up and Page Down turn the sights: 25 or 50 m on a pistol, 50 to 300 m on a rifle, 100 to 400 m on a marksman rifle.
+- **Only a tracer shows** in the air. Any other round is a flash at the muzzle and a mark where it lands.
+
+The round flies on the machine of the player who fired it, and that machine tells the host what it hit and how far it flew. The host knows every round a player fired and lets each land once. Survivors without a player shoot by the same numbers, without the time in the air.
 
 Armor has a class up to 6, the body parts it covers and durability. Against a round, penetration well above the class goes through, one well below is stopped and bruises, and in between it is a matter of chance; each hit wears the armor, and worn armor stops less. Against a zombie's blow, the armor over the part takes a share of the harm, more for a higher class, and wears a little.
 

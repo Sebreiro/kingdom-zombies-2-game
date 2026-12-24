@@ -23,6 +23,7 @@ The keys are input actions of the Godot project: [project.godot](../../src/Kingd
 | R | Reload with the fullest magazine in the rig or the pockets |
 | B | Change the fire mode |
 | T | Clear a jam |
+| Page Up, Page Down | Set the sights to a further or a nearer distance |
 | 1, 2, 3, 4 | First long weapon, second long weapon, sidearm, melee weapon |
 | L | Switch the light or laser on the weapon. Without one on the weapon, the torch from the pocket |
 
@@ -47,3 +48,7 @@ The keys are input actions of the Godot project: [project.godot](../../src/Kingd
 - **Build menu**: every building with its cost. One that the camp level does not allow yet is grey.
 
 Esc takes one step back on every screen: it closes a menu, then puts back the item in the hand, then leaves Modify, then closes the screen.
+
+## The end
+
+A player who dies with nobody left to take over sees the camp from above, with a line that says so and a button to leave. They play again when a new survivor reaches the camp. When the last survivor dies the game is over for everyone: the screen shows the day, the zombies killed, the survivors buried and what each player killed, with the way back to the menu.

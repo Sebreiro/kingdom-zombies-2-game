@@ -23,7 +23,7 @@ The first night is quiet. From the second night on, zombies come out of the dark
 
 ## Death
 
-A player who dies takes over one of the remaining survivors, chosen at random, with what that survivor carries. With no survivor left the game says the camp is lost; the world runs on, and a player without a body waits for a survivor to arrive.
+A player who dies takes over one of the remaining survivors, chosen at random, with what that survivor carries. A player with nobody left to take over watches the camp until a new survivor arrives. When the last survivor is dead the camp is lost and the game is over: the clock stops, nobody new comes, and every player sees what the camp went through: the day it fell, the zombies killed, the survivors buried.
 
 ## Playing together
 

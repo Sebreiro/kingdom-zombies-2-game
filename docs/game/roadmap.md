@@ -69,6 +69,11 @@ A step is done when its tests pass in the gate and it is committed. To look at t
 - [x] The pages made true: this folder, the layers page, the project READMEs
 - [x] The gate green, the pull request ready for review
 
+### 9. After the first version
+
+- [x] Bullets that fly: speed, drag, drop, sights set to a distance, tracers, harm by the speed that is left
+- [x] The end of the game: the camp is lost with its last survivor, and a screen says what it went through
+
 ## Next
 
 Nothing here is started. The order is a suggestion.
@@ -76,8 +81,6 @@ Nothing here is started. The order is a suggestion.
 - [ ] Play a few nights with people and balance what they find: wave sizes, costs, how much the ruins hold, how hard a zombie hits.
 - [ ] An export preset, so a friend gets one file to start instead of the tools.
 - [ ] Saving a game and loading it again. The world is plain state in Core, and [layers](../architecture/layers.md#when-a-new-project-is-needed) says where the file code goes.
-- [ ] Bullets that take time and drop. A shot is a straight line today.
 - [ ] Survivors that feel the weight they carry, and the armor's own speed penalty. Only players do today.
 - [ ] Footsteps, voices and music. Every sound is made by code today.
-- [ ] A game over screen when the camp is lost. The world runs on today.
 - [ ] Zombies and survivors that show where they were hit.
