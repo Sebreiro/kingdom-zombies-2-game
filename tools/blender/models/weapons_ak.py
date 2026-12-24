@@ -30,10 +30,17 @@ def receiver(k, m):
     k.b(m.steel, 0.012, -0.102, -0.112, -0.034, 0.0)
     k.b(m.steel, 0.005, -0.058, -0.064, -0.024, 0.0, rot=(-15.0, 0.0, 0.0))
     k.b(m.steel, 0.003, -0.02, -0.15, 0.022, 0.034, x=-0.0185, rot=(4.0, 0.0, 0.0))
-    k.b(m.bare, 0.003, -0.105, -0.2, 0.04, 0.052, x=-0.018)
-    k.cx(m.bare, 0.004, -0.042, -0.019, -0.165, 0.05, sides=6)
+    # The ejection port, open behind the bolt.
+    k.b(m.dark, 0.002, -0.07, -0.2, 0.0395, 0.0525, x=-0.0168)
     k.b(m.steel, 0.004, -0.045, -0.15, 0.014, 0.03, x=0.019)
     k.part("receiver")
+
+
+def bolt(k, m):
+    """The bolt carrier in the ejection port with its handle. The game draws it back 8 cm."""
+    k.b(m.bare, 0.003, -0.105, -0.2, 0.04, 0.052, x=-0.0185)
+    k.cx(m.bare, 0.0042, -0.044, -0.019, -0.168, 0.05, sides=6)
+    k.part("bolt")
 
 
 def barrel(k, m, name, muzzle, radius=0.008, gas=GAS_BLOCK, sight=None):
@@ -232,15 +239,15 @@ def accessories(k, m):
 
 
 BUILDS = {
-    "ak_wood": ["receiver", "barrel_415", "handguard_wood", "cover_standard", "stock_wood", "grip_bakelite",
+    "ak_wood": ["receiver", "bolt", "barrel_415", "handguard_wood", "cover_standard", "stock_wood", "grip_bakelite",
                 "mag_762_30", "muzzle_slant", "sight_rear_leaf"],
-    "ak_short": ["receiver", "barrel_210", "handguard_short_wood", "cover_standard", "stock_skeleton",
+    "ak_short": ["receiver", "bolt", "barrel_210", "handguard_short_wood", "cover_standard", "stock_skeleton",
                  "grip_polymer", "mag_545_30", "sight_rear_leaf"],
-    "ak_rail": ["receiver", "barrel_415", "handguard_rail", "cover_rail", "stock_tube", "grip_ergo", "mag_556_30",
+    "ak_rail": ["receiver", "bolt", "barrel_415", "handguard_rail", "cover_rail", "stock_tube", "grip_ergo", "mag_556_30",
                 "muzzle_suppressor", "scope_lpvo", "foregrip_vertical", "tactical_light", "tactical_laser"],
-    "ak_long": ["receiver", "barrel_590", "handguard_polymer", "cover_standard", "stock_polymer", "grip_polymer",
+    "ak_long": ["receiver", "bolt", "barrel_590", "handguard_polymer", "cover_standard", "stock_polymer", "grip_polymer",
                 "mag_762_drum", "muzzle_brake", "sight_rear_leaf", "scope_side"],
-    "ak_carbine": ["receiver", "barrel_314", "handguard_polymer", "cover_rail", "stock_polymer", "grip_polymer",
+    "ak_carbine": ["receiver", "bolt", "barrel_314", "handguard_polymer", "cover_rail", "stock_polymer", "grip_polymer",
                    "mag_545_45", "muzzle_booster", "sight_rear_leaf", "sight_holo", "foregrip_angled"],
 }
 
@@ -250,7 +257,7 @@ CLOSE_UPS = ["muzzle_slant", "muzzle_brake", "muzzle_booster", "muzzle_flash_hid
 kit = Kit("ak", "ak")
 try:
     colours = kz_weapons.materials()
-    for build in (receiver, barrels, handguards, covers, stocks, grips, magazines, muzzles, sights, accessories):
+    for build in (receiver, bolt, barrels, handguards, covers, stocks, grips, magazines, muzzles, sights, accessories):
         build(kit, colours)
     result = kit.export("weapons/ak")
     result["lengths"] = {name: kit.extent(parts) for name, parts in BUILDS.items()}

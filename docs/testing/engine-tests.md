@@ -9,6 +9,7 @@ Write an engine test for what only the engine can prove:
 - the project imports and the main scene starts without an error
 - a scene loads with its scripts and resources attached
 - a hosted game shows its world, and a second process joins it over the network
+- the motions of the hands play on the real models
 
 Everything else is cheaper as a unit test in Core or Application. An engine test starts a process and takes seconds, so keep them few.
 
@@ -82,6 +83,7 @@ To look at the game without playing it, start it with a window and ask for a pic
 | `--warp=203,216,8,-4` | Puts the player at x and z, turned and tilted by degrees. The camp center is at 201, 201 |
 | `--visit=zombie` | Puts the player in front of the nearest `zombie`, `tree`, `box` or `ruin`. `--tilt=-35` makes them look down by that many degrees there |
 | `--press=fire@1.5,aim@2+3` | Presses an input action at a second of the run, held for 0.1 seconds or for the seconds after `+` |
+| `--weapon=akm,ak_scope_side` | On the host, puts a loaded firearm of that name into the hands, with two more magazines. Each word after it fits a part, and `jammed` jams it |
 | `--open=build` | Opens a screen two seconds before the picture: `inventory`, `build`, `building`, `survivor`, `pause`, `ghost` |
 | `--lose=camp` | On the host, buries every survivor after `--lose-after=2` seconds, so the end of the game shows. `--lose=body` spares the bodies of the other players |
 | `--inventory-demo=ctrl=store.m4,wait` | Opens the inventory and plays the mouse on it step by step. [ScreenDemo](../../src/KingdomZombies.Game/Bags/ScreenDemo.cs) lists the steps. It needs none of the other arguments |

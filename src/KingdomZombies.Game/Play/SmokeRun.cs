@@ -6,8 +6,12 @@ using Godot;
 using KingdomZombies.Application.Mirror;
 using KingdomZombies.Core.Forest;
 using KingdomZombies.Core.Geometry;
+using KingdomZombies.Core.Inventory;
+using KingdomZombies.Core.Items;
+using KingdomZombies.Core.Items.Catalog;
 using KingdomZombies.Core.Simulation;
 using KingdomZombies.Core.Survivors;
+using KingdomZombies.Core.Weapons;
 using KingdomZombies.Game.Lan;
 using KingdomZombies.Game.PlayerBody;
 using KingdomZombies.Game.Scenery;
@@ -18,7 +22,7 @@ namespace KingdomZombies.Game.Play;
 /// A run of the game for a check without a person at the keyboard. The arguments after "--" ask for it:
 /// "--warp=x,z,turn,tilt" puts the player somewhere, "--visit=ruin", "zombie", "tree" or "box" puts them in front
 /// of one, tilted by "--tilt=degrees", "--press=action@seconds+held,..." presses keys, "--open=name" opens a
-/// screen two seconds before the end, "--lose=camp" or "--lose=body" ends the game after "--lose-after=seconds",
+/// screen two seconds before the end, "--weapon=akm" puts that firearm into the hands, and words after a comma jam it or fit a part, "--lose=camp" or "--lose=body" ends the game after "--lose-after=seconds",
 /// and "--snap=file" saves a picture of the screen after "--snap-after=seconds" and ends the run.
 /// </summary>
 public sealed partial class SmokeRun : Node
@@ -30,6 +34,7 @@ public sealed partial class SmokeRun : Node
     private string? _open;
     private string? _visit;
     private string? _lose;
+    private string? _weapon;
     private double _loseAt;
     private string[] _arguments = [];
 
@@ -56,6 +61,7 @@ public sealed partial class SmokeRun : Node
         _visit = RunOptions.ValueOf(arguments, "--visit=");
         _open = RunOptions.ValueOf(arguments, "--open=");
         _lose = RunOptions.ValueOf(arguments, "--lose=");
+        _weapon = RunOptions.ValueOf(arguments, "--weapon=");
         _loseAt = double.Parse(RunOptions.ValueOf(arguments, "--lose-after=") ?? "2", CultureInfo.InvariantCulture);
         if (RunOptions.ValueOf(arguments, "--warp=") is string warp)
         {
@@ -97,6 +103,12 @@ public sealed partial class SmokeRun : Node
             _visit = null;
         }
 
+        if (_weapon is not null)
+        {
+            Arm(_weapon);
+            _weapon = null;
+        }
+
         Press(_time, _time + delta);
         _time += delta;
         if (_lose is not null && _time >= _loseAt)
@@ -111,6 +123,47 @@ public sealed partial class SmokeRun : Node
             _scene.OpenWindow(_open);
             _open = null;
         }
+    }
+
+    // Hands the player a loaded firearm and two more magazines for it. The words after its name are "jammed" or the
+    // ids of parts to fit. Only the host can.
+    private void Arm(string weapon)
+    {
+        if (_link.HostedWorld is not GameWorld world || world.Survivors.Find(_link.Client.Self.SurvivorId) is not Survivor body)
+        {
+            GD.Print("Only the host can hand out a weapon for a check.");
+            return;
+        }
+
+        string[] words = weapon.Split(',');
+        ItemBlueprint build = WeaponBuilds.Of(words[0]);
+        Item gun = world.Items.Build(build);
+        foreach (string word in words.Skip(1))
+        {
+            if (word == "jammed")
+            {
+                gun.IsJammed = true;
+                continue;
+            }
+
+            Item part = world.Items.Create(word);
+            (Item holder, PartSlot place) = WeaponAssembly.SlotsOf(gun).First(entry => WeaponAssembly.Fits(entry.Holder, entry.Slot.Id, part));
+            holder.SetPart(place.Id, part);
+        }
+
+        EquipmentSlot slot = gun.Template.Weapon!.Kind == WeaponKind.Pistol ? EquipmentSlot.Sidearm : EquipmentSlot.FirstWeapon;
+        body.Equipment.Unequip(slot);
+        body.Equipment.TryEquip(gun, slot);
+        body.Equipment.Unequip(EquipmentSlot.Rig);
+        body.Equipment.TryEquip(world.Items.Create("rig_chest"), EquipmentSlot.Rig);
+        for (int spare = 0; spare < 2 && WeaponAssembly.MagazineOf(world.Items.Build(build)) is Item magazine; spare++)
+        {
+            Gear.TryStow(body.Equipment, magazine);
+        }
+
+        body.Holding = slot;
+        body.TouchGear();
+        GD.Print($"The check hands out {weapon}.");
     }
 
     // Ends the game for a check. Every survivor without a player is buried, and then the player's own body, or

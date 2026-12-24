@@ -20,7 +20,7 @@ The keys are input actions of the Godot project: [project.godot](../../src/Kingd
 | --- | --- |
 | Left mouse button | Fire, or swing the melee weapon |
 | Right mouse button | Aim |
-| R | Reload with the fullest magazine in the rig or the pockets |
+| R | Reload with the fullest magazine in the rig or the pockets. A line says so when there is nothing to load |
 | B | Change the fire mode |
 | T | Clear a jam |
 | Page Up, Page Down | Set the sights to a further or a nearer distance |

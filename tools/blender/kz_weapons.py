@@ -117,6 +117,15 @@ class Kit:
         at = (x, (y0 + y1) / 2.0, z)
         return self._add(kz.cylinder(self.collection, "wpn_tmp", rear, abs(y1 - y0), at, mat, "Y", sides, front))
 
+    def tube(self, mat, r, bore, y0, y1, z, x=0.0, sides=12):
+        """An open pipe along Y from y0 to y1, `r` thick outside and `bore` inside."""
+        turns = [2.0 * math.pi * i / sides for i in range(sides)]
+        rings = [[(x + size * math.cos(a), y, z + size * math.sin(a)) for a in turns]
+                 for size, y in ((r, y0), (r, y1), (bore, y1), (bore, y0))]
+        faces = [(ring * sides + i, ring * sides + (i + 1) % sides, (ring + 1) % 4 * sides + (i + 1) % sides,
+                  (ring + 1) % 4 * sides + i) for ring in range(4) for i in range(sides)]
+        return self._add(self._mesh(sum(rings, []), faces, mat))
+
     def cx(self, mat, r, x0, x1, y, z, sides=8, r1=None):
         """A cylinder along X from x0, where its radius is r, to x1, where it is r1."""
         r1 = r if r1 is None else r1
@@ -154,8 +163,11 @@ class Kit:
         count = len(ring_a)
         faces = [tuple(range(count)), tuple(range(count, 2 * count))]
         faces += [(i, (i + 1) % count, count + (i + 1) % count, count + i) for i in range(count)]
+        return self._mesh(ring_a + ring_b, faces, mat)
+
+    def _mesh(self, points, faces, mat):
         mesh = bpy.data.meshes.new("wpn_tmp")
-        mesh.from_pydata(ring_a + ring_b, [], faces)
+        mesh.from_pydata(points, [], faces)
         bm = bmesh.new()
         bm.from_mesh(mesh)
         # A cap may be concave, and a tapered wall is not flat: triangles keep both true.
@@ -291,10 +303,10 @@ class Kit:
 def reflex(k, m, name, y, z):
     """A small tube red dot, centred at y on a rail whose top is at z."""
     c = z + 0.03
-    k.b(m.black, 0.026, y + 0.02, y - 0.02, z - 0.004, z + 0.017)
-    k.c(m.black, 0.0165, y + 0.032, y - 0.032, c, sides=10)
-    k.c(m.lens, 0.0135, y + 0.0326, y + 0.031, c, sides=10)
-    k.c(m.lens_red, 0.0135, y - 0.031, y - 0.0326, c, sides=10)
+    k.b(m.black, 0.026, y + 0.02, y - 0.02, z - 0.004, z + 0.0155)
+    k.tube(m.black, 0.0165, 0.0142, y + 0.032, y - 0.032, c)
+    k.c(m.lens, 0.0143, y + 0.030, y + 0.029, c, sides=12)
+    k.c(m.lens_red, 0.0143, y - 0.029, y - 0.030, c, sides=12)
     k.cz(m.black, 0.007, c + 0.014, c + 0.022, 0.0, y - 0.005)
     k.cx(m.black, 0.008, -0.026, -0.014, y - 0.005, c)
     return k.part(name)

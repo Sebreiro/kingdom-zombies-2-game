@@ -20,14 +20,18 @@ namespace KingdomZombies.Game.PlayerBody;
 public sealed partial class PlayerRig : CharacterBody3D
 {
     public const float MostStamina = 100f;
+
+    /// <summary>The height of the view in degrees, without magnification.</summary>
+    public const float BaseFov = 74f;
+
     private const float LookSpeed = 0.0022f;
+    private const float SteepestLook = 1.45f;
     private const float Gravity = 14f;
     private const float JumpSpeed = 4.4f;
     private const float JumpCost = 12f;
     private const float SprintCost = 11f;
     private const float StaminaGain = 9f;
     private const float LeanReach = 0.34f;
-    private const float BaseFov = 74f;
     private const float WatchDistance = 30f;
     private const float WatchHeight = 15f;
     private const float WatchTurn = 0.07f;
@@ -41,6 +45,9 @@ public sealed partial class PlayerRig : CharacterBody3D
     private float _lean;
     private float _poseWait;
     private float _watch;
+    private float _kickRoll;
+    private float _ownUp;
+    private float _ownRight;
     private int _bodyId;
 
     // Set in _Ready.
@@ -78,6 +85,9 @@ public sealed partial class PlayerRig : CharacterBody3D
 
     /// <summary>The speed over the ground, in metres a second.</summary>
     public float GroundSpeed => new Vector2(Velocity.X, Velocity.Z).Length();
+
+    /// <summary>How steady the arms hold a weapon: 1 standing with sound arms, more in a lower stance, less when hurt.</summary>
+    public float Steadiness => _link.Client.Self.Health.ArmFactor * (Stance switch { Stance.Prone => 1.8f, Stance.Crouching => 1.35f, _ => 1f });
 
     /// <summary>Whether the player is a survivor now, or waits for one.</summary>
     public bool HasBody => _bodyId != 0;
@@ -117,11 +127,21 @@ public sealed partial class PlayerRig : CharacterBody3D
         _pitch = tilt;
     }
 
-    /// <summary>Throws the view up and aside, as a shot does.</summary>
-    public void Kick(float up, float aside)
+    /// <summary>Turns the view up and to the right, as recoil does, and leans the head by an angle until the next call.</summary>
+    public void Turn(float up, float right, float roll)
     {
-        _pitch = Mathf.Clamp(_pitch + up, -1.45f, 1.45f);
-        _yaw += aside;
+        _pitch = Mathf.Clamp(_pitch + up, -SteepestLook, SteepestLook);
+        _yaw -= right;
+        _kickRoll = roll;
+    }
+
+    /// <summary>Returns how far the player turned the view up and to the right by themself since the last call.</summary>
+    public (float Up, float Right) TakeOwnTurn()
+    {
+        (float up, float right) = (_ownUp, _ownRight);
+        _ownUp = 0f;
+        _ownRight = 0f;
+        return (up, right);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -129,8 +149,20 @@ public sealed partial class PlayerRig : CharacterBody3D
         if (@event is InputEventMouseMotion motion && !IsHeld && Input.MouseMode == Input.MouseModeEnum.Captured)
         {
             float speed = LookSpeed / (IsAiming ? Zoom : 1f);
+            float pitch = Mathf.Clamp(_pitch - (motion.Relative.Y * speed), -SteepestLook, SteepestLook);
+            _ownUp += pitch - _pitch;
+            _ownRight += motion.Relative.X * speed;
             _yaw -= motion.Relative.X * speed;
-            _pitch = Mathf.Clamp(_pitch - (motion.Relative.Y * speed), -1.45f, 1.45f);
+            _pitch = pitch;
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        // The body walks in steps of the physics, and the view turns with every frame.
+        if (HasBody)
+        {
+            Look();
         }
     }
 
@@ -250,10 +282,15 @@ public sealed partial class PlayerRig : CharacterBody3D
         _shape.Position = new Vector3(0f, height / 2f, 0f);
         float eyes = Mathf.MoveToward(_head.Position.Y, _eyeHeights[(int)Stance], seconds * 4f);
         _head.Position = new Vector3(_lean * LeanReach, eyes, 0f);
-        Rotation = new Vector3(0f, _yaw, 0f);
-        _head.Rotation = new Vector3(_pitch, 0f, -_lean * 0.2f);
+        Look();
         float fov = IsAiming ? BaseFov / (Zoom > 1f ? Zoom : 1.25f) : BaseFov + (IsSprinting ? 5f : 0f);
         _camera.Fov = Mathf.Lerp(_camera.Fov, fov, Mathf.Min(1f, seconds * 12f));
+    }
+
+    private void Look()
+    {
+        Rotation = new Vector3(0f, _yaw, 0f);
+        _head.Rotation = new Vector3(_pitch, 0f, (-_lean * 0.2f) + _kickRoll);
     }
 
     // Whether the body stands up on the platform of a tower. The host is told, so that zombies leave it alone.

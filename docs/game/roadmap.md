@@ -74,6 +74,8 @@ A step is done when its tests pass in the gate and it is committed. To look at t
 - [x] Bullets that fly: speed, drag, drop, sights set to a distance, tracers, harm by the speed that is left
 - [x] The end of the game: the camp is lost with its last survivor, and a screen says what it went through
 - [x] An export preset for Windows and the page on [making a build](../workflow/export.md), so a friend gets a folder to start instead of the tools
+- [x] Recoil on springs, moving bolts and slides, arms that reload and draw, empty cases, optics to look through
+- [x] A stash that starts with some of every item
 
 ## Next
 

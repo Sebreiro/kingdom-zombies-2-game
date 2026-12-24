@@ -24,6 +24,7 @@ internal sealed class TriggerHand
 
     private readonly Dictionary<int, float> _zeroes = [];
     private readonly PlayerRig _rig;
+    private readonly HeldPose _pose;
     private readonly GameLink _link;
     private readonly ShotEffects _effects;
     private readonly BulletFlights _bullets;
@@ -33,9 +34,10 @@ internal sealed class TriggerHand
     private int _burst;
     private int _shot;
 
-    public TriggerHand(PlayerRig rig, GameLink link, ShotEffects effects, BulletFlights bullets, SoundBank sounds, Action<string> notice)
+    public TriggerHand(PlayerRig rig, HeldPose pose, GameLink link, ShotEffects effects, BulletFlights bullets, SoundBank sounds, Action<string> notice)
     {
         _rig = rig;
+        _pose = pose;
         _link = link;
         _effects = effects;
         _bullets = bullets;
@@ -45,7 +47,8 @@ internal sealed class TriggerHand
 
     public void Pass(float seconds)
     {
-        _cooldown = Math.Max(0f, _cooldown - seconds);
+        // A little less than nothing is kept, so that the rate of fire does not depend on the frame rate.
+        _cooldown = Math.Max(-seconds, _cooldown - seconds);
     }
 
     /// <summary>Ends a burst that is under way.</summary>
@@ -84,6 +87,7 @@ internal sealed class TriggerHand
         bool wants = mode == FireMode.Automatic ? Input.IsActionPressed("fire") : _burst > 0;
         if (!wants || _cooldown > 0f)
         {
+            _cooldown = wants ? _cooldown : Math.Max(0f, _cooldown);
             return false;
         }
 
@@ -103,7 +107,7 @@ internal sealed class TriggerHand
             return false;
         }
 
-        _cooldown = 60f / gun.Template.Weapon!.RoundsPerMinute;
+        _cooldown += 60f / gun.Template.Weapon!.RoundsPerMinute;
         Fire(gun, round, muzzle);
         return true;
     }
@@ -113,16 +117,18 @@ internal sealed class TriggerHand
         WeaponNumbers numbers = WeaponAssembly.Measure(gun);
         WeaponKind kind = gun.Template.Weapon!.Kind;
         Camera3D camera = _rig.Camera;
-        float steadiness = _link.Client.Self.Health.ArmFactor * (_rig.Stance == Stance.Standing ? 1f : 1.35f);
+        float steadiness = _rig.Steadiness;
         float spread = ((Mathf.DegToRad(numbers.SpreadMoa / 60f) * (_rig.IsAiming ? 1f : 3f)) + (_rig.IsAiming ? 0f : 0.012f))
             * (1f + (_rig.GroundSpeed * 0.4f)) * (1f + (round.SpreadPercent / 100f)) / steadiness;
         float speed = BulletFlight.MuzzleSpeed(round, numbers.VelocityPercent);
         float drag = BulletFlight.DragOf(round);
 
-        // The barrel lies below the sights and points up a little, so the bullet meets the line of sight at the zero.
+        // The bullet goes where the barrel points, which recoil and breath move about the middle of the view. The
+        // barrel lies below the sights and points up a little, so the bullet meets the line of sight at the zero.
         float height = SightZero.HeightOverBarrel(kind);
         float lift = Mathf.Tan(BulletFlight.ZeroAngle(speed, drag, ZeroOf(gun), height));
-        Vector3 way = camera.GlobalBasis * new Vector3((float)GD.Randfn(0d, spread), (float)GD.Randfn(0d, spread) + lift, -1f).Normalized();
+        (float up, float right) = _pose.Barrel;
+        Vector3 way = camera.GlobalBasis * new Vector3((float)GD.Randfn(right, spread), (float)GD.Randfn(up, spread) + lift, -1f).Normalized();
         Vector3 from = camera.GlobalPosition - (camera.GlobalBasis.Y * height);
         Vector3 aimed = AimedAt(camera, from, way);
 
@@ -130,10 +136,9 @@ internal sealed class TriggerHand
         _shot++;
         _link.Send(new FireCommand(aimed.X, aimed.Z, _shot));
         _bullets.Fire(_shot, from, way * speed, drag, round.IsTracer);
-        float hold = (_rig.IsAiming ? 0.75f : 1f) * (1f + (round.RecoilPercent / 100f)) / steadiness;
-        _rig.Kick(numbers.RecoilVertical * 0.00016f * hold, (float)GD.RandRange(-1d, 1d) * numbers.RecoilHorizontal * 0.0001f * hold);
-        _effects.Shot(muzzle, muzzle + (way * StreakLength));
-        bool isQuiet = numbers.HearingDistance < WeaponAssembly.BaseHearingDistance * 0.5f;
+        bool isQuiet = WeaponAssembly.IsQuiet(numbers);
+        _pose.Shoot(RecoilKick.Of(gun.Template.Weapon!, numbers, round, steadiness, _rig.IsAiming));
+        _effects.Shot(muzzle, muzzle + (way * StreakLength), isQuiet);
         _sounds.Play(isQuiet ? "shot_quiet" : kind == WeaponKind.Pistol ? "shot_pistol" : "shot_rifle", -3f, (float)GD.RandRange(0.95d, 1.05d));
     }
 

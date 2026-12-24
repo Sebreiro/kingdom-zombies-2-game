@@ -122,18 +122,7 @@ public sealed partial class CharacterView : Node3D
     /// <summary>Gives the surfaces with a named material a colour of their own.</summary>
     public void Tint(string material, Color color)
     {
-        foreach (MeshInstance3D mesh in ModelLibrary.Meshes(_model))
-        {
-            for (int surface = 0; surface < (mesh.Mesh?.GetSurfaceCount() ?? 0); surface++)
-            {
-                if (mesh.Mesh!.SurfaceGetMaterial(surface) is StandardMaterial3D original && original.ResourceName == material)
-                {
-                    var tinted = (StandardMaterial3D)original.Duplicate();
-                    tinted.AlbedoColor = color;
-                    mesh.SetSurfaceOverrideMaterial(surface, tinted);
-                }
-            }
-        }
+        ModelLibrary.Tint(_model, material, color);
     }
 
     /// <summary>Plays the death and takes the body away a little later.</summary>

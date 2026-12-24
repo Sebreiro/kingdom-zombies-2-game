@@ -28,6 +28,19 @@ Each part changes the numbers of the rifle: recoil, accuracy, muzzle velocity, h
 
 A magazine is filled from loose rounds, and it fires the last round put in first, after the round in the chamber. A reload swaps the magazine for the fullest one that fits among everything carried; without one, loose rounds top up the magazine in the rifle. A rifle wears with use; a worn one jams, and the jam is cleared by hand.
 
+A sight without magnification has clear glass and a red dot, a scope has a cross and fills the view. Both marks are on the line of the barrel, so they jump with it.
+
+## Recoil and handling
+
+A shot turns the view and moves the weapon in the hands. The size of both comes from the weapon as it is built, its weight and the round ([RecoilKick](../../src/KingdomZombies.Core/Weapons/RecoilKick.cs)); how they run off over time is in [RecoilMotion](../../src/KingdomZombies.Core/Weapons/RecoilMotion.cs):
+
+- **The view climbs** and wanders to the side, more to the side a family leans to. The hands hold the later shots of a burst better than the first. When the shooting stops, about two thirds of the climb settles back; the player pulls the rest down.
+- **The weapon jumps** back into the shoulder, flips up at the muzzle and rolls. A round goes where the barrel points at that moment, so a shot fired before the weapon has settled goes high.
+- **Crouching and lying down** steady both, and so does aiming.
+- **The barrel is never still.** It sways with the breath, more when tired or on the move, and lags behind a quick turn.
+
+Every action has a motion, and its time follows from ergonomics ([HandlingTimes](../../src/KingdomZombies.Core/Weapons/HandlingTimes.cs)): drawing, reloading, clearing a jam. A reload with an empty chamber takes longer, because the bolt has to be worked: an AK's by its handle, while an AR and the pistol stay open after the last round and are let go. The bolt runs with every shot and throws the empty case out to the right. Others on the screen kick, flash and throw cases too.
+
 ## Ammunition and armor
 
 A round has damage, penetration, damage to armor, speed, a ballistic coefficient and a chance to fragment in flesh. Each calibre has several rounds, from soft points that hurt flesh to armor-piercing ones.

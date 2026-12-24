@@ -48,6 +48,10 @@ Containers: `crate_wood`, `weapon_box`, `toolbox`, `medbag`, `duffle_bag`, `cabi
 - Survivor animations: `idle-loop`, `walk-loop`, `run-loop`, `aim-loop`, `carry-loop`, `work-loop`, `melee`, `die`. Zombie animations: `idle-loop`, `walk-loop`, `run-loop`, `attack`, `die`. Godot reads `-loop` as "this animation repeats" and drops it from the name: the game plays `idle`, `walk` and so on.
 - In the game the skeleton is below the node `character`, and the one mesh, `character_body`, below the skeleton.
 
+## The player's arms: `characters/arms.glb`
+
+What a player sees of their own body. The nodes are `right_fist` and `left_fist`, closed around a grip along the vertical axis, `left_cradle`, open under a handguard, and `forearm` and `upper_arm`, which the game stretches between the joints. Each hand has a child empty such as `right_fist_wrist` where the forearm ends. The game tints the material `shirt` like the shirt of the survivor.
+
 ## Worn gear: `gear/`
 
 `helmet`, `cap`, `soft_vest`, `plate_vest`, `plate_carrier`, `chest_rig`, `backpack_small`, `backpack_medium`, `backpack_large`. Each is modelled on a standing character and exported with the start of its bone as the origin: the `head` bone for headwear, the `chest` bone for the rest.
@@ -56,7 +60,11 @@ Containers: `crate_wood`, `weapon_box`, `toolbox`, `medbag`, `duffle_bag`, `cabi
 
 A weapon points to the front. Its origin is where the hand meets the top of the pistol grip. A rifle family is one file, and each part is a node the game shows when that part is fitted. A barrel node such as `barrel_415` has a child empty named `barrel_415_muzzle` at its muzzle, and a muzzle device is modelled with its rear face at the origin of its own node so the game can move it there.
 
-The part nodes of `ak.glb`, `ar.glb` and `pistol.glb` are the `Model` values of the parts in the item catalogs in Core. `axe.glb`, `knife.glb`, `hammer.glb` and `bat.glb` are single models held by the handle at the origin.
+The part nodes of `ak.glb`, `ar.glb` and `pistol.glb` are the `Model` values of the parts in the item catalogs in Core. The node `bolt` of a rifle and `slide` of the pistol run back with every shot, and `charging_handle` when a hand draws it: [MechanismSpec](../../src/KingdomZombies.Game/Guns/MechanismSpec.cs) says how far, and where the hands take hold.
+
+The glass of an optic is the material `wpn_lens` on the side of the eye and `wpn_lens_red` on the other. The game makes both clear on a sight without magnification, whose body is therefore an open tube or frame, and shows an eyepiece in place of a scope.
+
+`axe.glb`, `knife.glb`, `hammer.glb` and `bat.glb` are single models held by the handle at the origin.
 
 ## Items: `items/`
 
