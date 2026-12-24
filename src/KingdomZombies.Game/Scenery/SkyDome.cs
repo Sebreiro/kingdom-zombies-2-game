@@ -51,7 +51,7 @@ public sealed partial class SkyDome : Node3D
         _sun.RotationDegrees = new Vector3(-(8f + (62f * height)), Mathf.Lerp(-100f, 100f, phase), 0f);
         _sun.LightEnergy = 1.25f * Daylight;
         _sun.Visible = Daylight > 0.01f;
-        _moon.LightEnergy = 0.22f * (1f - Daylight);
+        _moon.LightEnergy = 0.34f * (1f - Daylight);
         _moon.Visible = Daylight < 0.99f;
         Color horizon = _nightHorizon.Lerp(_dayHorizon, Daylight);
         _sky.SkyTopColor = _nightTop.Lerp(_dayTop, Daylight);

@@ -13,7 +13,7 @@ internal static class CommandRouter
     {
         switch (command)
         {
-            case PoseCommand pose:
+            case PoseCommand pose when world.BodyOf(playerId)?.Id == pose.SurvivorId:
                 PlayerWork.SetPose(world, playerId, new MapPoint(pose.X, pose.Z), pose.Facing, pose.Pitch, pose.Act);
                 break;
             case FireCommand fire:

@@ -4,6 +4,7 @@ using KingdomZombies.Application.Messages;
 using KingdomZombies.Application.Sessions;
 using KingdomZombies.Core.Camp;
 using KingdomZombies.Core.Changes;
+using KingdomZombies.Core.Geometry;
 using KingdomZombies.Core.Health;
 using KingdomZombies.Core.Items.Catalog;
 using KingdomZombies.Core.Simulation;
@@ -80,13 +81,26 @@ public sealed class GameSessionTests
         GameSession session = new(seed: 1);
         session.Join(Player, "Ann");
 
-        session.Apply(Player, new PoseCommand(210f, 190f, 1f, 0f, SurvivorAct.Run));
+        session.Apply(Player, new PoseCommand(session.World.BodyOf(Player)!.Id, 210f, 190f, 1f, 0f, SurvivorAct.Run));
         Run(session, 2);
 
         SnapshotMessage snapshot = session.TakeOutgoing().Select(outgoing => outgoing.Message).OfType<SnapshotMessage>().Last();
         SurvivorState me = snapshot.Survivors.Single(survivor => survivor.Id == session.World.BodyOf(Player)!.Id);
         me.X.ShouldBe(210f);
         me.Act.ShouldBe(SurvivorAct.Run);
+    }
+
+    [Fact]
+    public void Apply_PoseCommandForABodyThePlayerLeft_DoesNotMoveTheNewBody()
+    {
+        GameSession session = new(seed: 1);
+        session.Join(Player, "Ann");
+        Survivor body = session.World.BodyOf(Player)!;
+        MapPoint before = body.Position;
+
+        session.Apply(Player, new PoseCommand(body.Id + 100, 210f, 190f, 1f, 0f, SurvivorAct.Run));
+
+        body.Position.ShouldBe(before);
     }
 
     [Fact]

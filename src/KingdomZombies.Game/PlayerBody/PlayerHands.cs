@@ -47,6 +47,7 @@ public sealed partial class PlayerHands : Node3D
     // Set in _Ready.
     private Node3D _pivot = null!;
     private SpotLight3D _torch = null!;
+    private bool _isPocketTorchOn;
 
     // Set in Setup.
     private PlayerRig _rig = null!;
@@ -59,7 +60,7 @@ public sealed partial class PlayerHands : Node3D
     {
         _pivot = new Node3D { Position = _atHip, Rotation = new Vector3(0f, Mathf.Pi, 0f) };
         AddChild(_pivot);
-        _torch = new SpotLight3D { SpotRange = 45f, SpotAngle = 26f, LightEnergy = 3.5f, Visible = false, ShadowEnabled = true };
+        _torch = new SpotLight3D { SpotRange = 45f, SpotAngle = 26f, SpotAttenuation = 0.6f, LightEnergy = 3.5f, Visible = false, ShadowEnabled = true };
         AddChild(_torch);
     }
 
@@ -77,6 +78,7 @@ public sealed partial class PlayerHands : Node3D
     {
         float seconds = (float)delta;
         ShowHeld();
+        ShowTorch();
         _cooldown = Math.Max(0f, _cooldown - seconds);
         if (_busy > 0f)
         {
@@ -112,6 +114,16 @@ public sealed partial class PlayerHands : Node3D
         Place(seconds, isGun);
     }
 
+    // The light on the weapon when it is switched on, or else the weaker torch from the pocket.
+    private void ShowTorch()
+    {
+        bool isWeaponLit = _link.Client.Held is Item held
+            && WeaponAssembly.PartsOf(held).Any(part => part.IsSwitchedOn && part.Template.Id.Contains("light", StringComparison.Ordinal));
+        _torch.Visible = _rig.HasBody && (isWeaponLit || _isPocketTorchOn);
+        _torch.SpotRange = isWeaponLit ? 45f : 26f;
+        _torch.LightEnergy = isWeaponLit ? 5f : 3.2f;
+    }
+
     // Shows the item in hand when the host's news about the gear changed what it looks like.
     private void ShowHeld()
     {
@@ -123,8 +135,6 @@ public sealed partial class PlayerHands : Node3D
 
         _shown = self;
         Item? held = _link.Client.Held;
-        _torch.Visible = held is not null && WeaponAssembly.PartsOf(held).Any(part =>
-            part.IsSwitchedOn && part.Template.Id.Contains("light", StringComparison.Ordinal));
         string look = held is null ? "none" : string.Join('+', WeaponAssembly.PartsOf(held).Select(part => part.Id).Prepend(held.Id));
         if (look == _look)
         {
@@ -160,6 +170,11 @@ public sealed partial class PlayerHands : Node3D
             }
         }
 
+        if (Input.IsActionJustPressed("toggle_light"))
+        {
+            SwitchLight();
+        }
+
         if (!isGun)
         {
             return false;
@@ -184,13 +199,23 @@ public sealed partial class PlayerHands : Node3D
             _link.Send(new WeaponCommand(WeaponAction.CycleFireMode));
             _sounds.Play("click", -6f);
         }
-        else if (Input.IsActionJustPressed("toggle_light"))
-        {
-            _link.Send(new WeaponCommand(WeaponAction.ToggleDevices));
-            _sounds.Play("click", -6f);
-        }
 
         return _busy > 0f;
+    }
+
+    // A weapon with a light or a laser switches those; without one the key is the torch in the pocket.
+    private void SwitchLight()
+    {
+        if (_link.Client.Held is Item held && WeaponAssembly.PartsOf(held).Any(part => part.Template.Part?.IsTactical == true))
+        {
+            _link.Send(new WeaponCommand(WeaponAction.ToggleDevices));
+        }
+        else
+        {
+            _isPocketTorchOn = !_isPocketTorchOn;
+        }
+
+        _sounds.Play("click", -6f);
     }
 
     private void Busy(float seconds, Action? after)

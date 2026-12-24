@@ -92,7 +92,7 @@ public sealed partial class CampView : Node3D
         {
             if (node.Fire is not null)
             {
-                node.Fire.LightEnergy = 2.2f + (Mathf.Sin(_flicker * 9f) * 0.25f) + (Mathf.Sin(_flicker * 23f) * 0.15f);
+                node.Fire.LightEnergy = 4.5f + (Mathf.Sin(_flicker * 9f) * 0.25f) + (Mathf.Sin(_flicker * 23f) * 0.15f);
             }
 
             if (node.Door is not null)
@@ -123,7 +123,7 @@ public sealed partial class CampView : Node3D
 
         if (ModelLibrary.Find(model, "flame") is Node3D flame)
         {
-            node.Fire = new OmniLight3D { LightColor = new Color(1f, 0.55f, 0.2f), OmniRange = 16f, ShadowEnabled = true, Position = new Vector3(0f, 0.7f, 0f) };
+            node.Fire = new OmniLight3D { LightColor = new Color(1f, 0.55f, 0.2f), OmniRange = 26f, OmniAttenuation = 0.7f, Position = new Vector3(0f, 1.6f, 0f) };
             flame.AddChild(node.Fire);
         }
     }

@@ -44,7 +44,8 @@ public sealed partial class Main : Node
         if (arguments.Contains("--host", StringComparer.Ordinal))
         {
             string? port = arguments.FirstOrDefault(argument => argument.StartsWith("--port=", StringComparison.Ordinal));
-            Host("Host", port is null ? GameLink.DefaultPort : int.Parse(port[7..], CultureInfo.InvariantCulture), seed: 1);
+            float skip = float.Parse(SmokeRun.ValueOf(arguments, "--skip=") ?? "0", CultureInfo.InvariantCulture);
+            Host("Host", port is null ? GameLink.DefaultPort : int.Parse(port[7..], CultureInfo.InvariantCulture), seed: 1, skip);
         }
         else if (arguments.FirstOrDefault(argument => argument.StartsWith("--join=", StringComparison.Ordinal)) is string join)
         {
@@ -52,9 +53,9 @@ public sealed partial class Main : Node
         }
     }
 
-    private void Host(string playerName, int port, ulong seed)
+    private void Host(string playerName, int port, ulong seed, float skipSeconds = 0f)
     {
-        Error error = _link.Host(playerName, port, seed);
+        Error error = _link.Host(playerName, port, seed, skipSeconds);
         if (error != Error.Ok)
         {
             _menu.Say($"The game cannot be hosted on port {port}: {error}. Is another game running?");

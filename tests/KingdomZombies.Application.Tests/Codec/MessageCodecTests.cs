@@ -16,7 +16,7 @@ public sealed class MessageCodecTests
     {
         PlayerCommand[] commands =
         [
-            new PoseCommand(1.5f, -2f, 0.3f, 0f, SurvivorAct.Crouch),
+            new PoseCommand(4, 1.5f, -2f, 0.3f, 0f, SurvivorAct.Crouch),
             new MoveItemCommand(7, StoreKind.PartSlot, 3, 0, "muzzle", -1, 0, true),
             new ReloadCommand(),
             new AlarmCommand(true),

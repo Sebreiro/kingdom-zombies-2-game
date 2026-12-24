@@ -46,7 +46,7 @@ public sealed partial class GameLink : Node
     public Action<string>? Lost { get; set; }
 
     /// <summary>Starts a game on this machine and joins it.</summary>
-    public Error Host(string playerName, int port, ulong seed)
+    public Error Host(string playerName, int port, ulong seed, float skipSeconds = 0f)
     {
         ENetMultiplayerPeer peer = new();
         Error error = peer.CreateServer(port, MostPlayers);
@@ -58,6 +58,12 @@ public sealed partial class GameLink : Node
         Multiplayer.MultiplayerPeer = peer;
         Multiplayer.PeerDisconnected += OnPeerLeft;
         _session = new GameSession(seed);
+        for (float skipped = 0f; skipped < skipSeconds; skipped += GameSimulation.TickSeconds)
+        {
+            _session.Step();
+        }
+
+        _session.TakeOutgoing();
         Deliver(_session.Join(HostId, playerName));
         return Error.Ok;
     }

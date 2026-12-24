@@ -145,7 +145,7 @@ public sealed partial class PlayerRig : CharacterBody3D
         if (_poseWait <= 0f)
         {
             _poseWait = GameSimulation.TickSeconds;
-            _link.Send(new PoseCommand(GlobalPosition.X, GlobalPosition.Z, _yaw + Mathf.Pi, _pitch, Act()), isReliable: false);
+            _link.Send(new PoseCommand(_bodyId, GlobalPosition.X, GlobalPosition.Z, _yaw + Mathf.Pi, _pitch, Act()), isReliable: false);
         }
     }
 
