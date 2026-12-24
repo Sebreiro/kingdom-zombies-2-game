@@ -97,12 +97,7 @@ public sealed class ZombieHorde
             BodyPart.Stomach => 0.85f,
             _ => 0.5f,
         };
-        zombie.Health -= damage * factor;
-        if (zombie.Health <= 0f && _zombies.Remove(zombie.Id))
-        {
-            world.Tally.ZombiesKilled++;
-            world.Changes.Happened(GameEventKind.ZombieDied, zombie.Position, zombie.Id, (int)zombie.Kind);
-        }
+        Hurt(world, zombie, damage * factor, isKill: true);
     }
 
     public void Step(GameWorld world, float seconds)
@@ -124,7 +119,18 @@ public sealed class ZombieHorde
             }
         }
 
-        Separate();
+        Separate(world.Map);
+    }
+
+    // Takes health from a zombie. Only a death the camp caused counts as a kill: daylight is nobody's.
+    private void Hurt(GameWorld world, Zombie zombie, float damage, bool isKill)
+    {
+        zombie.Health -= damage;
+        if (zombie.Health <= 0f && _zombies.Remove(zombie.Id))
+        {
+            world.Tally.ZombiesKilled += isKill ? 1 : 0;
+            world.Changes.Happened(GameEventKind.ZombieDied, zombie.Position, zombie.Id, (int)zombie.Kind);
+        }
     }
 
     private void RefreshField(GameWorld world, float seconds)
@@ -143,7 +149,7 @@ public sealed class ZombieHorde
     {
         if (zombie.IsWaveBorn && !world.Clock.IsNight)
         {
-            Wound(world, zombie, zombie.Spec.Health * DaylightShare * seconds);
+            Hurt(world, zombie, zombie.Spec.Health * DaylightShare * seconds, isKill: false);
         }
 
         var cell = GridCell.At(zombie.Position);
@@ -155,7 +161,7 @@ public sealed class ZombieHorde
     }
 
     // Pushes zombies that stand in each other apart, so a horde spreads along a wall.
-    private void Separate()
+    private void Separate(WorldMap map)
     {
         foreach (List<Zombie> bucket in _byCell.Values)
         {
@@ -180,13 +186,13 @@ public sealed class ZombieHorde
             {
                 for (int second = first + 1; second < bucket.Count; second++)
                 {
-                    PushApart(bucket[first], bucket[second]);
+                    PushApart(map, bucket[first], bucket[second]);
                 }
             }
         }
     }
 
-    private static void PushApart(Zombie first, Zombie second)
+    private static void PushApart(WorldMap map, Zombie first, Zombie second)
     {
         MapPoint between = second.Position - first.Position;
         float distance = between.Length;
@@ -199,7 +205,19 @@ public sealed class ZombieHorde
             ? MapPoint.FromAngle(first.Id * 2.4f)
             : between.Normalized();
         MapPoint push = direction * ((BodyRadius - distance) / 2f);
-        first.Position -= push;
-        second.Position += push;
+        Shove(map, first, first.Position - push);
+        Shove(map, second, second.Position + push);
+    }
+
+    // Moves a zombie to where a push sends it, unless that takes it into a wall, a building or a rock: a crowd
+    // does not squeeze a zombie through what it has to break first.
+    private static void Shove(WorldMap map, Zombie zombie, MapPoint to)
+    {
+        var here = GridCell.At(zombie.Position);
+        var there = GridCell.At(to);
+        if (there == here || map.IsOpenTo(there, Walker.Zombie) || !map.IsOpenTo(here, Walker.Zombie))
+        {
+            zombie.Position = to;
+        }
     }
 }

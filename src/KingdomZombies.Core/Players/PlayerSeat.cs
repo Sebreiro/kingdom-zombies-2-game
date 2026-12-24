@@ -26,6 +26,9 @@ public sealed class PlayerSeat
     /// <summary>The zombies the player killed, with a round or a blow.</summary>
     public int Kills { get; set; }
 
+    /// <summary>Whether the player has had the starter kit. It is given once, with their first survivor.</summary>
+    public bool HasKit { get; set; }
+
     /// <summary>The rounds the player has fired that have not landed yet.</summary>
     public RoundsInFlight Flights { get; } = new();
 }

@@ -25,7 +25,7 @@ namespace KingdomZombies.Core.Simulation;
 public sealed class GameWorld
 {
     private readonly Dictionary<int, PlayerSeat> _players = [];
-    private readonly HashSet<string> _kitted = new(StringComparer.Ordinal);
+    private readonly HashSet<int> _kitted = [];
     private readonly List<RockSpot> _rocks = [];
 
     public GameWorld(ulong seed)
@@ -104,11 +104,7 @@ public sealed class GameWorld
         PlayerSeat seat = new(playerId, name);
         _players[playerId] = seat;
         Seat(seat, pouch: null);
-        if (Survivors.Find(seat.SurvivorId) is Survivor body && _kitted.Add(name))
-        {
-            CampStart.GiveStarterKit(this, body);
-        }
-
+        Equip(seat);
         return seat;
     }
 
@@ -119,6 +115,7 @@ public sealed class GameWorld
         {
             body.PlayerId = 0;
             body.Errand.Restart();
+            PutDownLog(body);
         }
     }
 
@@ -130,6 +127,7 @@ public sealed class GameWorld
             if (seat.SurvivorId == 0)
             {
                 Seat(seat, pouch: null);
+                Equip(seat);
             }
         }
     }
@@ -147,11 +145,7 @@ public sealed class GameWorld
 
         Changes.Happened(GameEventKind.SurvivorDied, survivor.Position, survivor.Id);
         Tally.SurvivorsLost++;
-        if (Woods.CarriedBy(survivor.Id) is Log log)
-        {
-            Woods.Drop(log, survivor.Position, survivor.Facing);
-        }
-
+        PutDownLog(survivor);
         Camp.Find(survivor.WorkplaceId)?.RemoveWorker(survivor.Id);
         Item? pouch = survivor.IsNpc ? null : survivor.Equipment.Unequip(EquipmentSlot.Pouch);
         LeaveBag(survivor);
@@ -170,6 +164,27 @@ public sealed class GameWorld
         {
             IsLost = true;
             Changes.Happened(GameEventKind.CampLost, survivor.Position);
+        }
+    }
+
+    // Gives a player the starter kit once, with their first survivor. A survivor who had one gets no second.
+    private void Equip(PlayerSeat seat)
+    {
+        if (!seat.HasKit && Survivors.Find(seat.SurvivorId) is Survivor body)
+        {
+            seat.HasKit = true;
+            if (_kitted.Add(body.Id))
+            {
+                CampStart.GiveStarterKit(this, body);
+            }
+        }
+    }
+
+    private void PutDownLog(Survivor survivor)
+    {
+        if (Woods.CarriedBy(survivor.Id) is Log log)
+        {
+            Woods.Drop(log, survivor.Position, survivor.Facing);
         }
     }
 
@@ -199,11 +214,9 @@ public sealed class GameWorld
 
         body.PlayerId = seat.Id;
         body.IsElevated = false;
+        StationWork.GiveBack(this, body.Errand);
         body.Errand.Restart();
-        if (Woods.CarriedBy(body.Id) is Log log)
-        {
-            Woods.Drop(log, body.Position, body.Facing);
-        }
+        PutDownLog(body);
 
         seat.SurvivorId = body.Id;
         seat.OpenBoxId = 0;

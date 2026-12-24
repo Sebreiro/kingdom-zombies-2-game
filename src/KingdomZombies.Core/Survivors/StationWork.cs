@@ -40,9 +40,23 @@ internal static class StationWork
 
                 break;
             default:
-                DoWork(survivor, building, seconds);
+                DoWork(world, survivor, building, seconds);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Puts what a worker took for a recipe and has not used up back in the stash. Whatever stops the work calls
+    /// this, so a recipe that is started again is not paid twice.
+    /// </summary>
+    public static void GiveBack(GameWorld world, Errand errand)
+    {
+        foreach (KeyValuePair<string, int> input in errand.Paid)
+        {
+            world.Store(input.Key, input.Value);
+        }
+
+        errand.Paid.Clear();
     }
 
     private static void FetchInputs(GameWorld world, Survivor survivor, Building building, MapPoint door, float seconds)
@@ -64,16 +78,22 @@ internal static class StationWork
         else if (Travel.Go(world, survivor, world.StashPoint, StashReach, Travel.WalkSpeed, seconds)
             && world.Camp.Stash.TryPay(recipe.Inputs))
         {
+            foreach (KeyValuePair<string, int> input in recipe.Inputs)
+            {
+                errand.Paid[input.Key] = input.Value;
+            }
+
             errand.TargetId = building.RecipeIndex;
             errand.Step = Return;
         }
     }
 
-    private static void DoWork(Survivor survivor, Building building, float seconds)
+    private static void DoWork(GameWorld world, Survivor survivor, Building building, float seconds)
     {
         Errand errand = survivor.Errand;
         if (errand.TargetId < 0 || errand.TargetId >= building.Definition.Recipes.Count)
         {
+            GiveBack(world, errand);
             errand.Restart();
             return;
         }
@@ -87,6 +107,7 @@ internal static class StationWork
             return;
         }
 
+        errand.Paid.Clear();
         foreach (KeyValuePair<string, int> output in recipe.Outputs)
         {
             errand.Haul[output.Key] = output.Value;

@@ -1,5 +1,7 @@
 using System.Linq;
 using KingdomZombies.Core.Changes;
+using KingdomZombies.Core.Forest;
+using KingdomZombies.Core.Geometry;
 using KingdomZombies.Core.Inventory;
 using KingdomZombies.Core.Items;
 using KingdomZombies.Core.Loot;
@@ -113,5 +115,82 @@ public sealed class GameWorldTests
 
         survivor.IsNpc.ShouldBeTrue();
         world.Players.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Join_TwoPlayersWithTheSameName_GivesBothAStarterKit()
+    {
+        GameWorld world = TestWorlds.Empty();
+        TestWorlds.AddSurvivor(world, 0f, 8f);
+        TestWorlds.AddSurvivor(world, 3f, 8f);
+
+        world.Join(1, "Survivor");
+        world.Join(2, "Survivor");
+
+        world.BodyOf(1)!.Equipment.In(EquipmentSlot.Sidearm).ShouldNotBeNull();
+        world.BodyOf(2)!.Equipment.In(EquipmentSlot.Sidearm).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void SeatWaiting_PlayerWhoNeverHadASurvivor_GetsTheStarterKit()
+    {
+        GameWorld world = TestWorlds.Empty();
+        world.Join(1, "Ann");
+        TestWorlds.AddSurvivor(world, 0f, 8f);
+
+        world.SeatWaiting();
+
+        world.BodyOf(1)!.Equipment.In(EquipmentSlot.Sidearm).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void SeatWaiting_PlayerWhoDied_GetsNoSecondKit()
+    {
+        GameWorld world = TestWorlds.Empty();
+        TestWorlds.AddSurvivor(world, 0f, 8f);
+        TestWorlds.AddSurvivor(world, 3f, 8f);
+        world.Join(1, "Ann");
+        world.Join(2, "Bob");
+        world.Bury(world.BodyOf(1)!);
+        Survivor arrival = TestWorlds.AddSurvivor(world, 6f, 8f);
+
+        world.SeatWaiting();
+
+        world.BodyOf(1).ShouldBe(arrival);
+        arrival.Equipment.In(EquipmentSlot.Sidearm).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Join_AgainAsTheSameSurvivor_GivesNoSecondKit()
+    {
+        GameWorld world = TestWorlds.Empty();
+        Survivor only = TestWorlds.AddSurvivor(world, 0f, 8f);
+        world.Join(1, "Ann");
+        only.Equipment.Unequip(EquipmentSlot.Sidearm);
+        world.Leave(1);
+
+        world.Join(2, "Ann");
+
+        world.BodyOf(2).ShouldBe(only);
+        only.Equipment.In(EquipmentSlot.Sidearm).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Leave_PlayerWhoCarriesALog_PutsTheLogDown()
+    {
+        GameWorld world = TestWorlds.Empty();
+        Survivor survivor = TestWorlds.AddSurvivor(world, 0f, 8f);
+        world.Join(1, "Ann");
+        GridCell cell = GameWorld.MainOrigin.Offset(12, 12);
+        WoodTree tree = world.Woods.Plant(cell, cell.Center, 0, 1f)!;
+        world.Woods.Strike(tree, tree.Position + new MapPoint(1.5f, 0f), 0.9f, WoodTree.FullWood);
+        world.Woods.Pass(Woodland.FallSeconds + 0.1f);
+        Log log = world.Woods.Logs.First();
+        world.Woods.PickUp(log, survivor.Id).ShouldBeTrue();
+
+        world.Leave(1);
+
+        world.Woods.CarriedBy(survivor.Id).ShouldBeNull();
+        log.Position.ShouldBe(survivor.Position);
     }
 }

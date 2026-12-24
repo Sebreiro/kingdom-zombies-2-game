@@ -154,6 +154,29 @@ public sealed class PlayerWorkTests
         world.Players[Player].OpenBoxId.ShouldBe(0);
     }
 
+    [Fact]
+    public void Assign_AwayFromAWorkshopDuringTheWork_PutsTheInputsBackInTheStash()
+    {
+        (GameWorld world, _) = Start();
+        Survivor worker = TestWorlds.AddSurvivor(world, 3f, 8f);
+        Building workshop = world.Camp.PlaceFinished(BuildingKind.Workshop, GameWorld.MainOrigin.Offset(6, 0), 0);
+        PlayerWork.Assign(world, Player, worker.Id, workshop.Id);
+        world.Store(ItemIds.Scrap, 2);
+        world.Store(ItemIds.Wood, 1);
+        GameSimulation simulation = new(world);
+        for (int tick = 0; tick < 1200 && world.Camp.Stash.Count(ItemIds.Scrap) > 0; tick++)
+        {
+            simulation.Step();
+        }
+
+        world.Camp.Stash.Count(ItemIds.Scrap).ShouldBe(0);
+
+        PlayerWork.Assign(world, Player, worker.Id, 0).ShouldBeTrue();
+
+        world.Camp.Stash.Count(ItemIds.Scrap).ShouldBe(2);
+        world.Camp.Stash.Count(ItemIds.Wood).ShouldBe(1);
+    }
+
     private static (GameWorld World, Survivor Body) Start()
     {
         GameWorld world = TestWorlds.Empty();

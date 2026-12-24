@@ -146,4 +146,50 @@ public sealed class ZombieHordeTests
         near.Position.X.ShouldBeGreaterThan(104f);
         far.LureSeconds.ShouldBeLessThanOrEqualTo(0f);
     }
+
+    [Fact]
+    public void Step_WaveZombieBurnedByDaylight_IsNotCountedAsKilled()
+    {
+        GameWorld world = TestWorlds.Empty();
+        world.Horde.Spawn(world.Ids, ZombieKind.Walker, new MapPoint(100f, 100f), isWaveBorn: true);
+
+        for (int tick = 0; tick < 500; tick++)
+        {
+            world.Horde.Step(world, GameSimulation.TickSeconds);
+        }
+
+        world.Horde.Count.ShouldBe(0);
+        world.Tally.ZombiesKilled.ShouldBe(0);
+    }
+
+    [Fact]
+    public void Step_ZombieKilledByASpikeTrap_IsCountedAsKilled()
+    {
+        GameWorld world = TestWorlds.Empty();
+        GridCell cell = GameWorld.MainOrigin.Offset(10, 10);
+        world.Camp.PlaceFinished(BuildingKind.SpikeTrap, cell, 0);
+        Zombie walker = world.Horde.Spawn(world.Ids, ZombieKind.Walker, cell.Center, isWaveBorn: false);
+        walker.Health = 1f;
+
+        world.Horde.Step(world, 1f);
+
+        world.Tally.ZombiesKilled.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Step_ZombiesCrowdedAtAWall_AreNotPushedIntoIt()
+    {
+        GameWorld world = TestWorlds.Empty();
+        GridCell wall = GameWorld.MainOrigin.Offset(10, 10);
+        world.Camp.PlaceFinished(BuildingKind.Wall, wall, 0);
+        float edge = wall.X * GridCell.Size;
+        float z = wall.Center.Z;
+        Zombie back = world.Horde.Spawn(world.Ids, ZombieKind.Walker, new MapPoint(edge - 0.3f, z), isWaveBorn: false);
+        Zombie front = world.Horde.Spawn(world.Ids, ZombieKind.Walker, new MapPoint(edge - 0.05f, z), isWaveBorn: false);
+
+        world.Horde.Step(world, 0f);
+
+        GridCell.At(front.Position).ShouldNotBe(wall);
+        back.Position.X.ShouldBeLessThan(edge - 0.3f);
+    }
 }

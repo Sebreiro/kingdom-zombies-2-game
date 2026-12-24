@@ -96,6 +96,7 @@ public static class SurvivorMind
         Building? building = world.Camp.Find(survivor.WorkplaceId);
         if (building is null || !building.Workers.Contains(survivor.Id))
         {
+            StationWork.GiveBack(world, survivor.Errand);
             survivor.WorkplaceId = 0;
             return null;
         }
@@ -110,6 +111,7 @@ public static class SurvivorMind
             world.Woods.Drop(log, survivor.Position, survivor.Facing);
         }
 
+        StationWork.GiveBack(world, survivor.Errand);
         survivor.Errand.Step = 0;
         survivor.Errand.TargetId = 0;
         survivor.Errand.Timer = 0f;

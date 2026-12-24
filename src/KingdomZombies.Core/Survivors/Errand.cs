@@ -20,6 +20,9 @@ internal sealed class Errand
     /// <summary>What is carried to the stash, by item id.</summary>
     public Dictionary<string, int> Haul { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>What was taken from the stash for a recipe and is not used up yet, by item id.</summary>
+    public Dictionary<string, int> Paid { get; } = new(StringComparer.Ordinal);
+
     public IReadOnlyList<GridCell> Path { get; set; } = [];
 
     public int PathIndex { get; set; }

@@ -108,4 +108,29 @@ public sealed class SurvivorWorkTests
         guard.Equipment.In(EquipmentSlot.FirstWeapon).ShouldNotBeNull();
         guard.IsElevated.ShouldBeTrue();
     }
+
+    [Fact]
+    public void Step_CraftsmanCalledToArmsDuringTheWork_PutsTheInputsBackInTheStash()
+    {
+        GameWorld world = TestWorlds.Empty();
+        world.Store(ItemIds.Scrap, 2);
+        world.Store(ItemIds.Wood, 1);
+        Survivor smith = TestWorlds.AddSurvivor(world, 0f, 8f);
+        TestWorlds.AddWorkplace(world, BuildingKind.Workshop, 5, 4, smith);
+        GameSimulation simulation = new(world);
+        for (int tick = 0; tick < 1200 && world.Camp.Stash.Count(ItemIds.Scrap) > 0; tick++)
+        {
+            simulation.Step();
+        }
+
+        world.Camp.Stash.Count(ItemIds.Scrap).ShouldBe(0);
+        world.Camp.IsAlarmRaised = true;
+        simulation.Step();
+
+        world.Camp.Stash.Count(ItemIds.Scrap).ShouldBe(2);
+        world.Camp.Stash.Count(ItemIds.Wood).ShouldBe(1);
+        world.Camp.IsAlarmRaised = false;
+        TestWorlds.Run(simulation, 90f);
+        world.Camp.Stash.Count(ItemIds.Parts).ShouldBe(1);
+    }
 }

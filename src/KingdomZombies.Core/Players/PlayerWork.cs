@@ -130,6 +130,7 @@ public static class PlayerWork
         }
 
         worker.WorkplaceId = 0;
+        StationWork.GiveBack(world, worker.Errand);
         worker.Errand.Restart();
         if (next is not null && next.AddWorker(worker.Id))
         {
