@@ -66,6 +66,12 @@ public static class WeaponAssembly
         return weapon.PartIn(MagazineSlot);
     }
 
+    /// <summary>Whether a suppressor takes the flash and most of the noise of a shot.</summary>
+    public static bool IsQuiet(WeaponNumbers numbers)
+    {
+        return numbers.HearingDistance < BaseHearingDistance * 0.5f;
+    }
+
     /// <summary>Adds up the weapon as it is built. Throws for an item that is no firearm.</summary>
     public static WeaponNumbers Measure(Item weapon)
     {
