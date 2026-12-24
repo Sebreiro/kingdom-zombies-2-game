@@ -1,0 +1,23 @@
+namespace KingdomZombies.Core.Players;
+
+/// <summary>One player in the game and the survivor they are now. Without a living survivor to be, they wait.</summary>
+public sealed class PlayerSeat
+{
+    public PlayerSeat(int id, string name)
+    {
+        Id = id;
+        Name = name;
+    }
+
+    public int Id { get; }
+
+    public string Name { get; }
+
+    /// <summary>The survivor the player is, or zero while they wait for one.</summary>
+    public int SurvivorId { get; set; }
+
+    /// <summary>The loot box, the survivor or the stash the player has open, for the items they may reach.</summary>
+    public int OpenBoxId { get; set; }
+
+    public int OpenSurvivorId { get; set; }
+}

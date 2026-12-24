@@ -11,4 +11,7 @@ public enum CellUse
     Wall,
     Gate,
     Trap,
+
+    /// <summary>What is left of a felled tree. It can be walked over.</summary>
+    Stump,
 }

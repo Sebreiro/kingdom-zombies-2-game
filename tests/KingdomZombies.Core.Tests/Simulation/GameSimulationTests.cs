@@ -1,4 +1,10 @@
+using System.Linq;
+using KingdomZombies.Core.Camp;
+using KingdomZombies.Core.Changes;
+using KingdomZombies.Core.Daylight;
+using KingdomZombies.Core.Items.Catalog;
 using KingdomZombies.Core.Simulation;
+using KingdomZombies.Core.Survivors;
 using Shouldly;
 using Xunit;
 
@@ -7,22 +13,70 @@ namespace KingdomZombies.Core.Tests.Simulation;
 public sealed class GameSimulationTests
 {
     [Fact]
-    public void Tick_NewSimulation_IsZero()
+    public void Step_Once_AdvancesTheTickAndTheClock()
     {
-        GameSimulation simulation = new();
+        GameSimulation simulation = new(TestWorlds.Empty());
 
-        simulation.Tick.ShouldBe(0);
+        simulation.Step();
+
+        simulation.Tick.ShouldBe(1);
+        simulation.World.Clock.Seconds.ShouldBe(GameSimulation.TickSeconds);
     }
 
     [Fact]
-    public void Step_CalledThreeTimes_AdvancesTickToThree()
+    public void Step_ThroughTheFirstDayAndNight_KeepsTheCampAliveAndFed()
     {
-        GameSimulation simulation = new();
+        GameSimulation simulation = new(WorldGenerator.Generate(3));
+        GameWorld world = simulation.World;
 
-        simulation.Step();
-        simulation.Step();
-        simulation.Step();
+        TestWorlds.Run(simulation, DayClock.DayLength);
 
-        simulation.Tick.ShouldBe(3);
+        world.Clock.Day.ShouldBe(2);
+        world.Survivors.Count.ShouldBe(CampStart.Population);
+        world.Camp.Stash.Count(ItemIds.Food).ShouldBe(40 - (CampStart.Population * CampLife.FoodPerDay));
+        world.Camp.Stash.Count(ItemIds.Water).ShouldBe(14 - (CampStart.Population * CampLife.WaterPerDay));
+    }
+
+    [Fact]
+    public void Step_OnTheSecondNight_BringsAWaveThatTheDaylightEnds()
+    {
+        GameSimulation simulation = new(TestWorlds.Empty());
+        GameWorld world = simulation.World;
+        world.Clock.Pass(DayClock.DayLength, world.Changes);
+        world.Clock.SetFraction(DayClock.Dusk - 0.001f);
+
+        TestWorlds.Run(simulation, 150f);
+        int atNight = world.Horde.Count;
+        TestWorlds.Run(simulation, DayClock.DayLength * (1f - DayClock.Dusk));
+
+        atNight.ShouldBeGreaterThan(0);
+        world.Horde.Count.ShouldBe(0);
+        world.Clock.Day.ShouldBe(3);
+    }
+
+    [Fact]
+    public void Step_AtDawnWithoutFood_HurtsTheSurvivorsAndSaysSo()
+    {
+        GameSimulation simulation = new(TestWorlds.Empty());
+        GameWorld world = simulation.World;
+        Survivor survivor = TestWorlds.AddSurvivor(world, 0f, 8f);
+        world.Clock.SetFraction(0.999f);
+
+        TestWorlds.Run(simulation, 5f);
+
+        survivor.Health.Total.ShouldBeLessThan(survivor.Health.TotalMaximum);
+        world.Changes.Events.Select(gameEvent => gameEvent.Kind).ShouldContain(GameEventKind.FoodRanOut);
+    }
+
+    [Fact]
+    public void Step_WithAWaterCollector_FillsBottlesByItself()
+    {
+        GameSimulation simulation = new(TestWorlds.Empty());
+        GameWorld world = simulation.World;
+        world.Camp.PlaceFinished(BuildingKind.WaterCollector, GameWorld.MainOrigin.Offset(6, 0), 0);
+
+        TestWorlds.Run(simulation, 125f);
+
+        world.Camp.Stash.Count(ItemIds.Water).ShouldBe(1);
     }
 }

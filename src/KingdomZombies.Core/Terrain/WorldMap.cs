@@ -72,7 +72,7 @@ public sealed class WorldMap
     {
         return UseAt(cell) switch
         {
-            CellUse.Free or CellUse.Trap => true,
+            CellUse.Free or CellUse.Trap or CellUse.Stump or CellUse.Tree => true,
             CellUse.Gate => walker == Walker.Survivor,
             _ => false,
         };

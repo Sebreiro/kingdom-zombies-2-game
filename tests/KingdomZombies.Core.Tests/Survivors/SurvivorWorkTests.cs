@@ -1,0 +1,89 @@
+using KingdomZombies.Core.Camp;
+using KingdomZombies.Core.Forest;
+using KingdomZombies.Core.Geometry;
+using KingdomZombies.Core.Items.Catalog;
+using KingdomZombies.Core.Simulation;
+using KingdomZombies.Core.Survivors;
+using Shouldly;
+using Xunit;
+
+namespace KingdomZombies.Core.Tests.Survivors;
+
+public sealed class SurvivorWorkTests
+{
+    [Fact]
+    public void Step_Lumberjack_FellsTheTreeAndCarriesItsThreeLogsToTheStash()
+    {
+        GameWorld world = TestWorlds.Empty();
+        Survivor jack = TestWorlds.AddSurvivor(world, 0f, 8f, ItemIds.Axe);
+        Building camp = TestWorlds.AddWorkplace(world, BuildingKind.LumberCamp, 5, 4, jack);
+        GridCell cell = GameWorld.MainOrigin.Offset(10, 6);
+        WoodTree tree = world.Woods.Plant(cell, cell.Center, 0, 1f)!;
+        GameSimulation simulation = new(world);
+
+        TestWorlds.Run(simulation, 120f);
+
+        tree.Stage.ShouldBe(TreeStage.Stump);
+        world.Woods.Logs.ShouldBeEmpty();
+        world.Camp.Stash.Count(ItemIds.Wood).ShouldBe(Woodland.LogsPerTree * Woodland.WoodPerLog);
+        camp.Workers.ShouldContain(jack.Id);
+    }
+
+    [Fact]
+    public void Step_Farmer_BringsFoodToTheStash()
+    {
+        GameWorld world = TestWorlds.Empty();
+        Survivor farmer = TestWorlds.AddSurvivor(world, 0f, 8f);
+        TestWorlds.AddWorkplace(world, BuildingKind.Farm, 5, 4, farmer);
+        GameSimulation simulation = new(world);
+
+        TestWorlds.Run(simulation, 150f);
+
+        world.Camp.Stash.Count(ItemIds.Food).ShouldBeGreaterThanOrEqualTo(2);
+    }
+
+    [Fact]
+    public void Step_Craftsman_TurnsTheInputsOfTheRecipeIntoItsOutput()
+    {
+        GameWorld world = TestWorlds.Empty();
+        world.Store(ItemIds.Scrap, 2);
+        world.Store(ItemIds.Wood, 1);
+        Survivor smith = TestWorlds.AddSurvivor(world, 0f, 8f);
+        TestWorlds.AddWorkplace(world, BuildingKind.Workshop, 5, 4, smith);
+        GameSimulation simulation = new(world);
+
+        TestWorlds.Run(simulation, 90f);
+
+        world.Camp.Stash.Count(ItemIds.Parts).ShouldBe(1);
+        world.Camp.Stash.Count(ItemIds.Scrap).ShouldBe(0);
+    }
+
+    [Fact]
+    public void Step_SurvivorWithoutAWorkplace_BuildsWhatWaitsToBeBuilt()
+    {
+        GameWorld world = TestWorlds.Empty();
+        world.Store(ItemIds.Wood, 20);
+        world.Store(ItemIds.Cloth, 6);
+        TestWorlds.AddSurvivor(world, 0f, 8f);
+        Building tent = world.Camp.Place(BuildingKind.Tent, GameWorld.MainOrigin.Offset(6, 0), 0)!;
+        GameSimulation simulation = new(world);
+
+        TestWorlds.Run(simulation, tent.Stats.BuildSeconds + 20f);
+
+        tent.IsBuilt.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Step_Guard_ClimbsTheTower()
+    {
+        GameWorld world = TestWorlds.Empty();
+        Survivor guard = TestWorlds.AddSurvivor(world, 0f, 8f);
+        Building tower = TestWorlds.AddWorkplace(world, BuildingKind.Watchtower, 6, 5, guard);
+        GameSimulation simulation = new(world);
+
+        TestWorlds.Run(simulation, 20f);
+
+        guard.IsElevated.ShouldBeTrue();
+        guard.Position.ShouldBe(tower.Center);
+    }
+}
