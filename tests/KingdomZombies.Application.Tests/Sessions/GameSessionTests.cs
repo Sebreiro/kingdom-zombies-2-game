@@ -1,4 +1,13 @@
+using System.Linq;
+using KingdomZombies.Application.Commands;
+using KingdomZombies.Application.Messages;
 using KingdomZombies.Application.Sessions;
+using KingdomZombies.Core.Camp;
+using KingdomZombies.Core.Changes;
+using KingdomZombies.Core.Health;
+using KingdomZombies.Core.Items.Catalog;
+using KingdomZombies.Core.Simulation;
+using KingdomZombies.Core.Survivors;
 using Shouldly;
 using Xunit;
 
@@ -6,13 +15,126 @@ namespace KingdomZombies.Application.Tests.Sessions;
 
 public sealed class GameSessionTests
 {
+    private const int Player = 1;
+
     [Fact]
     public void Step_NewSession_AdvancesTickToOne()
     {
-        GameSession session = new();
+        GameSession session = new(seed: 1);
 
         session.Step();
 
         session.Tick.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Join_ANewPlayer_GetsTheWholeWorld()
+    {
+        GameSession session = new(seed: 1);
+
+        WorldMessage world = session.Join(Player, "Ann");
+
+        world.PlayerId.ShouldBe(Player);
+        world.Rocks.ShouldNotBeEmpty();
+        world.Sites.ShouldNotBeEmpty();
+        world.Everything.Buildings.Count(building => building.Kind == BuildingKind.Tent).ShouldBe(3);
+        world.Everything.Trees.ShouldNotBeEmpty();
+        world.Everything.Survivors.Count.ShouldBe(CampStart.Population);
+        world.Everything.Players!.Single().Name.ShouldBe("Ann");
+        world.Now.Survivors.Count.ShouldBe(CampStart.Population);
+    }
+
+    [Fact]
+    public void Step_TwoTicks_SendsEveryoneASnapshotAndThePlayerTheirOwnGear()
+    {
+        GameSession session = new(seed: 1);
+        session.Join(Player, "Ann");
+
+        session.Step();
+        session.Step();
+
+        Outgoing[] sent = [.. session.TakeOutgoing()];
+        sent.Count(outgoing => outgoing.Message is SnapshotMessage && outgoing.PlayerId == 0 && !outgoing.IsReliable).ShouldBe(1);
+        SelfMessage self = sent.Where(outgoing => outgoing.PlayerId == Player).Select(outgoing => outgoing.Message).OfType<SelfMessage>().Single();
+        self.SurvivorId.ShouldNotBe(0);
+        self.Gear.Pockets.Items.ShouldNotBeEmpty();
+        session.TakeOutgoing().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Step_WhenNothingAboutThePlayerChanged_DoesNotRepeatTheirGear()
+    {
+        GameSession session = new(seed: 1);
+        session.Join(Player, "Ann");
+        Run(session, 4);
+        session.TakeOutgoing();
+
+        Run(session, 4);
+
+        session.TakeOutgoing().Select(outgoing => outgoing.Message).OfType<SelfMessage>().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Apply_PoseCommand_MovesThePlayersSurvivor()
+    {
+        GameSession session = new(seed: 1);
+        session.Join(Player, "Ann");
+
+        session.Apply(Player, new PoseCommand(210f, 190f, 1f, 0f, SurvivorAct.Run));
+        Run(session, 2);
+
+        SnapshotMessage snapshot = session.TakeOutgoing().Select(outgoing => outgoing.Message).OfType<SnapshotMessage>().Last();
+        SurvivorState me = snapshot.Survivors.Single(survivor => survivor.Id == session.World.BodyOf(Player)!.Id);
+        me.X.ShouldBe(210f);
+        me.Act.ShouldBe(SurvivorAct.Run);
+    }
+
+    [Fact]
+    public void Apply_FireCommand_TellsEveryoneAboutTheShot()
+    {
+        GameSession session = new(seed: 1);
+        session.Join(Player, "Ann");
+        Run(session, 1);
+        session.TakeOutgoing();
+
+        session.Apply(Player, new FireCommand(200f, 210f, 0, BodyPart.Thorax, 10f));
+        Run(session, 1);
+
+        ChangesMessage changes = session.TakeOutgoing().Select(outgoing => outgoing.Message).OfType<ChangesMessage>().First();
+        changes.Events.ShouldContain(gameEvent => gameEvent.Kind == GameEventKind.Shot && gameEvent.AimZ == 210f);
+    }
+
+    [Fact]
+    public void Step_AfterTheStashChanged_SendsOnlyTheChangedTab()
+    {
+        GameSession session = new(seed: 1);
+        session.Join(Player, "Ann");
+        Run(session, 10);
+        session.TakeOutgoing();
+
+        session.World.Store(ItemIds.Scrap, 5);
+        Run(session, 10);
+
+        StashTabData[] tabs = [.. session.TakeOutgoing().Select(outgoing => outgoing.Message).OfType<ChangesMessage>().SelectMany(changes => changes.StashTabs)];
+        tabs.Length.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Leave_APlayer_GivesTheirSurvivorBackToTheCamp()
+    {
+        GameSession session = new(seed: 1);
+        session.Join(Player, "Ann");
+
+        session.Leave(Player);
+
+        session.World.Survivors.All.ShouldAllBe(survivor => survivor.IsNpc);
+    }
+
+    private static void Run(GameSession session, int ticks)
+    {
+        for (int tick = 0; tick < ticks; tick++)
+        {
+            session.Step();
+        }
     }
 }
