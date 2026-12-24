@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KingdomZombies.Application.Messages;
+using KingdomZombies.Application.Mirror;
 using KingdomZombies.Core.Health;
 using KingdomZombies.Core.Inventory;
 using KingdomZombies.Core.Items;

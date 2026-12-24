@@ -2,18 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KingdomZombies.Application.Messages;
-using KingdomZombies.Application.Mirror;
 using KingdomZombies.Core.Inventory;
 using KingdomZombies.Core.Items;
 
-namespace KingdomZombies.Game.Bags;
+namespace KingdomZombies.Application.Mirror;
 
 /// <summary>
 /// Everything the inventory screen shows at one moment: the player's gear and the one store in reach, with the
 /// address of every place. The mirror replaces its items with every news from the host, so a map is read once and
 /// thrown away when <see cref="IsCurrent"/> turns false.
 /// </summary>
-internal sealed class ReachMap
+public sealed class ReachMap
 {
     private readonly SelfMessage _self;
     private readonly ItemGrid? _box;

@@ -83,6 +83,7 @@ To look at the game without playing it, start it with a window and ask for a pic
 | `--visit=zombie` | Puts the player in front of the nearest `zombie`, `tree`, `box` or `ruin`. `--tilt=-35` makes them look down by that many degrees there |
 | `--press=fire@1.5,aim@2+3` | Presses an input action at a second of the run, held for 0.1 seconds or for the seconds after `+` |
 | `--open=build` | Opens a screen two seconds before the picture: `inventory`, `build`, `building`, `survivor`, `pause`, `ghost` |
+| `--inventory-demo=ctrl=store.m4,wait` | Opens the inventory and plays the mouse on it step by step. [ScreenDemo](../../src/KingdomZombies.Game/Bags/ScreenDemo.cs) lists the steps. It needs none of the other arguments |
 
 ```sh
 godot-4 --path src/KingdomZombies.Game -- --host --visit=tree --press=weapon_4@0.5,fire@1.6 --snap=C:/shots/chop.png --snap-after=4

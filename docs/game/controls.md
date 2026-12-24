@@ -39,7 +39,11 @@ The keys are input actions of the Godot project: [project.godot](../../src/Kingd
 
 ## Screens
 
-- **Inventory**: the slots and their cells on the left, and on the right what is open: the stash near the main building, a crate, or a survivor's slots. Drag an item to move it, R turns it while dragging. A right click opens the item's actions: use, unload, take apart, modify.
-- **Modify**: the slots of a weapon as a tree. Drag a part from the inventory onto a slot.
-- **Building**: opens with F on a building: its level, its health, its workers, its recipe, upgrade and demolish.
-- **Survivors**: the list of survivors with their work. Assign a survivor to a building here or on the building.
+- **Inventory**: your gear on the left: the nine slots, the pockets, the cells of every container you wear, and the weight you carry. On the right is the one store in reach: the stash at the camp center with a button for each tab, a crate or a pile on the ground you opened with F, or the gear of a survivor you manage. A click takes an item and a click puts it down: on a cell, on a gear slot to wear it, or beside the panels to drop it on the ground. R or a right click turns the item in the hand, and the cells show green where it fits and red where it does not. Ctrl and a click sends an item to the other side at once. Pointing at an item shows what it is.
+- **Item menu**: a right click on an item lists what can be done with it there. Medicine is used on a body part, food and water are eaten and drunk, a stack is split, a magazine is loaded from rounds or unloaded, a weapon or a tool is taken into the hands, a weapon is modified, and anything is dropped.
+- **Modify**: the weapon turning, its numbers, whether it can fire, and its slots as a tree. A click on a slot lists the parts in reach that fit it. Choosing one fits it or swaps it for the part that is there, and Remove takes a part off. A part that comes off goes to the stash when you stand at it, otherwise into your gear.
+- **Building**: opens with F on a building: its level, its health, its workers, its recipe, upgrade, demolish, and for a watchtower the way up.
+- **Survivor**: opens with F on a survivor: who they are, their work, the buildings to send them to, and Manage gear, which opens the inventory with their gear on the right.
+- **Build menu**: every building with its cost. One that the camp level does not allow yet is grey.
+
+Esc takes one step back on every screen: it closes a menu, then puts back the item in the hand, then leaves Modify, then closes the screen.

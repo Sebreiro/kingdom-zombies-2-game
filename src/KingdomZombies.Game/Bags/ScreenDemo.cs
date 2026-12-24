@@ -19,13 +19,15 @@ namespace KingdomZombies.Game.Bags;
 /// held and with the right button ("own.bandage" and "store.bandage" name the side); "cell=store.0.3.4" and
 /// "hover=store.0.3.4" click and point at cell 3, 4 of the first block of that side; "slot=own.Backpack" clicks a gear
 /// slot; "pick=Drop" clicks the button with that text; "turn" presses R, "out" clicks beside the panels, "back"
-/// presses Esc, and "box" and "survivor" open the nearest loot box and the nearest other survivor.
+/// presses Esc, "wait" lets the host answer before the next step, and "box" and "survivor" open the nearest loot box
+/// and the nearest other survivor.
 /// </summary>
 public sealed partial class ScreenDemo : Node
 {
     private const string Argument = "--inventory-demo=";
     private const double StartSeconds = 2d;
     private const double StepSeconds = 0.15;
+    private const double WaitSeconds = 0.6;
 
     private readonly Queue<string> _steps = new();
     private readonly Queue<InputEvent> _events = new();
@@ -119,6 +121,9 @@ public sealed partial class ScreenDemo : Node
                 break;
             case "out":
                 Click(step, new Vector2(6f, 300f), MouseButton.Left);
+                break;
+            case "wait":
+                _wait = WaitSeconds;
                 break;
             default:
                 Press(step);
