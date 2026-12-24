@@ -6,6 +6,8 @@ The exact costs, times and yields are data in `Camp/` in Core, in the building c
 
 The main building holds the stash. It is made of tabs of item cells, and a new tab appears when the others are full. Everything the camp owns lies in it as items: wood, scrap and food beside rifles and bandages. Workers put what they produce there, and a building or an upgrade is paid for from it.
 
+A new camp starts with at least five of every item in the game, sorted into tabs by kind: supplies and tools, complete and loaded firearms, ammunition and magazines, weapon parts, armor and bags. Each round comes as five full stacks, and there is more of the wood, scrap, cloth, food and water that the first days use up ([CampStock](../../src/KingdomZombies.Core/Simulation/CampStock.cs)).
+
 ## The main building
 
 The game calls it the camp center. It cannot be demolished.

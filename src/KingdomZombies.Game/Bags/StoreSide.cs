@@ -1,6 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using KingdomZombies.Application.Mirror;
+using KingdomZombies.Core.Inventory;
+using KingdomZombies.Core.Items;
 using KingdomZombies.Game.Hud;
 
 namespace KingdomZombies.Game.Bags;
@@ -20,7 +23,7 @@ public sealed partial class StoreSide : VBoxContainer
 
     // Set in _Ready.
     private Label _title = null!;
-    private HBoxContainer _tabs = null!;
+    private HFlowContainer _tabs = null!;
     private VBoxContainer _body = null!;
 
     // Set in Setup.
@@ -32,7 +35,7 @@ public sealed partial class StoreSide : VBoxContainer
         AddThemeConstantOverride("separation", 8);
         _title = UiKit.Label("", 20);
         AddChild(_title);
-        _tabs = new HBoxContainer();
+        _tabs = new HFlowContainer();
         AddChild(_tabs);
         ScrollContainer scroll = new()
         {
@@ -101,7 +104,6 @@ public sealed partial class StoreSide : VBoxContainer
                 _grid = AddGrid(map.StoreGrids[0]);
                 break;
             case ReachKind.Stash:
-                _title.Text = "Camp stash";
                 _actions.ShownTab = Mathf.Clamp(_actions.ShownTab, 0, map.StoreGrids.Count - 1);
                 _grid = AddGrid(map.StoreGrids[_actions.ShownTab]);
                 RebuildTabs(map.StoreGrids.Count);
@@ -111,6 +113,25 @@ public sealed partial class StoreSide : VBoxContainer
                 _body.AddChild(UiKit.Label(NothingHint, 16, new Color(0.62f, 0.65f, 0.7f)));
                 break;
         }
+    }
+
+    // A stash with many tabs is easier to search when the title says what most of the shown one is.
+    private static string TitleOf(ItemGrid tab)
+    {
+        ItemCategory? most = tab.Placements.GroupBy(placement => placement.Item.Template.Category)
+            .OrderByDescending(group => group.Count())
+            .FirstOrDefault()?.Key;
+        string kind = most switch
+        {
+            null => "empty tab",
+            ItemCategory.Resource or ItemCategory.Provision or ItemCategory.Medical or ItemCategory.Melee => "supplies and tools",
+            ItemCategory.Weapon => "firearms",
+            ItemCategory.WeaponPart => "weapon parts",
+            ItemCategory.Magazine or ItemCategory.Ammunition => "ammunition and magazines",
+            ItemCategory.BodyArmor or ItemCategory.Headwear => "armor",
+            _ => "rigs, pouches and backpacks",
+        };
+        return $"Camp stash: {kind}";
     }
 
     private GridPanel AddGrid(ShownGrid shown)
@@ -148,7 +169,9 @@ public sealed partial class StoreSide : VBoxContainer
         }
 
         _actions.ShownTab = tab;
-        _grid?.Show(_actions.Map.StoreGrids[tab]);
+        ShownGrid shown = _actions.Map.StoreGrids[tab];
+        _grid?.Show(shown);
+        _title.Text = TitleOf(shown.Grid);
         for (int index = 0; index < _tabButtons.Count; index++)
         {
             _tabButtons[index].AddThemeColorOverride("font_color", index == tab ? UiKit.Accent : Colors.White);

@@ -9,24 +9,13 @@ using KingdomZombies.Core.Survivors;
 namespace KingdomZombies.Core.Simulation;
 
 /// <summary>
-/// The camp a game starts with: a campfire, three tents, six survivors and a stash with enough to get through the
-/// first days.
+/// The camp a game starts with: a campfire, three tents, six survivors and a stash with some of every item.
 /// </summary>
 public static class CampStart
 {
     public const int Population = 6;
 
     private const float MorningShare = 0.03f;
-
-    private static readonly (string Item, int Count)[] _stock =
-    [
-        (ItemIds.Wood, 40), (ItemIds.Scrap, 20), (ItemIds.Cloth, 20), (ItemIds.Food, 40), (ItemIds.Water, 14),
-        (ItemIds.Parts, 4), (ItemIds.Bandage, 4), (ItemIds.Splint, 1), (ItemIds.SmallKit, 1), (ItemIds.Axe, 3),
-        (ItemIds.Hammer, 2), (ItemIds.Bat, 1), ("9x19_fmj", 60), ("762x39_fmj", 60), ("556x45_fmj", 60),
-    ];
-
-    // One loaded rifle of each family, for the first players who want more than a pistol.
-    private static readonly string[] _rifles = ["akm", "m4"];
 
     public static void Build(GameWorld world)
     {
@@ -42,16 +31,7 @@ public static class CampStart
             survivor.Equipment.TryEquip(world.Items.Create(ItemIds.Knife), EquipmentSlot.Melee);
         }
 
-        foreach ((string item, int count) in _stock)
-        {
-            world.Store(item, count);
-        }
-
-        foreach (string rifle in _rifles)
-        {
-            world.Camp.Stash.Add(world.Items.Build(WeaponBuilds.Of(rifle)));
-        }
-
+        CampStock.Fill(world);
         world.Clock.SetFraction(MorningShare);
     }
 
