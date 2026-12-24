@@ -8,6 +8,7 @@ A decision page records one choice that shapes the project: the situation, what 
 | 0002 | [Code rules come from standard tools and fix themselves](0002-code-rules-from-standard-tools.md) |
 | 0003 | [One test command for everything](0003-one-test-command.md) |
 | 0004 | [Documentation is a small tree with budgets](0004-documentation-tree.md) |
+| 0005 | [The host runs the world](0005-host-runs-the-world.md) |
 
 ## Add a decision
 
