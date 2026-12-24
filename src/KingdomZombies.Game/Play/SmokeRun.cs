@@ -38,12 +38,6 @@ public sealed partial class SmokeRun : Node
         return arguments.Any(argument => argument.StartsWith("--snap=", StringComparison.Ordinal) || argument.StartsWith("--warp=", StringComparison.Ordinal));
     }
 
-    /// <summary>The value of the argument that starts with a name such as "--snap=", or null.</summary>
-    public static string? ValueOf(string[] arguments, string name)
-    {
-        return arguments.FirstOrDefault(argument => argument.StartsWith(name, StringComparison.Ordinal))?[name.Length..];
-    }
-
     public void Setup(PlayScene scene, GameLink link, string[] arguments)
     {
         _scene = scene;
@@ -52,14 +46,14 @@ public sealed partial class SmokeRun : Node
 
         // A key pressed here must be seen as just pressed by the scripts that run in the same frame.
         ProcessPriority = -100;
-        _visit = ValueOf(arguments, "--visit=");
-        _open = ValueOf(arguments, "--open=");
-        if (ValueOf(arguments, "--warp=") is string warp)
+        _visit = RunOptions.ValueOf(arguments, "--visit=");
+        _open = RunOptions.ValueOf(arguments, "--open=");
+        if (RunOptions.ValueOf(arguments, "--warp=") is string warp)
         {
             _warp = [.. warp.Split(',').Select(part => float.Parse(part, CultureInfo.InvariantCulture))];
         }
 
-        foreach (string press in ValueOf(arguments, "--press=")?.Split(',') ?? [])
+        foreach (string press in RunOptions.ValueOf(arguments, "--press=")?.Split(',') ?? [])
         {
             string[] parts = press.Split('@', '+');
             double from = double.Parse(parts[1], CultureInfo.InvariantCulture);
@@ -67,9 +61,9 @@ public sealed partial class SmokeRun : Node
             _presses.Add((parts[0], from, from + held));
         }
 
-        if (ValueOf(arguments, "--snap=") is string path)
+        if (RunOptions.ValueOf(arguments, "--snap=") is string path)
         {
-            _secondsLeft = double.Parse(ValueOf(arguments, "--snap-after=") ?? "3", CultureInfo.InvariantCulture);
+            _secondsLeft = double.Parse(RunOptions.ValueOf(arguments, "--snap-after=") ?? "3", CultureInfo.InvariantCulture);
             ScreenSnap snap = new();
             AddChild(snap);
             snap.Setup(path, _secondsLeft);

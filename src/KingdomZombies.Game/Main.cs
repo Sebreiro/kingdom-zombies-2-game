@@ -1,6 +1,3 @@
-using System;
-using System.Globalization;
-using System.Linq;
 using Godot;
 using KingdomZombies.Application.Messages;
 using KingdomZombies.Game.Lan;
@@ -15,45 +12,56 @@ namespace KingdomZombies.Game;
 /// </summary>
 public sealed partial class Main : Node
 {
-    // The engine boot test in tests/KingdomZombies.Game.Tests waits for this line.
+    // The engine tests in tests/KingdomZombies.Game.Tests wait for these lines.
     private const string StartedMessage = "KingdomZombies started";
+    private const string WorldShownMessage = "KingdomZombies world shown";
 
     private PlayScene? _scene;
     private LanBeacon? _beacon;
+    private bool _hasHadGuest;
 
     // Set in _Ready.
     private GameLink _link = null!;
     private MainMenu _menu = null!;
+    private RunOptions _options = null!;
 
     public override void _Ready()
     {
-        _link = new GameLink { Name = "Link", Received = OnReceived, Lost = OnLost };
+        _options = RunOptions.From(OS.GetCmdlineUserArgs());
+        _link = new GameLink { Name = "Link", Received = OnReceived, Lost = Leave };
         AddChild(_link);
         _menu = new MainMenu();
         AddChild(_menu);
-        _menu.Setup(name => Host(name, GameLink.DefaultPort, GD.Randi()), Join);
+        _menu.Setup(name => Host(name, GameLink.DefaultPort, GD.Randi(), skipSeconds: 0f), Join);
         GD.Print(StartedMessage);
-        string[] arguments = OS.GetCmdlineUserArgs();
-        if (arguments.Contains("--menu", StringComparer.Ordinal) && SmokeRun.ValueOf(arguments, "--snap=") is string path)
+        if (_options.ShowsMenu && _options.SnapPath is string path)
         {
             ScreenSnap snap = new();
             AddChild(snap);
-            snap.Setup(path, double.Parse(SmokeRun.ValueOf(arguments, "--snap-after=") ?? "3", CultureInfo.InvariantCulture));
+            snap.Setup(path, _options.SnapSeconds);
         }
 
-        if (arguments.Contains("--host", StringComparer.Ordinal))
+        if (_options.IsHost)
         {
-            string? port = arguments.FirstOrDefault(argument => argument.StartsWith("--port=", StringComparison.Ordinal));
-            float skip = float.Parse(SmokeRun.ValueOf(arguments, "--skip=") ?? "0", CultureInfo.InvariantCulture);
-            Host("Host", port is null ? GameLink.DefaultPort : int.Parse(port[7..], CultureInfo.InvariantCulture), seed: 1, skip);
+            Host("Host", _options.Port, seed: 1, _options.SkipSeconds);
         }
-        else if (arguments.FirstOrDefault(argument => argument.StartsWith("--join=", StringComparison.Ordinal)) is string join)
+        else if (_options.JoinAddress is string address)
         {
-            Join(join[7..], GameLink.DefaultPort, "Guest");
+            Join(address, _options.Port, "Guest");
         }
     }
 
-    private void Host(string playerName, int port, ulong seed, float skipSeconds = 0f)
+    public override void _Process(double delta)
+    {
+        // A check that hosts for another process ends once that guest has come and gone.
+        _hasHadGuest |= _link.PlayerCount > 1;
+        if (_options.EndsWhenLeft && _hasHadGuest && _link.PlayerCount <= 1)
+        {
+            GetTree().Quit();
+        }
+    }
+
+    private void Host(string playerName, int port, ulong seed, float skipSeconds)
     {
         Error error = _link.Host(playerName, port, seed, skipSeconds);
         if (error != Error.Ok)
@@ -92,7 +100,7 @@ public sealed partial class Main : Node
         AddChild(_scene);
         _scene.Setup(_link, () => Leave(""));
         _menu.Close();
-        GD.Print("KingdomZombies world shown");
+        GD.Print(WorldShownMessage);
         string[] arguments = OS.GetCmdlineUserArgs();
         if (SmokeRun.IsAsked(arguments))
         {
@@ -101,14 +109,14 @@ public sealed partial class Main : Node
             smoke.Setup(_scene, _link, arguments);
             _scene.IsUnattended = true;
         }
+
+        if (_options.EndsOnWorld)
+        {
+            GetTree().CreateTimer(0.5d).Timeout += () => GetTree().Quit();
+        }
     }
 
-    private void OnLost(string reason)
-    {
-        Leave(reason);
-    }
-
-    // Ends the game on this machine and goes back to the menu.
+    // Ends the game on this machine and goes back to the menu, with a line about why.
     private void Leave(string reason)
     {
         _scene?.QueueFree();
