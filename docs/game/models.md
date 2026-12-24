@@ -45,7 +45,8 @@ Containers: `crate_wood`, `weapon_box`, `toolbox`, `medbag`, `duffle_bag`, `cabi
 - 1.78 m tall, built from rigid parts on an armature. Bones: `hips`, `spine`, `chest`, `head`, and left and right `upper_arm`, `lower_arm`, `hand`, `upper_leg`, `lower_leg`, `foot`, written `hand.R`.
 - The `chest` bone starts 1.15 m above the ground and the `head` bone 1.50 m.
 - Materials named `skin`, `shirt`, `pants`, `shoes`, `hair`: the game tints them per character.
-- Survivor animations: `idle-loop`, `walk-loop`, `run-loop`, `aim-loop`, `carry-loop`, `work-loop`, `melee`, `die`. Zombie animations: `idle-loop`, `walk-loop`, `run-loop`, `attack`, `die`.
+- Survivor animations: `idle-loop`, `walk-loop`, `run-loop`, `aim-loop`, `carry-loop`, `work-loop`, `melee`, `die`. Zombie animations: `idle-loop`, `walk-loop`, `run-loop`, `attack`, `die`. Godot reads `-loop` as "this animation repeats" and drops it from the name: the game plays `idle`, `walk` and so on.
+- In the game the skeleton is below the node `character`, and the one mesh, `character_body`, below the skeleton.
 
 ## Worn gear: `gear/`
 
@@ -59,4 +60,4 @@ The part nodes of `ak.glb`, `ar.glb` and `pistol.glb` are the `Model` values of 
 
 ## Items: `items/`
 
-Small models for the things that lie in cells: the game renders the picture of an item from its model. The file name is the `Model` value of the item in the catalog.
+Small models for the things that lie in cells. The file name is the `Model` value of the item in the catalog.

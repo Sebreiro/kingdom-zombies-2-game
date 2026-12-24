@@ -12,7 +12,7 @@ public sealed partial class PauseMenu : Control
         "W A S D  walk          Shift  sprint          Space  jump\n"
         + "C  crouch          X  lie down          Q E  lean\n"
         + "Left mouse  fire or swing          Right mouse  aim\n"
-        + "R  reload          B  fire mode          T  clear a jam          L  weapon light\n"
+        + "R  reload          B  fire mode          T  clear a jam          L  light\n"
         + "1 2 3 4  first weapon, second weapon, sidearm, hand weapon\n"
         + "F  use, search, talk          Tab  gear and stash\n"
         + "N  build          G  put the log down          H  alarm bell";
@@ -34,8 +34,10 @@ public sealed partial class PauseMenu : Control
         panel.AddChild(list);
         list.AddChild(UiKit.Label("Paused for you only: the world goes on", 22, UiKit.Accent));
         list.AddChild(UiKit.Label(Keys, 15));
-        string[] addresses = [.. IP.GetLocalAddresses().Where(address => address.Contains('.', StringComparison.Ordinal) && !address.StartsWith("127.", StringComparison.Ordinal))];
-        list.AddChild(UiKit.Label($"Friends on your network join at: {string.Join("  or  ", addresses)}", 15));
+        string[] addresses = [.. IP.GetLocalAddresses().Where(address => address.Contains('.', StringComparison.Ordinal)
+            && !address.StartsWith("127.", StringComparison.Ordinal) && !address.StartsWith("169.254.", StringComparison.Ordinal))];
+        list.AddChild(UiKit.Label("Friends on your network join at one of these addresses:", 15));
+        list.AddChild(UiKit.Label(string.Join("\n", addresses.Take(6)), 15, UiKit.Accent));
         list.AddChild(UiKit.Button("Back to the game", Close));
         list.AddChild(UiKit.Button("Leave the game", () => _leave()));
         list.AddChild(UiKit.Button("Quit", () => GetTree().Quit()));

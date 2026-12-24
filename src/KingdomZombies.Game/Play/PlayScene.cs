@@ -185,7 +185,15 @@ public sealed partial class PlayScene : Node3D
         _player.IsBuilding = _ghost.IsActive;
         if (_ghost.IsActive)
         {
-            _hud.Notice(_ghost.Problem == PlacementProblem.None ? "Left click builds here" : $"Cannot build here: {_ghost.Problem}");
+            _hud.Notice(_ghost.Problem switch
+            {
+                PlacementProblem.None => "Left click builds here.  R turns.  Right click ends.",
+                PlacementProblem.GroundTaken => "Something is in the way here",
+                PlacementProblem.OutsideTheMap => "This is outside the map",
+                PlacementProblem.CannotAfford => "The stash does not hold what this costs",
+                PlacementProblem.MainLevelTooLow => "The camp center has to be upgraded first",
+                _ => "This cannot be built here",
+            });
         }
 
         if (!IsUnattended)

@@ -70,9 +70,13 @@ public sealed partial class Main : Node
             return;
         }
 
-        _beacon = new LanBeacon();
-        AddChild(_beacon);
-        _beacon.Setup(playerName, port, () => _link.PlayerCount);
+        // A run without a screen is a check: it does not announce itself to the network.
+        if (DisplayServer.GetName() != "headless")
+        {
+            _beacon = new LanBeacon();
+            AddChild(_beacon);
+            _beacon.Setup(playerName, port, () => _link.PlayerCount);
+        }
     }
 
     private void Join(string address, int port, string playerName)
