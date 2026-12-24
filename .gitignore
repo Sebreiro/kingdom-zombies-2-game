@@ -2,6 +2,9 @@
 .godot/
 /src/KingdomZombies.Game/android/
 
+# The exported game: see docs/workflow/export.md.
+/build/
+
 # .NET build output.
 bin/
 obj/

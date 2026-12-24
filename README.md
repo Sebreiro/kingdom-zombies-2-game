@@ -16,11 +16,11 @@ A 3D game about defending a camp from waves of zombies, built with Godot 4.7 (.N
 
 ## Play with friends
 
-The game is played on one local network. Every player needs the game: this repository and the two tools, started from Godot, or a build that one of you exports in Godot (Project, then Export: Godot offers to download its export templates the first time).
+The game is played on one local network. Every player needs the game: a build that one of you makes and sends around, or this repository and the two tools, started from Godot. [Make a build](docs/workflow/export.md) says how to make one and what to send.
 
 1. One player presses **Host a game**. That machine runs the world: when it leaves, the game ends for everyone.
 2. The others see the game under **Games on the local network** and click it. When the list stays empty, they type the address of the host and press **Join at this address**. The host finds the address on the Esc screen.
-3. The game uses UDP ports 47800 and 47801. When nobody can join, allow Godot through the firewall of the host.
+3. The game uses UDP ports 47800 and 47801. When nobody can join, allow the game through the firewall of the host: the build, or Godot when the game is started from it.
 
 [Overview](docs/game/overview.md) says how the game plays and [controls](docs/game/controls.md) lists the keys.
 
