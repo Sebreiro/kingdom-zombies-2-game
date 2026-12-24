@@ -20,7 +20,11 @@ public sealed partial class SoundBank : Node
         _sounds["hit"] = SoundMaker.Burst(0.16f, 26f, 0.12f, 95f, 0.7f);
         _sounds["crash"] = SoundMaker.Burst(1.5f, 2.6f, 0.2f, 45f, 0.35f);
         _sounds["step"] = SoundMaker.Burst(0.07f, 50f, 0.1f, 70f, 0.5f);
-        _sounds["reload"] = SoundMaker.Burst(0.09f, 45f, 0.8f, 520f, 0.5f);
+        _sounds["mag_out"] = SoundMaker.Burst(0.11f, 38f, 0.7f, 430f, 0.45f);
+        _sounds["mag_in"] = SoundMaker.Burst(0.13f, 34f, 0.75f, 260f, 0.55f);
+        _sounds["rack"] = SoundMaker.Burst(0.1f, 40f, 0.9f, 620f, 0.35f);
+        _sounds["case"] = SoundMaker.Tone(0.22f, 24f, 0f, 3300f, 4700f);
+        _sounds["cloth"] = SoundMaker.Whoosh(0.16f, 0.35f);
         _sounds["swing"] = SoundMaker.Whoosh(0.28f, 0.2f);
         _sounds["groan"] = SoundMaker.Tone(0.9f, 2.2f, 0.06f, 78f, 117f);
         _sounds["hurt"] = SoundMaker.Tone(0.3f, 9f, 0.1f, 210f);

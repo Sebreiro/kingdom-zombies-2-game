@@ -47,7 +47,9 @@ def lower(k, m):
 def upper_body(k, m, assist):
     k.sect(m.anod, BODY, REAR, FRONT)
     k.c(m.anod, 0.0155, FRONT, FRONT - 0.012, BORE, sides=10)
-    k.b(m.steel, 0.003, -0.075, -0.15, 0.04, 0.055, x=-0.0165)
+    # The ejection port, with its dust cover hanging open below it.
+    k.b(m.dark, 0.002, -0.075, -0.15, 0.04, 0.055, x=-0.0163)
+    k.b(m.steel, 0.002, -0.077, -0.148, 0.025, 0.0395, x=-0.0185, rot=(0.0, 12.0, 0.0))
     if assist:
         k.c(m.anod, 0.006, 0.012, -0.024, 0.054, x=-0.021, sides=6)
         k.side(m.anod, 0.007, [(-0.058, 0.042), (-0.058, 0.058), (-0.074, 0.05)], x=-0.019)
@@ -85,6 +87,13 @@ def uppers(k, m):
     k.b(m.anod, 0.02, 0.01, FRONT, BODY_TOP - 0.002, 0.0735)
     k.rail(m.anod, 0.01, FRONT, 0.073)
     k.part("upper_flat")
+
+
+def bolt(k, m):
+    """The bolt carrier in the ejection port. Its origin is the rear edge of the port: the game shortens it to there
+    as it goes back into the receiver."""
+    k.b(m.bare, 0.003, -0.075, -0.149, 0.041, 0.054, x=-0.0166)
+    k.part("bolt", (0.0, -0.075, 0.0475))
 
 
 def barrel(k, m, name, length, gas):
@@ -272,13 +281,13 @@ def accessories(k, m):
     kz_weapons.laser(k, m, "tactical_laser", -0.275, BORE, 0.022, side=1.0)
 
 
-BASE = ["lower", "charging_handle"]
+BASE = ["lower", "bolt", "charging_handle"]
 BUILDS = {
     "ar_a1": BASE + ["upper_a1", "barrel_508", "handguard_a1", "stock_a1", "grip_a1", "mag_20", "muzzle_prong"],
     "ar_a2": BASE + ["upper_a2", "barrel_508", "handguard_a2", "stock_a2", "grip_a2", "mag_30", "muzzle_birdcage"],
     "ar_carbine": BASE + ["upper_flat", "barrel_368", "handguard_carbine", "stock_collapsible", "grip_a2", "mag_30",
                           "muzzle_birdcage", "carry_handle"],
-    "ar_quad": ["lower", "charging_handle_extended", "upper_flat", "barrel_368", "handguard_quad_carbine",
+    "ar_quad": ["lower", "bolt", "charging_handle_extended", "upper_flat", "barrel_368", "handguard_quad_carbine",
                 "stock_crane", "grip_ergo", "mag_30_polymer", "muzzle_suppressor", "sight_holo", "sight_rear_flip",
                 "foregrip_vertical", "tactical_light", "tactical_laser"],
     "ar_slim": BASE + ["upper_flat", "barrel_406", "handguard_slim", "stock_collapsible", "grip_ergo",
@@ -295,7 +304,7 @@ CLOSE_UPS = ["muzzle_prong", "muzzle_birdcage", "muzzle_brake", "sight_rear_flip
 kit = Kit("ar", "ar")
 try:
     colours = kz_weapons.materials()
-    for build in (lower, uppers, barrels, handguards, stocks, grips, magazines, muzzles, sights, accessories):
+    for build in (lower, uppers, bolt, barrels, handguards, stocks, grips, magazines, muzzles, sights, accessories):
         build(kit, colours)
     result = kit.export("weapons/ar")
     result["lengths"] = {name: kit.extent(parts) for name, parts in BUILDS.items()}

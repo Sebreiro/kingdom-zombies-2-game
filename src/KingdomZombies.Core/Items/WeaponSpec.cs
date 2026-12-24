@@ -21,6 +21,9 @@ public sealed record WeaponSpec
 
     public required float RecoilHorizontal { get; init; }
 
+    /// <summary>The share of the recoil aside that always goes to the right, from 0 to 1. The rest goes either way.</summary>
+    public float RecoilLean { get; init; }
+
     /// <summary>The spread of the weapon in minutes of angle: about 3 cm at 100 m for each.</summary>
     public required float AccuracyMoa { get; init; }
 

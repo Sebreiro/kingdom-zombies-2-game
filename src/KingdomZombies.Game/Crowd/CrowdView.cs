@@ -23,11 +23,10 @@ public sealed partial class CrowdView : Node3D
     private const float ZombieWalkPace = 0.73f;
     private const float ZombieRunPace = 2.36f;
     private static readonly Vector3 _inFist = new(0f, -0.05f, 0.015f);
-    private static readonly Color[] _shirts = [new(0.36f, 0.42f, 0.3f), new(0.5f, 0.3f, 0.25f), new(0.25f, 0.33f, 0.45f), new(0.55f, 0.5f, 0.38f), new(0.3f, 0.3f, 0.32f), new(0.45f, 0.38f, 0.5f)];
-    private static readonly Color[] _hairs = [new(0.12f, 0.09f, 0.07f), new(0.45f, 0.3f, 0.15f), new(0.75f, 0.65f, 0.4f), new(0.3f, 0.3f, 0.3f)];
 
     private readonly Dictionary<int, CharacterView> _survivors = [];
     private readonly Dictionary<int, CharacterView> _zombies = [];
+    private readonly Dictionary<int, HeldWeapon> _guns = [];
 
     // Set in Setup.
     private ClientWorld _client = null!;
@@ -77,10 +76,9 @@ public sealed partial class CrowdView : Node3D
             return;
         }
 
-        view.Tint("shirt", _shirts[look.Look % _shirts.Length]);
-        view.Tint("hair", _hairs[look.Look / _shirts.Length % _hairs.Length]);
-        Node3D? held = look.Held is null ? null : WeaponModel.Build(ItemCodec.ToItem(look.Held, _client.Catalog));
-        view.Attach("held", "hand.R", held, _inFist);
+        view.Tint("shirt", SurvivorColors.Shirt(look.Look));
+        view.Tint("hair", SurvivorColors.Hair(look.Look));
+        view.Attach("held", "hand.R", HeldBy(look), _inFist);
         foreach (EquipmentSlot slot in new[] { EquipmentSlot.Headwear, EquipmentSlot.BodyArmor, EquipmentSlot.Rig, EquipmentSlot.Backpack })
         {
             Node3D? worn = look.Worn.TryGetValue(slot, out string? templateId) && WornModel(_client.Catalog[templateId]) is string model
@@ -88,6 +86,15 @@ public sealed partial class CrowdView : Node3D
                 : null;
             view.Attach(slot.ToString(), slot == EquipmentSlot.Headwear ? "head" : "chest", worn, Vector3.Zero);
         }
+    }
+
+    /// <summary>
+    /// Kicks the firearm in the hands of a survivor as a shot does, and returns what there is to see of it. Null when
+    /// the survivor or the firearm is not on the screen.
+    /// </summary>
+    public ShownShot? Shoot(int survivorId)
+    {
+        return _guns.TryGetValue(survivorId, out HeldWeapon? gun) && IsInstanceValid(gun) && gun.IsInsideTree() ? gun.Shoot() : null;
     }
 
     private static string? WornModel(ItemTemplate template)
@@ -102,6 +109,26 @@ public sealed partial class CrowdView : Node3D
             views[id].Die();
             views.Remove(id);
         }
+    }
+
+    private Node3D? HeldBy(SurvivorData look)
+    {
+        _guns.Remove(look.Id);
+        if (look.Held is null)
+        {
+            return null;
+        }
+
+        var item = ItemCodec.ToItem(look.Held, _client.Catalog);
+        if (item.Template.Weapon is null)
+        {
+            return WeaponModel.Build(item);
+        }
+
+        HeldWeapon gun = new();
+        gun.Setup(item);
+        _guns[look.Id] = gun;
+        return gun;
     }
 
     private void Show(SurvivorState state)

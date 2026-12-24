@@ -14,6 +14,7 @@ namespace KingdomZombies.Game.Guns;
 /// </summary>
 internal static class WeaponModel
 {
+    private const string BoltName = "bolt";
     private static HashSet<string>? _partNames;
 
     public static Node3D Build(Item item)
@@ -30,7 +31,7 @@ internal static class WeaponModel
         foreach (MeshInstance3D mesh in ModelLibrary.Meshes(model))
         {
             string name = mesh.Name;
-            mesh.Visible = fitted.Contains(name) || !_partNames.Contains(name);
+            mesh.Visible = name == BoltName ? HasBoltHouse(item) : fitted.Contains(name) || !_partNames.Contains(name);
         }
 
         foreach (Item holder in parts)
@@ -69,6 +70,12 @@ internal static class WeaponModel
         }
 
         return ModelLibrary.BoundsOf(model).End.Y - 0.004f;
+    }
+
+    // The bolt of an AR runs in the upper receiver, and without one there is nothing to see it in.
+    private static bool HasBoltHouse(Item weapon)
+    {
+        return weapon.Template.Slots.All(slot => slot.Id != SlotIds.Upper) || weapon.PartIn(SlotIds.Upper) is not null;
     }
 
     private static Node3D? MuzzleOf(Node3D model, Item holder)

@@ -31,7 +31,7 @@ public static class Firearms
         Ar("m4", "M4", Calibers.Rifle556x45, Fittings.ArMagazine556, WeaponKind.Carbine, 850, 52f, 99f, 41f, 2.1f, FireMode.Semi, FireMode.Burst),
         Ar("m4a1", "M4A1", Calibers.Rifle556x45, Fittings.ArMagazine556, WeaponKind.Carbine, 850, 53f, 98f, 41f, 2.0f, FireMode.Semi, FireMode.Automatic),
         Ar("m4cqb", "M4 CQB", Calibers.Rifle556x45, Fittings.ArMagazine556, WeaponKind.Carbine, 850, 55f, 101f, 43f, 2.3f, FireMode.Semi, FireMode.Automatic),
-        Ar("m110", "M110", Calibers.Rifle762x51, Fittings.ArMagazine762, WeaponKind.Marksman, 500, 38f, 190f, 70f, 1.2f, FireMode.Semi),
+        Ar("m110", "M110", Calibers.Rifle762x51, Fittings.ArMagazine762, WeaponKind.Marksman, 500, 38f, 225f, 82f, 1.2f, FireMode.Semi),
 
         new ItemTemplate
         {
@@ -56,6 +56,7 @@ public static class Firearms
                 Ergonomics = 78f,
                 RecoilVertical = 85f,
                 RecoilHorizontal = 45f,
+                RecoilLean = 0.15f,
                 AccuracyMoa = 9f,
                 Family = Make.PistolFamily,
                 ServiceLife = 12000f,
@@ -108,6 +109,7 @@ public static class Firearms
                 Ergonomics = ergonomics,
                 RecoilVertical = recoilVertical,
                 RecoilHorizontal = recoilHorizontal,
+                RecoilLean = 0.5f,
                 AccuracyMoa = accuracy,
                 Family = Make.AkFamily,
                 ServiceLife = 10000f,
@@ -153,6 +155,7 @@ public static class Firearms
                 Ergonomics = ergonomics,
                 RecoilVertical = recoilVertical,
                 RecoilHorizontal = recoilHorizontal,
+                RecoilLean = 0.2f,
                 AccuracyMoa = accuracy,
                 Family = Make.ArFamily,
                 ServiceLife = 7000f,

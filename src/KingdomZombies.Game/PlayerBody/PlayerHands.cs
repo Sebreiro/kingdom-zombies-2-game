@@ -8,6 +8,7 @@ using KingdomZombies.Core.Inventory;
 using KingdomZombies.Core.Items;
 using KingdomZombies.Core.Players;
 using KingdomZombies.Core.Weapons;
+using KingdomZombies.Game.Crowd;
 using KingdomZombies.Game.Guns;
 using KingdomZombies.Game.Lan;
 using KingdomZombies.Game.Scenery;
@@ -21,7 +22,7 @@ namespace KingdomZombies.Game.PlayerBody;
 /// </summary>
 public sealed partial class PlayerHands : Node3D
 {
-    private static readonly Vector3 _atHip = new(0.17f, -0.17f, -0.36f);
+    private const float LeverSeconds = 0.35f;
     private static readonly EquipmentSlot[] _slots = [EquipmentSlot.FirstWeapon, EquipmentSlot.SecondWeapon, EquipmentSlot.Sidearm, EquipmentSlot.Melee];
     private static readonly string[] _slotKeys = ["weapon_1", "weapon_2", "weapon_3", "weapon_4"];
     private static readonly MeleeSpec _fists = new() { Damage = 8f, Reach = 1.4f, SwingSeconds = 0.6f, ChopPower = 1f, BuildPower = 1f };
@@ -29,35 +30,38 @@ public sealed partial class PlayerHands : Node3D
     private Node3D? _model;
     private SelfMessage? _shown;
     private string _look = "none";
+    private WeaponMechanism? _mechanism;
+    private WeaponHolds? _holds;
+    private OpticView? _optic;
+    private int _heldId;
+    private int _shirt = -1;
     private Vector3 _muzzle;
-    private float _sightHeight;
-    private float _busy;
-    private float _busyTotal = 1f;
     private float _swing;
     private float _swingTotal = 1f;
-    private float _kick;
-    private float _aim;
-    private float _bob;
     private bool _hasLanded = true;
-    private Action? _afterBusy;
 
     // Set in _Ready.
     private Node3D _pivot = null!;
+    private ArmsView _arms = null!;
     private SpotLight3D _torch = null!;
     private bool _isPocketTorchOn;
-    private float _aimSpeed = 7f;
 
     // Set in Setup.
     private PlayerRig _rig = null!;
     private GameLink _link = null!;
     private ShotEffects _effects = null!;
     private SoundBank _sounds = null!;
+    private Action<string> _notice = null!;
+    private HandWork _work = null!;
+    private HeldPose _pose = null!;
     private TriggerHand _trigger = null!;
 
     public override void _Ready()
     {
-        _pivot = new Node3D { Position = _atHip, Rotation = new Vector3(0f, Mathf.Pi, 0f) };
+        _pivot = new Node3D();
         AddChild(_pivot);
+        _arms = new ArmsView();
+        AddChild(_arms);
         _torch = new SpotLight3D { SpotRange = 45f, SpotAngle = 26f, SpotAttenuation = 0.6f, LightEnergy = 3.5f, Visible = false, ShadowEnabled = true };
         AddChild(_torch);
     }
@@ -75,7 +79,10 @@ public sealed partial class PlayerHands : Node3D
         _link = link;
         _effects = effects;
         _sounds = sounds;
-        _trigger = new TriggerHand(rig, link, effects, bullets, sounds, notice);
+        _notice = notice;
+        _work = new HandWork(sounds);
+        _pose = new HeldPose(rig, _work);
+        _trigger = new TriggerHand(rig, _pose, link, effects, bullets, sounds, notice);
     }
 
     public override void _Process(double delta)
@@ -84,19 +91,14 @@ public sealed partial class PlayerHands : Node3D
         ShowHeld();
         ShowTorch();
         _trigger.Pass(seconds);
-        if (_busy > 0f)
+        if (_work.Pass(seconds) && _link.Client.Held is Item stuck)
         {
-            _busy -= seconds;
-            if (_busy <= 0f)
-            {
-                _afterBusy?.Invoke();
-                _afterBusy = null;
-            }
+            Eject(stuck, 0.6f);
         }
 
         Item? held = _link.Client.Held;
         bool isGun = held?.Template.Weapon is not null;
-        bool isFree = _rig.HasBody && !_rig.IsHeld && !_rig.IsBuilding && _busy <= 0f && !_rig.IsCarrying;
+        bool isFree = _rig.HasBody && !_rig.IsHeld && !_rig.IsBuilding && !_work.IsBusy && !_rig.IsCarrying;
         _rig.IsAiming = isFree && isGun && Input.IsActionPressed("aim") && !_rig.IsSprinting;
         if (!isFree)
         {
@@ -104,7 +106,7 @@ public sealed partial class PlayerHands : Node3D
         }
         else if (!ReadKeys(isGun) && isGun)
         {
-            _kick = _trigger.Pull(held!, _model is null ? _rig.Camera.GlobalPosition : _model.GlobalTransform * _muzzle) ? 1f : _kick;
+            Shoot(held!);
         }
         else if (!isGun && Input.IsActionJustPressed("fire") && _swing <= 0f)
         {
@@ -115,7 +117,7 @@ public sealed partial class PlayerHands : Node3D
         }
 
         SwingOn(seconds, held?.Template.Melee ?? _fists);
-        Place(seconds, isGun);
+        Hold(seconds, held, isGun);
     }
 
     // The light on the weapon when it is switched on, or else the weaker torch from the pocket.
@@ -148,21 +150,50 @@ public sealed partial class PlayerHands : Node3D
         _look = look;
         _model?.QueueFree();
         _model = null;
+        _mechanism = null;
+        _holds = null;
+        _optic = null;
+        if (_heldId != (held?.Id ?? 0))
+        {
+            Take(held);
+        }
+
         if (held is null)
         {
+            _rig.Zoom = 1f;
             return;
         }
 
         _model = WeaponModel.Build(held);
         _pivot.AddChild(_model);
-        bool isGun = held.Template.Weapon is not null;
-        _muzzle = isGun ? WeaponModel.MuzzleEnd(_model) : Vector3.Zero;
-        _sightHeight = isGun ? WeaponModel.SightHeight(_model, held) : 0f;
-        WeaponNumbers? numbers = isGun ? WeaponAssembly.Measure(held) : null;
-        _rig.Zoom = numbers?.Zoom ?? 1f;
+        if (held.Template.Weapon is null)
+        {
+            _rig.Zoom = 1f;
+            return;
+        }
+
+        _mechanism = new WeaponMechanism(_model, held);
+        _holds = new WeaponHolds(_model, held, _mechanism);
+        _muzzle = WeaponModel.MuzzleEnd(_model);
+        _optic = OpticView.Of(_model, held);
+        _pose.SightHeight = _optic?.Height ?? WeaponModel.SightHeight(_model, held);
+        _pose.EyeDistance = _optic?.EyeDistance ?? HeldPose.UsualEyeDistance;
+        WeaponNumbers numbers = WeaponAssembly.Measure(held);
+        _rig.Zoom = numbers.Zoom;
 
         // A handy weapon comes up to the eye faster than a clumsy one.
-        _aimSpeed = 4f + (Math.Clamp(numbers?.Ergonomics ?? 50f, 0f, 100f) * 0.06f);
+        _pose.AimSpeed = 2.5f + (Math.Clamp(numbers.Ergonomics, 0f, 100f) * 0.04f);
+    }
+
+    // Another item is in the hands: it comes up from below, unless the hands are on the way to it already.
+    private void Take(Item? held)
+    {
+        _heldId = held?.Id ?? 0;
+        _pose.Calm();
+        if (!ReferenceEquals(_work.Motion, HandMotions.Swap) || !_work.IsBusy)
+        {
+            _work.Start(HandMotions.Swap, HandlingTimes.DrawSeconds(held), null, HandMotions.RisesFrom);
+        }
     }
 
     // Returns true when a key was taken that keeps the hands from shooting this frame.
@@ -172,8 +203,8 @@ public sealed partial class PlayerHands : Node3D
         {
             if (Input.IsActionJustPressed(_slotKeys[index]) && _link.Client.Self.Gear.Holding != _slots[index])
             {
-                _link.Send(new HoldCommand(_slots[index]));
-                Busy(0.45f, null);
+                EquipmentSlot slot = _slots[index];
+                Work(HandMotions.Swap, HandlingTimes.DrawSeconds(_link.Client.Gear.In(slot)), new HoldCommand(slot));
                 return true;
             }
         }
@@ -183,36 +214,39 @@ public sealed partial class PlayerHands : Node3D
             SwitchLight();
         }
 
-        if (!isGun)
+        if (isGun && _link.Client.Held is Item gun)
         {
-            return false;
+            ReadGunKeys(gun, gun.Template.Weapon!);
         }
 
+        return _work.IsBusy;
+    }
+
+    private void ReadGunKeys(Item gun, WeaponSpec weapon)
+    {
         if (Input.IsActionJustPressed("reload"))
         {
-            _sounds.Play("reload", -4f);
-            Busy(1.7f, () =>
+            if (Reloading.IsPossible(_link.Client.Gear, gun))
             {
-                _link.Send(new ReloadCommand());
-                _sounds.Play("reload", -4f, 1.2f);
-            });
+                Work(HandMotions.Reload(weapon, gun.Chambered is null), HandlingTimes.ReloadSeconds(gun), new ReloadCommand());
+            }
+            else
+            {
+                _notice("Nothing to reload with");
+            }
         }
-        else if (Input.IsActionJustPressed("clear_jam"))
+        else if (Input.IsActionJustPressed("clear_jam") && gun.IsJammed)
         {
-            _sounds.Play("reload", -4f, 0.9f);
-            Busy(0.9f, () => _link.Send(new WeaponCommand(WeaponAction.ClearJam)));
+            Work(HandMotions.ClearJam(weapon), HandlingTimes.ClearJamSeconds(gun), new WeaponCommand(WeaponAction.ClearJam));
         }
-        else if (Input.IsActionJustPressed("fire_mode"))
+        else if (Input.IsActionJustPressed("fire_mode") && weapon.FireModes.Count > 1)
         {
-            _link.Send(new WeaponCommand(WeaponAction.CycleFireMode));
-            _sounds.Play("click", -6f);
+            Work(HandMotions.Lever, LeverSeconds, new WeaponCommand(WeaponAction.CycleFireMode));
         }
-        else if (_link.Client.Held is Item gun && (Input.IsActionJustPressed("zero_up") || Input.IsActionJustPressed("zero_down")))
+        else if (Input.IsActionJustPressed("zero_up") || Input.IsActionJustPressed("zero_down"))
         {
             _trigger.TurnSights(gun, Input.IsActionJustPressed("zero_up"));
         }
-
-        return _busy > 0f;
     }
 
     // A weapon with a light or a laser switches those; without one the key is the torch in the pocket.
@@ -230,11 +264,9 @@ public sealed partial class PlayerHands : Node3D
         _sounds.Play("click", -6f);
     }
 
-    private void Busy(float seconds, Action? after)
+    private void Work(HandMotion motion, float seconds, PlayerCommand command)
     {
-        _busy = seconds;
-        _busyTotal = seconds;
-        _afterBusy = after;
+        _work.Start(motion, seconds, () => _link.Send(command));
         _trigger.Rest();
     }
 
@@ -281,21 +313,60 @@ public sealed partial class PlayerHands : Node3D
         }
     }
 
-    // Puts the item where the hands hold it now: at the hip, at the eye, dipped while busy, in the arc of a swing.
-    private void Place(float seconds, bool isGun)
+    private void Shoot(Item gun)
     {
-        _aim = Mathf.MoveToward(_aim, _rig.IsAiming ? 1f : 0f, seconds * _aimSpeed);
-        _kick = Mathf.MoveToward(_kick, 0f, seconds * 7f);
-        _bob += seconds * _rig.GroundSpeed * 2.4f;
-        Vector3 sway = new Vector3(Mathf.Sin(_bob) * 0.007f, Mathf.Abs(Mathf.Cos(_bob)) * 0.006f, 0f) * (1f - _aim);
-        Vector3 atEye = new(0f, -_sightHeight, -0.26f);
-        Vector3 place = _atHip.Lerp(atEye, isGun ? _aim : 0f) + sway + new Vector3(0f, 0f, _kick * 0.045f);
-        float dip = _busy > 0f ? Mathf.Sin(Mathf.Pi * (1f - (_busy / _busyTotal))) : 0f;
-        float arc = _swing > 0f ? Mathf.Sin(Mathf.Pi * (1f - (_swing / _swingTotal))) : 0f;
-        place += new Vector3(0f, -0.22f * dip, 0f) + new Vector3(-0.1f, 0.04f, -0.22f) * arc;
-        _pivot.Position = place;
-        float tilt = (_kick * 0.05f) - (dip * 0.5f) - (arc * 1.25f) + (isGun ? 0f : -0.3f) + (_rig.IsCarrying ? -1.3f : 0f);
-        _pivot.Rotation = new Vector3(-tilt, Mathf.Pi, arc * 0.35f);
-        _pivot.Visible = !_rig.IsCarrying;
+        if (_trigger.Pull(gun, _model is null ? _rig.Camera.GlobalPosition : _model.GlobalTransform * _muzzle))
+        {
+            _mechanism?.Shoot();
+            Eject(gun, 1f);
+        }
+    }
+
+    // Throws a case out of the port with a share of the usual force.
+    private void Eject(Item gun, float force)
+    {
+        if (_model is null || _mechanism is null || gun.Template.Weapon is not WeaponSpec weapon)
+        {
+            return;
+        }
+
+        Vector3 speed = (_model.GlobalBasis * WeaponMechanism.CaseSpeed() * force) + _rig.Velocity;
+        _effects.Eject(_model.GlobalTransform * _mechanism.Spec.Port, speed, weapon.Caliber);
+    }
+
+    // The sleeves are those of the survivor the player is now.
+    private void Dress()
+    {
+        if (_link.Client.Survivors.TryGetValue(_link.Client.Self.SurvivorId, out SurvivorData? own) && own.Look != _shirt)
+        {
+            _shirt = own.Look;
+            _arms.Dress(SurvivorColors.Shirt(own.Look));
+        }
+    }
+
+    // Puts the item where the hands hold it now, with its moving parts and the arms that hold it.
+    private void Hold(float seconds, Item? held, bool isGun)
+    {
+        float arc = _swing > 0f ? HandMotions.Swing.At(1f - (_swing / _swingTotal)) : 0f;
+        _pivot.Transform = _pose.Pass(seconds, isGun, arc);
+        _optic?.Show(_pose.Eye);
+        if (_mechanism is not null && held is not null)
+        {
+            HandMotion motion = _work.Motion;
+            float share = _work.Share;
+            _mechanism.Drawn = _work.IsBusy ? motion.Bolt.At(share) : 0f;
+            _mechanism.MagazineOut = _work.IsBusy ? motion.Magazine.At(share) : 0f;
+            _mechanism.IsKeptOpen = _work.IsBusy && share < motion.OpenUntil;
+            _mechanism.Pass(seconds, held);
+        }
+
+        bool isShown = _rig.HasBody && !_rig.IsCarrying;
+        _pivot.Visible = isShown;
+        _arms.Visible = isShown;
+        if (isShown)
+        {
+            Dress();
+            _arms.Reach(_pivot.Transform, held, _holds, _work);
+        }
     }
 }

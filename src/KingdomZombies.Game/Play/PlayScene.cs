@@ -94,6 +94,7 @@ public sealed partial class PlayScene : Node3D
         _crowd.Setup(client, _camp);
         _logs.Setup(PlaceOf);
         _player.Setup(link, _camp);
+        _effects.Setup(_sounds);
         _bullets.Setup(link, _effects);
         _hands.Setup(_player, link, _effects, _bullets, _sounds, _hud.Notice);
         _use.Setup(_player, link, Open);
@@ -105,7 +106,7 @@ public sealed partial class PlayScene : Node3D
         _survivorPanel.Setup(link, ManageGear);
         _pause.Setup(leave);
         _gameOver.Setup(link, leave);
-        _events = new EventShow(client, _sounds, _effects, _bullets, _hud);
+        _events = new EventShow(client, _sounds, _effects, _bullets, _hud, _crowd);
         _events.RememberNames();
         Show(client.Buildings.Values.ToArray(), client.Logs.Values.ToArray(), client.Boxes.Values.ToArray());
         _crowd.Show(client.Now);

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using KingdomZombies.Core.Ballistics;
 using KingdomZombies.Core.Camp;
@@ -121,17 +120,12 @@ public static class PlayerCombat
         }
 
         Item? fitted = WeaponAssembly.MagazineOf(gun);
-        IReadOnlyList<string> accepts = gun.Template.Slots.FirstOrDefault(slot => slot.Id == WeaponAssembly.MagazineSlot)?.Accepts ?? [];
-        (ItemGrid Grid, Item Item)[] spares = [.. Gear.Stowed(body.Equipment).Where(entry =>
-            entry.Item.Template.Magazine is not null && entry.Item.Rounds.Count > (fitted?.Rounds.Count ?? -1)
-            && entry.Item.Template.Part!.Fittings.Any(accepts.Contains))];
         body.TouchGear();
-        if (spares.Length == 0)
+        if (Reloading.SpareFor(body.Equipment, gun) is not (ItemGrid grid, Item spare))
         {
             return fitted is not null && TopUp(body, gun, fitted);
         }
 
-        (ItemGrid grid, Item spare) = spares.MaxBy(entry => entry.Item.Rounds.Count);
         grid.Remove(spare);
         if (!WeaponHandling.TrySwapMagazine(gun, spare, out Item? removed))
         {
