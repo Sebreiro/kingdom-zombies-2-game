@@ -104,6 +104,21 @@ public sealed class GameSessionTests
     }
 
     [Fact]
+    public void Apply_UseCommandWithABandageOnABleedingArm_StopsTheBleeding()
+    {
+        GameSession session = new(seed: 1);
+        session.Join(Player, "Ann");
+        Survivor body = session.World.BodyOf(Player)!;
+        body.Health.Bleed(BodyPart.LeftArm, BleedLevel.Light);
+        int bandage = body.Equipment.Pockets.Placements.First(placement => placement.Item.Template.Id == ItemIds.Bandage).Item.Id;
+
+        session.Apply(Player, new UseCommand(bandage, BodyPart.LeftArm));
+
+        body.Health.Bleeding(BodyPart.LeftArm).ShouldBe(BleedLevel.None);
+        body.Equipment.Pockets.Placements.Count(placement => placement.Item.Template.Id == ItemIds.Bandage).ShouldBe(1);
+    }
+
+    [Fact]
     public void Apply_FireCommand_TellsEveryoneAboutTheShot()
     {
         GameSession session = new(seed: 1);
