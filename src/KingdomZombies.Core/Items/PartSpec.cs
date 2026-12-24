@@ -30,4 +30,7 @@ public sealed record PartSpec
 
     /// <summary>Whether the part shines a light or a laser that can be switched.</summary>
     public bool IsTactical { get; init; }
+
+    /// <summary>The model file in which this part is a node, for showing the part on its own.</summary>
+    public string Family { get; init; } = "";
 }
