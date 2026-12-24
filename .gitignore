@@ -3,7 +3,7 @@
 /src/KingdomZombies.Game/android/
 
 # The exported game: see docs/workflow/export.md.
-/build/
+/dist/
 
 # .NET build output.
 bin/
