@@ -7,6 +7,7 @@ using KingdomZombies.Application.Sessions;
 using KingdomZombies.Core.Camp;
 using KingdomZombies.Core.Geometry;
 using KingdomZombies.Core.Inventory;
+using KingdomZombies.Core.Items;
 using KingdomZombies.Core.Items.Catalog;
 using KingdomZombies.Core.Simulation;
 using KingdomZombies.Core.Weapons;
@@ -70,7 +71,9 @@ public sealed class ClientWorldTests
         Pump(session, client, 2);
         int before = WeaponAssembly.MagazineOf(client.Held!)!.Rounds.Count;
 
-        client.PredictTrigger().ShouldBe(TriggerResult.Fired);
+        client.PredictTrigger(out AmmoSpec? round).ShouldBe(TriggerResult.Fired);
+
+        round!.Caliber.ShouldBe(client.Held!.Template.Weapon!.Caliber);
 
         WeaponAssembly.MagazineOf(client.Held!)!.Rounds.Count.ShouldBe(before - 1);
         WeaponAssembly.MagazineOf(session.World.BodyOf(Player)!.InHands!)!.Rounds.Count.ShouldBe(before);

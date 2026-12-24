@@ -40,6 +40,7 @@ public sealed partial class HudScreen : CanvasLayer
     private GameLink _link = null!;
     private PlayerRig _rig = null!;
     private PlayerUse _use = null!;
+    private PlayerHands _hands = null!;
 
     public override void _Ready()
     {
@@ -67,11 +68,12 @@ public sealed partial class HudScreen : CanvasLayer
         AddChild(_dot);
     }
 
-    public void Setup(GameLink link, PlayerRig rig, PlayerUse use)
+    public void Setup(GameLink link, PlayerRig rig, PlayerUse use, PlayerHands hands)
     {
         _link = link;
         _rig = rig;
         _use = use;
+        _hands = hands;
     }
 
     /// <summary>Tells the player something in the middle of the screen for a moment.</summary>
@@ -106,8 +108,8 @@ public sealed partial class HudScreen : CanvasLayer
         _clock.Text = string.Create(CultureInfo.InvariantCulture, $"Day {client.Day}   {(int)hour:00}:{(int)(hour % 1f * 60f):00}   {(client.IsNight ? "Night" : "Day")}{wave}");
         _stock.Text = $"Wood {client.StashCount(ItemIds.Wood)}   Scrap {client.StashCount(ItemIds.Scrap)}   Cloth {client.StashCount(ItemIds.Cloth)}   Parts {client.StashCount(ItemIds.Parts)}   Food {client.StashCount(ItemIds.Food)}   Water {client.StashCount(ItemIds.Water)}\n"
             + $"Survivors {client.Camp.Population} of {client.Camp.Beds} beds   Camp level {client.Camp.MainLevel}";
-        _prompt.Text = _rig.HasBody ? _use.Prompt : "You died. Waiting for a survivor to take over...";
-        _weapon.Text = WeaponLine(client.Held);
+        _prompt.Text = _rig.HasBody ? _use.Prompt : "";
+        _weapon.Text = WeaponLine(client.Held, _hands.Zero);
         HealthData health = client.Self.Health;
         _health.Show(health);
         _needs.Text = $"Energy {health.Energy:0}   Water {health.Water:0}" + (health.IsInPain ? "   IN PAIN" : "");
@@ -132,7 +134,7 @@ public sealed partial class HudScreen : CanvasLayer
         _feed.Text = string.Join('\n', _lines.ConvertAll(line => line.Text));
     }
 
-    private static string WeaponLine(Item? held)
+    private static string WeaponLine(Item? held, float? zero)
     {
         if (held is null)
         {
@@ -147,7 +149,7 @@ public sealed partial class HudScreen : CanvasLayer
         Item? magazine = WeaponAssembly.MagazineOf(held);
         string rounds = magazine is null ? "no magazine" : $"{magazine.Rounds.Count} / {magazine.Template.Magazine?.Capacity}";
         string state = held.IsJammed ? "JAMMED" : held.Chambered is null ? "chamber empty" : held.Chambered.Name;
-        return $"{held.Template.Name}   {WeaponHandling.FireModeOf(held)}\n{rounds}   {state}\nCondition {held.Durability:0}%";
+        return $"{held.Template.Name}   {WeaponHandling.FireModeOf(held)}\n{rounds}   {state}\nSights {zero ?? 0f:0} m   Condition {held.Durability:0}%";
     }
 
     private T Add<T>(T control)

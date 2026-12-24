@@ -28,10 +28,19 @@ public sealed class GameSimulation
     /// <summary>The number of steps taken since the simulation started.</summary>
     public long Tick { get; private set; }
 
-    /// <summary>Advances the world by one fixed tick.</summary>
+    /// <summary>
+    /// Advances the world by one fixed tick. In a lost camp only the zombies still move: the clock stands, and nobody
+    /// new arrives.
+    /// </summary>
     public void Step()
     {
         Tick++;
+        if (World.IsLost)
+        {
+            World.Horde.Step(World, TickSeconds);
+            return;
+        }
+
         World.Clock.Pass(TickSeconds, World.Changes);
         _campLife.Step(World, TickSeconds);
         World.Woods.Pass(TickSeconds);

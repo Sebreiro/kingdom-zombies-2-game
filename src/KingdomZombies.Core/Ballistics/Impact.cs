@@ -5,8 +5,9 @@ using KingdomZombies.Core.Randomness;
 namespace KingdomZombies.Core.Ballistics;
 
 /// <summary>
-/// Works out what a round does where it lands. A round keeps less of its force the further it flies, armor stops it
-/// when its penetration is well below the armor's class, and worn armor stops less.
+/// Works out what a round does where it lands. It does harm by its energy, which goes with the square of the speed
+/// it still has, and it gets through armor by that speed. Armor stops it when its penetration is well below the
+/// armor's class, and worn armor stops less.
 /// </summary>
 public static class Impact
 {
@@ -16,13 +17,6 @@ public static class Impact
     private const float CertainMargin = 10f;
     private const float FragmentBonus = 1.5f;
     private const float WearScale = 0.35f;
-
-    /// <summary>The share of its force a round still has after a distance, for a muzzle velocity.</summary>
-    public static float ForceAt(float distance, float velocity)
-    {
-        float reach = Math.Max(velocity, 100f) * 1.4f;
-        return Math.Clamp(1f - (distance / reach), 0.35f, 1f);
-    }
 
     /// <summary>What the armor resists now, in penetration points.</summary>
     public static float Resistance(ArmorSpec armor, float durability)
@@ -37,19 +31,15 @@ public static class Impact
         return Math.Clamp(0.5f + ((penetration - resistance) / (2f * CertainMargin)), 0f, 1f);
     }
 
-    /// <summary>Resolves a hit on a body part with no armor, or with the armor that covers it.</summary>
-    public static ShotOutcome Resolve(
-        AmmoSpec ammo,
-        float velocityPercent,
-        float distance,
-        ArmorSpec? armor,
-        float armorDurability,
-        SeededRandom random)
+    /// <summary>
+    /// Resolves a hit on a body part with no armor, or with the armor that covers it, by a round that arrives at a
+    /// speed in metres per second. The numbers of a round are those at the speed it leaves a full-length barrel.
+    /// </summary>
+    public static ShotOutcome Resolve(AmmoSpec ammo, float speed, ArmorSpec? armor, float armorDurability, SeededRandom random)
     {
-        float velocity = ammo.Velocity * (1f + (velocityPercent / 100f));
-        float force = ForceAt(distance, velocity) * (1f + (velocityPercent / 200f));
-        float damage = ammo.Damage * force;
-        float penetration = ammo.Penetration * force;
+        float share = Math.Max(speed, 0f) / Math.Max(ammo.Velocity, 1f);
+        float damage = ammo.Damage * share * share;
+        float penetration = ammo.Penetration * share;
         if (armor is null || armorDurability <= 0f)
         {
             return Flesh(ammo, damage, armorWear: 0f, random);

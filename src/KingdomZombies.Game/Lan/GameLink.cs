@@ -36,6 +36,12 @@ public sealed partial class GameLink : Node
 
     public bool IsHost => _session is not null;
 
+    /// <summary>
+    /// The world this machine hosts, or null on the machine of a guest. Only a check without a person reaches into
+    /// it: the game itself reads the mirror and sends commands.
+    /// </summary>
+    public GameWorld? HostedWorld => _session?.World;
+
     /// <summary>The players in the game, the host included. Only the host counts them.</summary>
     public int PlayerCount => _joined.Count + 1;
 

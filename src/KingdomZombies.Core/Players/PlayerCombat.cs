@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KingdomZombies.Core.Ballistics;
 using KingdomZombies.Core.Camp;
 using KingdomZombies.Core.Changes;
 using KingdomZombies.Core.Forest;
@@ -17,8 +18,8 @@ using KingdomZombies.Core.Weapons;
 namespace KingdomZombies.Core.Players;
 
 /// <summary>
-/// What a player does with what is in their hands. The player's own game works out what a shot or a swing hit and
-/// says so; the rules here spend the round, wear the weapon and do the harm.
+/// What a player does with what is in their hands. The player's own game flies the bullet, works out what a shot or
+/// a swing hit and says so; the rules here spend the round, wear the weapon and do the harm.
 /// </summary>
 public static class PlayerCombat
 {
@@ -28,8 +29,11 @@ public static class PlayerCombat
 
     private static readonly MeleeSpec _fists = new() { Damage = 8f, Reach = 1.4f, SwingSeconds = 0.6f, ChopPower = 1f, BuildPower = 1f };
 
-    /// <summary>Pulls the trigger of the firearm in the player's hands and lands the round on what it hit.</summary>
-    public static TriggerResult Fire(GameWorld world, int playerId, MapPoint aim, int zombieId, BodyPart part, float distance)
+    /// <summary>
+    /// Pulls the trigger of the firearm in the player's hands. The round is in the air from now on, under the number
+    /// the player gave the shot, until <see cref="Land"/> says where it ended.
+    /// </summary>
+    public static TriggerResult Fire(GameWorld world, int playerId, MapPoint aim, int shot)
     {
         if (world.BodyOf(playerId) is not Survivor body || body.InHands is not Item { Template.Weapon: not null } gun)
         {
@@ -44,14 +48,34 @@ public static class PlayerCombat
         }
 
         WeaponNumbers numbers = WeaponAssembly.Measure(gun);
-        world.Changes.Happened(new GameEvent(GameEventKind.Shot, body.Position, body.Id, zombieId, aim));
+        float speed = BulletFlight.MuzzleSpeed(ammo, numbers.VelocityPercent);
+        world.Changes.Happened(new GameEvent(GameEventKind.Shot, body.Position, body.Id, BulletFlight.TracerSpeed(ammo, speed), aim));
         world.Horde.Hear(body.Position, numbers.HearingDistance * SurvivorFight.LureShare);
-        if (world.Horde.Find(zombieId) is Zombie zombie)
+        world.Players[playerId].Flights.Add(shot, ammo, speed, world.Clock.Seconds);
+        return result;
+    }
+
+    /// <summary>
+    /// Lands a round the player fired on a zombie, after the distance it flew. The further it flew, the less of its
+    /// speed it has left. Returns false for a round the host did not see fired, or that landed before.
+    /// </summary>
+    public static bool Land(GameWorld world, int playerId, int shot, int zombieId, BodyPart part, float distance)
+    {
+        if (!world.Players.TryGetValue(playerId, out PlayerSeat? seat)
+            || seat.Flights.Take(shot, world.Clock.Seconds) is not FiredRound round)
         {
-            world.Horde.Shoot(world, zombie, ammo, numbers.VelocityPercent, distance, part);
+            return false;
         }
 
-        return result;
+        if (world.Horde.Find(zombieId) is not Zombie zombie)
+        {
+            return false;
+        }
+
+        float speed = BulletFlight.SpeedAfter(round.MuzzleSpeed, BulletFlight.DragOf(round.Ammo), distance);
+        world.Horde.Shoot(world, zombie, round.Ammo, speed, part);
+        seat.Kills += zombie.IsAlive ? 0 : 1;
+        return true;
     }
 
     /// <summary>Lands a swing of the hand weapon on a zombie, a tree or a building.</summary>
@@ -70,6 +94,7 @@ public static class PlayerCombat
             case MeleeTarget.Zombie when world.Horde.Find(targetId) is Zombie zombie
                 && zombie.Position.DistanceTo(body.Position) <= reach:
                 world.Horde.Wound(world, zombie, melee.Damage, part);
+                world.Players[playerId].Kills += zombie.IsAlive ? 0 : 1;
                 break;
             case MeleeTarget.Tree when world.Woods.FindTree(targetId) is WoodTree tree
                 && tree.Position.DistanceTo(body.Position) <= reach:

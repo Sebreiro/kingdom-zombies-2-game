@@ -78,7 +78,7 @@ internal sealed class ChangeCollector
 
     private static List<PlayerData> PlayersOf(GameWorld world)
     {
-        return [.. world.Players.Values.Select(seat => new PlayerData(seat.Id, seat.Name, seat.SurvivorId))];
+        return [.. world.Players.Values.Select(seat => new PlayerData(seat.Id, seat.Name, seat.SurvivorId, seat.Kills))];
     }
 
     private List<StashTabData> ChangedTabs(Stash stash)

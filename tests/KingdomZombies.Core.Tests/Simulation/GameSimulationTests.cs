@@ -24,6 +24,21 @@ public sealed class GameSimulationTests
     }
 
     [Fact]
+    public void Step_AfterTheCampIsLost_StopsTheClockAndLetsNobodyArrive()
+    {
+        GameWorld world = TestWorlds.Empty();
+        GameSimulation simulation = new(world);
+        world.Bury(TestWorlds.AddSurvivor(world, 0f, 8f));
+        float lostAt = world.Clock.Seconds;
+
+        TestWorlds.Run(simulation, DayClock.DayLength * 3f);
+
+        world.Clock.Seconds.ShouldBe(lostAt);
+        world.Survivors.Count.ShouldBe(0);
+        simulation.Tick.ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
     public void Step_ThroughTheFirstDayAndNight_KeepsTheCampAliveAndFed()
     {
         GameSimulation simulation = new(WorldGenerator.Generate(3));

@@ -6,6 +6,7 @@ namespace KingdomZombies.Application.Commands;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "t")]
 [JsonDerivedType(typeof(PoseCommand), "pose")]
 [JsonDerivedType(typeof(FireCommand), "fire")]
+[JsonDerivedType(typeof(HitCommand), "hit")]
 [JsonDerivedType(typeof(SwingCommand), "swing")]
 [JsonDerivedType(typeof(ReloadCommand), "reload")]
 [JsonDerivedType(typeof(WeaponCommand), "weapon")]

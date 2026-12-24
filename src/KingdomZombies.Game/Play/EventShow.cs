@@ -18,10 +18,12 @@ internal sealed class EventShow
     private readonly ClientWorld _client;
     private readonly SoundBank _sounds;
     private readonly ShotEffects _effects;
+    private readonly BulletFlights _bullets;
     private readonly HudScreen _hud;
 
-    public EventShow(ClientWorld client, SoundBank sounds, ShotEffects effects, HudScreen hud)
+    public EventShow(ClientWorld client, SoundBank sounds, ShotEffects effects, BulletFlights bullets, HudScreen hud)
     {
+        _bullets = bullets;
         _client = client;
         _sounds = sounds;
         _effects = effects;
@@ -45,7 +47,7 @@ internal sealed class EventShow
         {
             case GameEventKind.Shot when !isOwn:
                 _sounds.PlayAt("shot_rifle", place, 4f, (float)GD.RandRange(0.92d, 1.05d));
-                _effects.Shot(place + new Vector3(0f, 0.2f, 0f), MapSpace.ToScene(happened.AimX, happened.AimZ, 1.1f));
+                ShowShot(place + new Vector3(0f, 0.2f, 0f), MapSpace.ToScene(happened.AimX, happened.AimZ, 1.1f), happened.Value);
                 break;
             case GameEventKind.MeleeSwing when !isOwn:
                 _sounds.PlayAt("swing", place, -6f);
@@ -127,6 +129,16 @@ internal sealed class EventShow
                 break;
             default:
                 break;
+        }
+    }
+
+    // The flash at the muzzle, and the flight of the bullet when it is a tracer: its speed is the number of the shot.
+    private void ShowShot(Vector3 muzzle, Vector3 aimed, int tracerSpeed)
+    {
+        _effects.Shot(muzzle, aimed);
+        if (tracerSpeed > 0)
+        {
+            _bullets.Show(muzzle, aimed, tracerSpeed);
         }
     }
 

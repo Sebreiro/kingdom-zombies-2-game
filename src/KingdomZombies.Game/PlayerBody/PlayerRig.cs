@@ -27,6 +27,9 @@ public sealed partial class PlayerRig : CharacterBody3D
     private const float StaminaGain = 9f;
     private const float LeanReach = 0.34f;
     private const float BaseFov = 74f;
+    private const float WatchDistance = 30f;
+    private const float WatchHeight = 15f;
+    private const float WatchTurn = 0.07f;
 
     private static readonly float[] _eyeHeights = [1.62f, 1.05f, 0.36f];
     private static readonly float[] _bodyHeights = [1.8f, 1.2f, 0.6f];
@@ -36,6 +39,7 @@ public sealed partial class PlayerRig : CharacterBody3D
     private float _pitch;
     private float _lean;
     private float _poseWait;
+    private float _watch;
     private int _bodyId;
 
     // Set in _Ready.
@@ -132,6 +136,7 @@ public sealed partial class PlayerRig : CharacterBody3D
         TakeBody();
         if (!HasBody)
         {
+            Watch(seconds);
             return;
         }
 
@@ -168,6 +173,19 @@ public sealed partial class PlayerRig : CharacterBody3D
             Stance = Stance.Standing;
             Stamina = MostStamina;
         }
+    }
+
+    // Without a survivor to be, the view circles slowly above the camp.
+    private void Watch(float seconds)
+    {
+        _watch += seconds * WatchTurn;
+        Vector3 middle = MapSpace.ToScene(GameWorld.MainOrigin.Center);
+        GlobalPosition = middle + new Vector3(Mathf.Sin(_watch) * WatchDistance, WatchHeight, Mathf.Cos(_watch) * WatchDistance);
+        Velocity = Vector3.Zero;
+        _yaw = _watch;
+        _pitch = -Mathf.Atan2(WatchHeight, WatchDistance);
+        Rotation = new Vector3(0f, _yaw, 0f);
+        _head.Rotation = new Vector3(_pitch, 0f, 0f);
     }
 
     private void ReadStance()

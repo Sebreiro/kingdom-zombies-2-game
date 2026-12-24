@@ -5,6 +5,7 @@ using KingdomZombies.Core.Daylight;
 using KingdomZombies.Core.Geometry;
 using KingdomZombies.Core.Health;
 using KingdomZombies.Core.Horde;
+using KingdomZombies.Core.Items;
 using KingdomZombies.Core.Items.Catalog;
 using KingdomZombies.Core.Simulation;
 using KingdomZombies.Core.Survivors;
@@ -15,16 +16,30 @@ namespace KingdomZombies.Core.Tests.Horde;
 
 public sealed class ZombieHordeTests
 {
+    private static readonly AmmoSpec _pistolRound = GameItems.Catalog["9x19_fmj"].Ammo!;
+
     [Fact]
     public void Shoot_WalkerInTheHead_KillsIt()
     {
         GameWorld world = TestWorlds.Empty();
         Zombie walker = world.Horde.Spawn(world.Ids, ZombieKind.Walker, new MapPoint(100f, 100f), isWaveBorn: false);
 
-        world.Horde.Shoot(world, walker, GameItems.Catalog["9x19_fmj"].Ammo!, 0f, 10f, BodyPart.Head);
+        world.Horde.Shoot(world, walker, _pistolRound, _pistolRound.Velocity, BodyPart.Head);
 
         world.Horde.Find(walker.Id).ShouldBeNull();
         world.Changes.Events.Single().Kind.ShouldBe(GameEventKind.ZombieDied);
+    }
+
+    [Fact]
+    public void Wound_UntilAZombieIsGone_CountsItOnce()
+    {
+        GameWorld world = TestWorlds.Empty();
+        Zombie walker = world.Horde.Spawn(world.Ids, ZombieKind.Walker, new MapPoint(100f, 100f), isWaveBorn: false);
+
+        world.Horde.Wound(world, walker, 10000f);
+        world.Horde.Wound(world, walker, 10000f);
+
+        world.Tally.ZombiesKilled.ShouldBe(1);
     }
 
     [Fact]
@@ -33,7 +48,7 @@ public sealed class ZombieHordeTests
         GameWorld world = TestWorlds.Empty();
         Zombie walker = world.Horde.Spawn(world.Ids, ZombieKind.Walker, new MapPoint(100f, 100f), isWaveBorn: false);
 
-        world.Horde.Shoot(world, walker, GameItems.Catalog["9x19_fmj"].Ammo!, 0f, 10f, BodyPart.LeftLeg);
+        world.Horde.Shoot(world, walker, _pistolRound, _pistolRound.Velocity, BodyPart.LeftLeg);
 
         walker.IsAlive.ShouldBeTrue();
         walker.Health.ShouldBeLessThan(walker.Spec.Health);

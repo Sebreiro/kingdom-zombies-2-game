@@ -17,6 +17,12 @@ public sealed record AmmoSpec
     /// <summary>The speed at the muzzle of a full-length barrel, in metres per second.</summary>
     public required float Velocity { get; init; }
 
+    /// <summary>
+    /// How well the bullet keeps its speed in the air, as the ballistic coefficient shooters use (G1). A long, heavy
+    /// rifle bullet is near 0.4 and a pistol bullet near 0.15.
+    /// </summary>
+    public required float BallisticCoefficient { get; init; }
+
     /// <summary>The chance that the round breaks up in flesh and does half as much damage again.</summary>
     public float FragmentChance { get; init; }
 

@@ -1,3 +1,5 @@
+using KingdomZombies.Core.Ballistics;
+
 namespace KingdomZombies.Core.Players;
 
 /// <summary>One player in the game and the survivor they are now. Without a living survivor to be, they wait.</summary>
@@ -20,4 +22,10 @@ public sealed class PlayerSeat
     public int OpenBoxId { get; set; }
 
     public int OpenSurvivorId { get; set; }
+
+    /// <summary>The zombies the player killed, with a round or a blow.</summary>
+    public int Kills { get; set; }
+
+    /// <summary>The rounds the player has fired that have not landed yet.</summary>
+    public RoundsInFlight Flights { get; } = new();
 }

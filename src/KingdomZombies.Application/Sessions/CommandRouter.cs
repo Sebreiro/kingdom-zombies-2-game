@@ -17,7 +17,10 @@ internal static class CommandRouter
                 PlayerWork.SetPose(world, playerId, new MapPoint(pose.X, pose.Z), pose.Facing, pose.Pitch, pose.Act);
                 break;
             case FireCommand fire:
-                PlayerCombat.Fire(world, playerId, new MapPoint(fire.AimX, fire.AimZ), fire.ZombieId, fire.Part, fire.Distance);
+                PlayerCombat.Fire(world, playerId, new MapPoint(fire.AimX, fire.AimZ), fire.Shot);
+                break;
+            case HitCommand hit:
+                PlayerCombat.Land(world, playerId, hit.Shot, hit.ZombieId, hit.Part, hit.Distance);
                 break;
             case SwingCommand swing:
                 PlayerCombat.Swing(world, playerId, swing.Target, swing.TargetId, swing.Part, swing.Height);

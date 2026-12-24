@@ -28,6 +28,8 @@ public sealed class ClientWorld
     private readonly List<ItemGrid> _stash = [];
     private HashSet<GridCell>? _taken;
     private LootBoxData? _openBoxData;
+    private bool _isToldOfSelf;
+    private bool _hasLived;
     private ItemGrid? _openBox;
 
     public ItemCatalog Catalog { get; } = GameItems.Catalog;
@@ -105,6 +107,8 @@ public sealed class ClientWorld
         {
             case WorldMessage world:
                 PlayerId = world.PlayerId;
+                _isToldOfSelf = false;
+                _hasLived = false;
                 Rocks = world.Rocks;
                 Sites = world.Sites;
                 Clear();
@@ -119,6 +123,8 @@ public sealed class ClientWorld
                 break;
             case SelfMessage self:
                 Self = self;
+                _isToldOfSelf = true;
+                _hasLived |= self.SurvivorId != 0;
                 Gear = ItemCodec.ToEquipment(self.Gear, Catalog);
                 OtherGear = self.Other is null ? null : ItemCodec.ToEquipment(self.Other, Catalog);
                 break;
@@ -174,11 +180,22 @@ public sealed class ClientWorld
     }
 
     /// <summary>
-    /// Spends the chambered round of the weapon in hand on the player's own copy, so the screen can show the shot
-    /// before the host answers. The host's next message about the gear replaces the copy.
+    /// Where the player stands in the game. A screen shows the end of the game, or tells a player without a
+    /// survivor why they wait.
     /// </summary>
-    public TriggerResult PredictTrigger()
+    public PlayerFate Fate => Camp.IsLost ? PlayerFate.CampLost
+        : Self.SurvivorId != 0 || !_isToldOfSelf ? PlayerFate.Playing
+        : _hasLived ? PlayerFate.Dead
+        : PlayerFate.Waiting;
+
+    /// <summary>
+    /// Spends the chambered round of the weapon in hand on the player's own copy, so the screen can show the shot
+    /// before the host answers, and says which round left the barrel. The host's next message about the gear
+    /// replaces the copy.
+    /// </summary>
+    public TriggerResult PredictTrigger(out AmmoSpec? round)
     {
+        round = null;
         if (Held is not Item { Template.Weapon: not null } gun || !WeaponAssembly.Measure(gun).IsComplete)
         {
             return TriggerResult.Incomplete;
@@ -194,9 +211,10 @@ public sealed class ClientWorld
             return TriggerResult.Empty;
         }
 
+        round = gun.Chambered.Ammo;
         gun.Chambered = null;
         WeaponHandling.Chamber(gun);
-        return TriggerResult.Fired;
+        return round is null ? TriggerResult.Empty : TriggerResult.Fired;
     }
 
     private void Clear()

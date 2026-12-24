@@ -13,6 +13,7 @@ public sealed partial class PauseMenu : Control
         + "C  crouch          X  lie down          Q E  lean\n"
         + "Left mouse  fire or swing          Right mouse  aim\n"
         + "R  reload          B  fire mode          T  clear a jam          L  light\n"
+        + "Page Up, Page Down  set the sights further, nearer\n"
         + "1 2 3 4  first weapon, second weapon, sidearm, hand weapon\n"
         + "F  use, search, talk          Tab  gear and stash\n"
         + "N  build          G  put the log down          H  alarm bell";

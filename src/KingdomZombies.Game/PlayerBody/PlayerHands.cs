@@ -21,7 +21,6 @@ namespace KingdomZombies.Game.PlayerBody;
 /// </summary>
 public sealed partial class PlayerHands : Node3D
 {
-    private const float BulletReach = 400f;
     private static readonly Vector3 _atHip = new(0.17f, -0.17f, -0.36f);
     private static readonly EquipmentSlot[] _slots = [EquipmentSlot.FirstWeapon, EquipmentSlot.SecondWeapon, EquipmentSlot.Sidearm, EquipmentSlot.Melee];
     private static readonly string[] _slotKeys = ["weapon_1", "weapon_2", "weapon_3", "weapon_4"];
@@ -32,7 +31,6 @@ public sealed partial class PlayerHands : Node3D
     private string _look = "none";
     private Vector3 _muzzle;
     private float _sightHeight;
-    private float _cooldown;
     private float _busy;
     private float _busyTotal = 1f;
     private float _swing;
@@ -40,7 +38,6 @@ public sealed partial class PlayerHands : Node3D
     private float _kick;
     private float _aim;
     private float _bob;
-    private int _burst;
     private bool _hasLanded = true;
     private Action? _afterBusy;
 
@@ -55,7 +52,7 @@ public sealed partial class PlayerHands : Node3D
     private GameLink _link = null!;
     private ShotEffects _effects = null!;
     private SoundBank _sounds = null!;
-    private Action<string> _notice = null!;
+    private TriggerHand _trigger = null!;
 
     public override void _Ready()
     {
@@ -65,14 +62,20 @@ public sealed partial class PlayerHands : Node3D
         AddChild(_torch);
     }
 
-    /// <summary>Takes the body, the link, the effects, the sounds and the way to tell the player something in a line.</summary>
-    public void Setup(PlayerRig rig, GameLink link, ShotEffects effects, SoundBank sounds, Action<string> notice)
+    /// <summary>The distance the sights of the firearm in hand are set to, or null with anything else in hand.</summary>
+    public float? Zero => _link.Client.Held is Item { Template.Weapon: not null } gun ? _trigger.ZeroOf(gun) : null;
+
+    /// <summary>
+    /// Takes the body, the link, the effects, the bullets in the air, the sounds and the way to tell the player
+    /// something in a line.
+    /// </summary>
+    public void Setup(PlayerRig rig, GameLink link, ShotEffects effects, BulletFlights bullets, SoundBank sounds, Action<string> notice)
     {
         _rig = rig;
         _link = link;
         _effects = effects;
         _sounds = sounds;
-        _notice = notice;
+        _trigger = new TriggerHand(rig, link, effects, bullets, sounds, notice);
     }
 
     public override void _Process(double delta)
@@ -80,7 +83,7 @@ public sealed partial class PlayerHands : Node3D
         float seconds = (float)delta;
         ShowHeld();
         ShowTorch();
-        _cooldown = Math.Max(0f, _cooldown - seconds);
+        _trigger.Pass(seconds);
         if (_busy > 0f)
         {
             _busy -= seconds;
@@ -97,11 +100,11 @@ public sealed partial class PlayerHands : Node3D
         _rig.IsAiming = isFree && isGun && Input.IsActionPressed("aim") && !_rig.IsSprinting;
         if (!isFree)
         {
-            _burst = 0;
+            _trigger.Rest();
         }
         else if (!ReadKeys(isGun) && isGun)
         {
-            Shoot(held!);
+            _kick = _trigger.Pull(held!, _model is null ? _rig.Camera.GlobalPosition : _model.GlobalTransform * _muzzle) ? 1f : _kick;
         }
         else if (!isGun && Input.IsActionJustPressed("fire") && _swing <= 0f)
         {
@@ -204,6 +207,10 @@ public sealed partial class PlayerHands : Node3D
             _link.Send(new WeaponCommand(WeaponAction.CycleFireMode));
             _sounds.Play("click", -6f);
         }
+        else if (_link.Client.Held is Item gun && (Input.IsActionJustPressed("zero_up") || Input.IsActionJustPressed("zero_down")))
+        {
+            _trigger.TurnSights(gun, Input.IsActionJustPressed("zero_up"));
+        }
 
         return _busy > 0f;
     }
@@ -228,78 +235,7 @@ public sealed partial class PlayerHands : Node3D
         _busy = seconds;
         _busyTotal = seconds;
         _afterBusy = after;
-        _burst = 0;
-    }
-
-    private void Shoot(Item gun)
-    {
-        FireMode mode = WeaponHandling.FireModeOf(gun);
-        if (Input.IsActionJustPressed("fire"))
-        {
-            _burst = mode == FireMode.Burst ? 3 : 1;
-        }
-
-        bool wants = mode == FireMode.Automatic ? Input.IsActionPressed("fire") : _burst > 0;
-        if (!wants || _cooldown > 0f)
-        {
-            return;
-        }
-
-        _burst = Math.Max(0, _burst - 1);
-        TriggerResult result = _link.Client.PredictTrigger();
-        if (result != TriggerResult.Fired)
-        {
-            _burst = 0;
-            _cooldown = 0.3f;
-            _sounds.Play("click", -4f);
-            _notice(result switch
-            {
-                TriggerResult.Jammed => "Jammed: press T to clear it",
-                TriggerResult.Empty => "Empty: press R to reload",
-                _ => "This weapon lacks a part",
-            });
-            return;
-        }
-
-        _cooldown = 60f / gun.Template.Weapon!.RoundsPerMinute;
-        Fire(gun, WeaponAssembly.Measure(gun));
-    }
-
-    private void Fire(Item gun, WeaponNumbers numbers)
-    {
-        Camera3D camera = _rig.Camera;
-        float steadiness = _link.Client.Self.Health.ArmFactor * (_rig.Stance == Stance.Standing ? 1f : 1.35f);
-        float spread = ((Mathf.DegToRad(numbers.SpreadMoa / 60f) * (_rig.IsAiming ? 1f : 3f)) + (_rig.IsAiming ? 0f : 0.012f))
-            * (1f + (_rig.GroundSpeed * 0.4f)) / steadiness;
-        Vector3 aim = camera.GlobalBasis * new Vector3((float)GD.Randfn(0d, spread), (float)GD.Randfn(0d, spread), -1f).Normalized();
-        Vector3 from = camera.GlobalPosition;
-        Vector3 end = from + (aim * BulletReach);
-        Godot.Collections.Dictionary hit = camera.GetWorld3D().DirectSpaceState.IntersectRay(
-            PhysicsRayQueryParameters3D.Create(from, end, Layers.Solid | Layers.Zombies));
-        int zombieId = 0;
-        BodyPart part = BodyPart.Thorax;
-        if (hit.Count > 0)
-        {
-            end = hit["position"].AsVector3();
-            if (hit["collider"].AsGodotObject() is TargetBody { Kind: TargetKind.Zombie } zombie)
-            {
-                zombieId = zombie.Id;
-                part = HitZones.PartAt(zombie, end);
-                _effects.Blood(end);
-            }
-            else
-            {
-                _effects.Dust(end);
-            }
-        }
-
-        _link.Send(new FireCommand(end.X, end.Z, zombieId, part, from.DistanceTo(end)));
-        float hold = (_rig.IsAiming ? 0.75f : 1f) / steadiness;
-        _rig.Kick(numbers.RecoilVertical * 0.00016f * hold, (float)GD.RandRange(-1d, 1d) * numbers.RecoilHorizontal * 0.0001f * hold);
-        _kick = 1f;
-        _effects.Shot(_model is null ? from : _model.GlobalTransform * _muzzle, end);
-        bool isQuiet = numbers.HearingDistance < WeaponAssembly.BaseHearingDistance * 0.5f;
-        _sounds.Play(isQuiet ? "shot_quiet" : gun.Template.Weapon!.Kind == WeaponKind.Pistol ? "shot_pistol" : "shot_rifle", -3f, (float)GD.RandRange(0.95d, 1.05d));
+        _trigger.Rest();
     }
 
     // Moves a swing on, and lands it when the hand weapon is at the far end of its arc.

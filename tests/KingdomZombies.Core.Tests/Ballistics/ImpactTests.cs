@@ -32,7 +32,7 @@ public sealed class ImpactTests
     [Fact]
     public void Resolve_NoArmor_DealsTheRoundsDamage()
     {
-        ShotOutcome outcome = Impact.Resolve(_round, 0f, 0f, armor: null, 0f, new SeededRandom(1));
+        ShotOutcome outcome = Impact.Resolve(_round, _round.Velocity, armor: null, 0f, new SeededRandom(1));
 
         outcome.IsPenetration.ShouldBeTrue();
         outcome.Damage.ShouldBe(_round.Damage);
@@ -42,7 +42,7 @@ public sealed class ImpactTests
     [Fact]
     public void Resolve_WeakRoundOnArmor_IsStoppedAndBruises()
     {
-        ShotOutcome outcome = Impact.Resolve(_weakRound, 0f, 0f, _armor, _armor.Durability, new SeededRandom(1));
+        ShotOutcome outcome = Impact.Resolve(_weakRound, _weakRound.Velocity, _armor, _armor.Durability, new SeededRandom(1));
 
         outcome.IsPenetration.ShouldBeFalse();
         outcome.Damage.ShouldBeLessThan(_weakRound.Damage * 0.25f);
@@ -50,8 +50,26 @@ public sealed class ImpactTests
     }
 
     [Fact]
-    public void ForceAt_FarAway_IsLessThanAtTheMuzzle()
+    public void Resolve_AtHalfTheMuzzleSpeed_DoesAQuarterOfTheHarm()
     {
-        Impact.ForceAt(400f, 800f).ShouldBeLessThan(Impact.ForceAt(0f, 800f));
+        ShotOutcome outcome = Impact.Resolve(_round, _round.Velocity / 2f, armor: null, 0f, new SeededRandom(1));
+
+        outcome.Damage.ShouldBe(_round.Damage / 4f, 0.001f);
+    }
+
+    [Fact]
+    public void Resolve_ARoundThatLostHalfItsSpeed_NoLongerPassesArmorItCouldPass()
+    {
+        int passedFast = 0;
+        int passedSlow = 0;
+
+        for (int seed = 1; seed <= 40; seed++)
+        {
+            passedFast += Impact.Resolve(_round, _round.Velocity, _armor, _armor.Durability, new SeededRandom((ulong)seed)).IsPenetration ? 1 : 0;
+            passedSlow += Impact.Resolve(_round, _round.Velocity / 2f, _armor, _armor.Durability, new SeededRandom((ulong)seed)).IsPenetration ? 1 : 0;
+        }
+
+        passedFast.ShouldBeGreaterThan(5);
+        passedSlow.ShouldBe(0);
     }
 }

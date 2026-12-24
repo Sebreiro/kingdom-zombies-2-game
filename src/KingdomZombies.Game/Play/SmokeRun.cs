@@ -6,6 +6,8 @@ using Godot;
 using KingdomZombies.Application.Mirror;
 using KingdomZombies.Core.Forest;
 using KingdomZombies.Core.Geometry;
+using KingdomZombies.Core.Simulation;
+using KingdomZombies.Core.Survivors;
 using KingdomZombies.Game.Lan;
 using KingdomZombies.Game.PlayerBody;
 using KingdomZombies.Game.Scenery;
@@ -15,8 +17,9 @@ namespace KingdomZombies.Game.Play;
 /// <summary>
 /// A run of the game for a check without a person at the keyboard. The arguments after "--" ask for it:
 /// "--warp=x,z,turn,tilt" puts the player somewhere, "--visit=ruin", "zombie", "tree" or "box" puts them in front
-/// of one, tilted by "--tilt=degrees", "--press=action@seconds+held,..." presses keys, "--open=name" opens a screen two seconds before the end,
-/// and "--snap=file" saves a picture of the screen after "--snap-after=seconds" and ends the game.
+/// of one, tilted by "--tilt=degrees", "--press=action@seconds+held,..." presses keys, "--open=name" opens a
+/// screen two seconds before the end, "--lose=camp" or "--lose=body" ends the game after "--lose-after=seconds",
+/// and "--snap=file" saves a picture of the screen after "--snap-after=seconds" and ends the run.
 /// </summary>
 public sealed partial class SmokeRun : Node
 {
@@ -26,6 +29,8 @@ public sealed partial class SmokeRun : Node
     private float[]? _warp;
     private string? _open;
     private string? _visit;
+    private string? _lose;
+    private double _loseAt;
     private string[] _arguments = [];
 
     // Set in Setup.
@@ -50,6 +55,8 @@ public sealed partial class SmokeRun : Node
         ProcessPriority = -100;
         _visit = RunOptions.ValueOf(arguments, "--visit=");
         _open = RunOptions.ValueOf(arguments, "--open=");
+        _lose = RunOptions.ValueOf(arguments, "--lose=");
+        _loseAt = double.Parse(RunOptions.ValueOf(arguments, "--lose-after=") ?? "2", CultureInfo.InvariantCulture);
         if (RunOptions.ValueOf(arguments, "--warp=") is string warp)
         {
             _warp = [.. warp.Split(',').Select(part => float.Parse(part, CultureInfo.InvariantCulture))];
@@ -92,11 +99,39 @@ public sealed partial class SmokeRun : Node
 
         Press(_time, _time + delta);
         _time += delta;
+        if (_lose is not null && _time >= _loseAt)
+        {
+            Lose(_lose == "camp");
+            _lose = null;
+        }
+
         _secondsLeft -= delta;
         if (_open is not null && _secondsLeft <= 2d)
         {
             _scene.OpenWindow(_open);
             _open = null;
+        }
+    }
+
+    // Ends the game for a check. Every survivor without a player is buried, and then the player's own body, or
+    // with "camp" the body of every player.
+    private void Lose(bool isWholeCamp)
+    {
+        if (_link.HostedWorld is not GameWorld world)
+        {
+            GD.Print("Only the host can end the game for a check.");
+            return;
+        }
+
+        int own = _link.Client.Self.SurvivorId;
+        foreach (Survivor survivor in world.Survivors.All.Where(survivor => survivor.IsNpc).ToList())
+        {
+            world.Bury(survivor);
+        }
+
+        foreach (Survivor survivor in world.Survivors.All.Where(survivor => isWholeCamp || survivor.Id == own).ToList())
+        {
+            world.Bury(survivor);
         }
     }
 

@@ -65,6 +65,11 @@ public sealed class GameWorld
 
     public IReadOnlyDictionary<int, PlayerSeat> Players => _players;
 
+    public CampTally Tally { get; } = new();
+
+    /// <summary>Whether the last survivor is dead. A lost camp stays lost: the game is over.</summary>
+    public bool IsLost { get; private set; }
+
     public IReadOnlyList<RockSpot> Rocks => _rocks;
 
     /// <summary>Where a worker stands to put things into the stash: in front of the main building.</summary>
@@ -141,6 +146,7 @@ public sealed class GameWorld
         }
 
         Changes.Happened(GameEventKind.SurvivorDied, survivor.Position, survivor.Id);
+        Tally.SurvivorsLost++;
         if (Woods.CarriedBy(survivor.Id) is Log log)
         {
             Woods.Drop(log, survivor.Position, survivor.Facing);
@@ -162,6 +168,7 @@ public sealed class GameWorld
 
         if (Survivors.Count == 0)
         {
+            IsLost = true;
             Changes.Happened(GameEventKind.CampLost, survivor.Position);
         }
     }

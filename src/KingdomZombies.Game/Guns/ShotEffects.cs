@@ -5,14 +5,20 @@ namespace KingdomZombies.Game.Guns;
 /// <summary>What a shot or a blow leaves to see for a moment: the flash, the streak of the bullet, the puff where it lands.</summary>
 public sealed partial class ShotEffects : Node3D
 {
+    private const float LongestStreak = 12f;
+
     private static readonly StandardMaterial3D _streak = Glow(new Color(1f, 0.85f, 0.45f, 0.8f));
     private static readonly StandardMaterial3D _dust = Glow(new Color(0.55f, 0.5f, 0.42f, 0.7f));
     private static readonly StandardMaterial3D _blood = Glow(new Color(0.45f, 0.02f, 0.02f, 0.9f));
     private static readonly StandardMaterial3D _chips = Glow(new Color(0.85f, 0.72f, 0.5f, 0.9f));
 
-    /// <summary>Shows a shot from a muzzle to where the bullet landed.</summary>
-    public void Shot(Vector3 muzzle, Vector3 end)
+    /// <summary>
+    /// Shows a shot at the muzzle: the flash, and a short streak the way the bullet left. The bullet itself is
+    /// not seen, unless it is a tracer in <see cref="BulletFlights"/>.
+    /// </summary>
+    public void Shot(Vector3 muzzle, Vector3 toward)
     {
+        Vector3 end = muzzle + (toward - muzzle).LimitLength(LongestStreak);
         float length = muzzle.DistanceTo(end);
         if (length > 0.5f)
         {

@@ -73,11 +73,11 @@ public sealed class ZombieHorde
         }
     }
 
-    /// <summary>Lands a round on a zombie and returns what it did.</summary>
-    public ShotOutcome Shoot(GameWorld world, Zombie zombie, AmmoSpec ammo, float velocityPercent, float distance, BodyPart part)
+    /// <summary>Lands a round on a zombie at the speed it still has, and returns what it did.</summary>
+    public ShotOutcome Shoot(GameWorld world, Zombie zombie, AmmoSpec ammo, float speed, BodyPart part)
     {
         ArmorSpec? armor = zombie.Spec.Armor is { } worn && worn.Covers.Contains(part) ? worn : null;
-        ShotOutcome outcome = Impact.Resolve(ammo, velocityPercent, distance, armor, zombie.ArmorLeft, world.Random);
+        ShotOutcome outcome = Impact.Resolve(ammo, speed, armor, zombie.ArmorLeft, world.Random);
         if (armor is not null)
         {
             zombie.ArmorLeft = Math.Max(0f, zombie.ArmorLeft - outcome.ArmorWear);
@@ -100,6 +100,7 @@ public sealed class ZombieHorde
         zombie.Health -= damage * factor;
         if (zombie.Health <= 0f && _zombies.Remove(zombie.Id))
         {
+            world.Tally.ZombiesKilled++;
             world.Changes.Happened(GameEventKind.ZombieDied, zombie.Position, zombie.Id, (int)zombie.Kind);
         }
     }

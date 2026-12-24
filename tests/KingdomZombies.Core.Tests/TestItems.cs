@@ -171,6 +171,7 @@ internal static class TestItems
                 Penetration = penetration,
                 ArmorDamage = 50f,
                 Velocity = 800f,
+                BallisticCoefficient = 0.3f,
                 LightBleedChance = 0f,
                 HeavyBleedChance = 0f,
             },

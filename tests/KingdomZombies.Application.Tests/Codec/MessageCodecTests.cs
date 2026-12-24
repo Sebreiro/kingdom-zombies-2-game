@@ -2,6 +2,7 @@ using KingdomZombies.Application.Codec;
 using KingdomZombies.Application.Commands;
 using KingdomZombies.Application.Messages;
 using KingdomZombies.Application.Sessions;
+using KingdomZombies.Core.Health;
 using KingdomZombies.Core.Inventory;
 using KingdomZombies.Core.Survivors;
 using Shouldly;
@@ -20,6 +21,8 @@ public sealed class MessageCodecTests
             new MoveItemCommand(7, StoreKind.PartSlot, 3, 0, "muzzle", -1, 0, true),
             new ReloadCommand(),
             new AlarmCommand(true),
+            new FireCommand(200f, 210.5f, 12),
+            new HitCommand(12, 44, BodyPart.Head, 81.5f),
         ];
 
         foreach (PlayerCommand command in commands)

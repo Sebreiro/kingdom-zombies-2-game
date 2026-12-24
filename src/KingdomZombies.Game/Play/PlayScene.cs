@@ -35,6 +35,7 @@ public sealed partial class PlayScene : Node3D
     private PlayerHands _hands = null!;
     private PlayerUse _use = null!;
     private ShotEffects _effects = null!;
+    private BulletFlights _bullets = null!;
     private SoundBank _sounds = null!;
     private BuildGhost _ghost = null!;
     private HudScreen _hud = null!;
@@ -43,6 +44,7 @@ public sealed partial class PlayScene : Node3D
     private BuildingPanel _buildingPanel = null!;
     private SurvivorPanel _survivorPanel = null!;
     private PauseMenu _pause = null!;
+    private GameOverScreen _gameOver = null!;
 
     // Set in Setup.
     private GameLink _link = null!;
@@ -67,6 +69,7 @@ public sealed partial class PlayScene : Node3D
         _player.Camera.AddChild(_hands);
         _use = Add(new PlayerUse());
         _effects = Add(new ShotEffects());
+        _bullets = Add(new BulletFlights());
         _sounds = Add(new SoundBank());
         _ghost = Add(new BuildGhost());
         _hud = Add(new HudScreen());
@@ -76,6 +79,7 @@ public sealed partial class PlayScene : Node3D
         _buildingPanel = AddTo(screens, new BuildingPanel());
         _survivorPanel = AddTo(screens, new SurvivorPanel());
         _pause = AddTo(screens, new PauseMenu());
+        _gameOver = AddTo(screens, new GameOverScreen());
         _windows = [(_inventory, _inventory.Close), (_buildMenu, _buildMenu.Close), (_buildingPanel, _buildingPanel.Close), (_survivorPanel, _survivorPanel.Close), (_pause, _pause.Close)];
     }
 
@@ -90,16 +94,18 @@ public sealed partial class PlayScene : Node3D
         _crowd.Setup(client, _camp);
         _logs.Setup(PlaceOf);
         _player.Setup(link);
-        _hands.Setup(_player, link, _effects, _sounds, _hud.Notice);
+        _bullets.Setup(link, _effects);
+        _hands.Setup(_player, link, _effects, _bullets, _sounds, _hud.Notice);
         _use.Setup(_player, link, Open);
         _ghost.Setup(link, _player);
-        _hud.Setup(link, _player, _use);
+        _hud.Setup(link, _player, _use, _hands);
         _inventory.Setup(link, _sounds);
         _buildMenu.Setup(link, Build);
         _buildingPanel.Setup(link, Climb);
         _survivorPanel.Setup(link, ManageGear);
         _pause.Setup(leave);
-        _events = new EventShow(client, _sounds, _effects, _hud);
+        _gameOver.Setup(link, leave);
+        _events = new EventShow(client, _sounds, _effects, _bullets, _hud);
         _events.RememberNames();
         Show(client.Buildings.Values.ToArray(), client.Logs.Values.ToArray(), client.Boxes.Values.ToArray());
         _crowd.Show(client.Now);
@@ -181,25 +187,36 @@ public sealed partial class PlayScene : Node3D
             Toggle(_buildMenu, _buildMenu.Open);
         }
 
-        _player.IsHeld = _windows.Any(entry => entry.Window.Visible);
+        bool isOut = _link.Client.Fate != PlayerFate.Playing;
+        if (isOut)
+        {
+            StepOut();
+        }
+
+        _player.IsHeld = isOut || _windows.Any(entry => entry.Window.Visible);
         _player.IsBuilding = _ghost.IsActive;
         if (_ghost.IsActive)
         {
-            _hud.Notice(_ghost.Problem switch
-            {
-                PlacementProblem.None => "Left click builds here.  R turns.  Right click ends.",
-                PlacementProblem.GroundTaken => "Something is in the way here",
-                PlacementProblem.OutsideTheMap => "This is outside the map",
-                PlacementProblem.CannotAfford => "The stash does not hold what this costs",
-                PlacementProblem.MainLevelTooLow => "The camp center has to be upgraded first",
-                _ => "This cannot be built here",
-            });
+            _hud.Notice(ProblemText(_ghost.Problem));
         }
 
         if (!IsUnattended)
         {
             Input.MouseMode = _player.IsHeld ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
         }
+    }
+
+    private static string ProblemText(PlacementProblem problem)
+    {
+        return problem switch
+        {
+            PlacementProblem.None => "Left click builds here.  R turns.  Right click ends.",
+            PlacementProblem.GroundTaken => "Something is in the way here",
+            PlacementProblem.OutsideTheMap => "This is outside the map",
+            PlacementProblem.CannotAfford => "The stash does not hold what this costs",
+            PlacementProblem.MainLevelTooLow => "The camp center has to be upgraded first",
+            _ => "This cannot be built here",
+        };
     }
 
     private static T AddTo<T>(Node parent, T node)
@@ -277,6 +294,19 @@ public sealed partial class PlayScene : Node3D
         foreach ((Control window, Action close) in _windows)
         {
             if (window.Visible)
+            {
+                close();
+            }
+        }
+    }
+
+    // A player without a survivor to be has no use for the screens of the gear and the camp.
+    private void StepOut()
+    {
+        _ghost.Stop();
+        foreach ((Control window, Action close) in _windows)
+        {
+            if (window.Visible && window != _pause)
             {
                 close();
             }

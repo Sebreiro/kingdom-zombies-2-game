@@ -142,7 +142,15 @@ public static class WorldCodec
     public static CampData ToCamp(GameSimulation simulation)
     {
         GameWorld world = simulation.World;
-        return new CampData(world.Camp.MainLevel, world.Camp.IsAlarmRaised, world.Camp.Beds, world.Survivors.Count, simulation.Waves.Waiting);
+        return new CampData(
+            world.Camp.MainLevel,
+            world.Camp.IsAlarmRaised,
+            world.Camp.Beds,
+            world.Survivors.Count,
+            simulation.Waves.Waiting,
+            world.IsLost,
+            world.Tally.ZombiesKilled,
+            world.Tally.SurvivorsLost);
     }
 
     private static float Round(float value)

@@ -1,4 +1,5 @@
 using System;
+using KingdomZombies.Core.Ballistics;
 using KingdomZombies.Core.Camp;
 using KingdomZombies.Core.Changes;
 using KingdomZombies.Core.Health;
@@ -104,11 +105,14 @@ internal static class SurvivorFight
             errand.FireCooldown = world.Random.Range(0.45f, 0.9f);
             WeaponNumbers numbers = WeaponAssembly.Measure(gun);
             float distance = survivor.Position.DistanceTo(foe.Position);
-            world.Changes.Happened(new GameEvent(GameEventKind.Shot, survivor.Position, survivor.Id, foe.Id, foe.Position));
+            float muzzleSpeed = BulletFlight.MuzzleSpeed(ammo, numbers.VelocityPercent);
+            world.Changes.Happened(new GameEvent(
+                GameEventKind.Shot, survivor.Position, survivor.Id, BulletFlight.TracerSpeed(ammo, muzzleSpeed), foe.Position));
             world.Horde.Hear(survivor.Position, numbers.HearingDistance * LureShare);
             if (world.Random.Chance(HitChance(distance, range, numbers.SpreadMoa)))
             {
-                world.Horde.Shoot(world, foe, ammo, numbers.VelocityPercent, distance, PickPart(world.Random));
+                float speed = BulletFlight.SpeedAfter(muzzleSpeed, BulletFlight.DragOf(ammo), distance);
+                world.Horde.Shoot(world, foe, ammo, speed, PickPart(world.Random));
             }
         }
         else if (result == TriggerResult.Jammed)

@@ -6,6 +6,8 @@ using KingdomZombies.Core.Camp;
 using KingdomZombies.Core.Changes;
 using KingdomZombies.Core.Geometry;
 using KingdomZombies.Core.Health;
+using KingdomZombies.Core.Horde;
+using KingdomZombies.Core.Inventory;
 using KingdomZombies.Core.Items.Catalog;
 using KingdomZombies.Core.Simulation;
 using KingdomZombies.Core.Survivors;
@@ -126,11 +128,30 @@ public sealed class GameSessionTests
         Run(session, 1);
         session.TakeOutgoing();
 
-        session.Apply(Player, new FireCommand(200f, 210f, 0, BodyPart.Thorax, 10f));
+        session.Apply(Player, new FireCommand(200f, 210f, 1));
         Run(session, 1);
 
         ChangesMessage changes = session.TakeOutgoing().Select(outgoing => outgoing.Message).OfType<ChangesMessage>().First();
         changes.Events.ShouldContain(gameEvent => gameEvent.Kind == GameEventKind.Shot && gameEvent.AimZ == 210f);
+    }
+
+    [Fact]
+    public void Apply_HitCommandForAShotThatWasFired_WoundsTheZombieOnce()
+    {
+        GameSession session = new(seed: 1);
+        session.Join(Player, "Ann");
+        Survivor body = session.World.BodyOf(Player)!;
+        Zombie walker = session.World.Horde.Spawn(
+            session.World.Ids, ZombieKind.Walker, body.Position + new MapPoint(0f, 30f), isWaveBorn: false);
+        session.Apply(Player, new HoldCommand(EquipmentSlot.Sidearm));
+        session.Apply(Player, new FireCommand(walker.Position.X, walker.Position.Z, 1));
+
+        session.Apply(Player, new HitCommand(1, walker.Id, BodyPart.LeftLeg, 30f));
+        float afterTheFirst = walker.Health;
+        session.Apply(Player, new HitCommand(1, walker.Id, BodyPart.LeftLeg, 30f));
+
+        afterTheFirst.ShouldBeLessThan(walker.Spec.Health);
+        walker.Health.ShouldBe(afterTheFirst);
     }
 
     [Fact]

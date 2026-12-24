@@ -77,6 +77,19 @@ public sealed class GameWorldTests
     }
 
     [Fact]
+    public void Bury_OneOfTwoSurvivors_CountsTheLossAndKeepsTheCamp()
+    {
+        GameWorld world = TestWorlds.Empty();
+        Survivor first = TestWorlds.AddSurvivor(world, 0f, 8f);
+        TestWorlds.AddSurvivor(world, 2f, 8f);
+
+        world.Bury(first);
+
+        world.IsLost.ShouldBeFalse();
+        world.Tally.SurvivorsLost.ShouldBe(1);
+    }
+
+    [Fact]
     public void Bury_TheLastSurvivor_LosesTheCamp()
     {
         GameWorld world = TestWorlds.Empty();
@@ -85,6 +98,8 @@ public sealed class GameWorldTests
         world.Bury(last);
 
         world.Changes.Events.Select(gameEvent => gameEvent.Kind).ShouldContain(GameEventKind.CampLost);
+        world.IsLost.ShouldBeTrue();
+        world.Tally.SurvivorsLost.ShouldBe(1);
     }
 
     [Fact]
