@@ -6,13 +6,14 @@ Every model is a `.glb` file below [Models](../../src/KingdomZombies.Game/Models
 
 - One unit is one metre. The origin is on the ground at the centre of the model. The front faces -Y in Blender, which is +Z in the game.
 - Low-poly, flat shaded, one flat-colour material per colour. No textures.
+- The parts of a model that never move are joined into one mesh. A part the game moves or looks up keeps its own node with the name given here.
 - A building stays inside its footprint, less 0.2 m on each side. One grid cell is 2 m.
 
 ## Buildings: `buildings/<name>_<level>.glb`, levels 1 to 3
 
 | Name | Footprint in metres | Notes |
 | --- | --- | --- |
-| `camp_center` | 6 x 6 | Level 1 is the campfire with the stash crate |
+| `camp_center` | 6 x 6 | Level 1 is the campfire with the stash crate. The crate is a node named `stash`, and the fire a node named `flame` |
 | `tent`, `lumber_camp`, `scavenger_post`, `workshop`, `kitchen`, `infirmary`, `armory` | 4 x 4 | The door is at the front |
 | `farm` | 6 x 6 | |
 | `water_collector`, `radio_tower`, `spike_trap` | 2 x 2 | |
@@ -52,7 +53,7 @@ Containers: `crate_wood`, `weapon_box`, `toolbox`, `medbag`, `duffle_bag`, `cabi
 
 ## Weapons: `weapons/`
 
-A weapon points to the front. Its origin is where the hand meets the top of the pistol grip. A rifle family is one file, and each part is a node the game shows when that part is fitted. Every barrel has a child empty named `muzzle_socket`, and a muzzle device is modelled with its rear face at the origin of its own node so the game can move it there.
+A weapon points to the front. Its origin is where the hand meets the top of the pistol grip. A rifle family is one file, and each part is a node the game shows when that part is fitted. A barrel node such as `barrel_415` has a child empty named `barrel_415_muzzle` at its muzzle, and a muzzle device is modelled with its rear face at the origin of its own node so the game can move it there.
 
 The part nodes of `ak.glb`, `ar.glb` and `pistol.glb` are the `Model` values of the parts in the item catalogs in Core. `axe.glb`, `knife.glb`, `hammer.glb` and `bat.glb` are single models held by the handle at the origin.
 

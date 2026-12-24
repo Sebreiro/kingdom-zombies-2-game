@@ -17,9 +17,6 @@ PREVIEW_DIR = ""
 
 GAME_MODELS = "src/KingdomZombies.Game/Models"
 
-_materials = {}
-
-
 def reset_scene():
     """Empties the open file: this Blender belongs to the model scripts."""
     for collection in list(bpy.data.collections):
@@ -27,25 +24,25 @@ def reset_scene():
     for block in (bpy.data.objects, bpy.data.meshes, bpy.data.armatures, bpy.data.actions, bpy.data.materials):
         for item in list(block):
             block.remove(item)
-    _materials.clear()
 
 
 def material(name, color, roughness=0.9, metallic=0.0, emission=0.0):
-    """Returns a flat-colour material, created once per name."""
-    if name in _materials and name in bpy.data.materials:
-        return _materials[name]
-    mat = bpy.data.materials.new(name)
+    """Returns the flat-colour material of that name, created or set to these values.
+
+    The name is what the game sees, so a script that runs again reuses the material instead of adding `name.001`.
+    """
+    mat = bpy.data.materials.get(name)
+    if mat is None:
+        mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     shader = mat.node_tree.nodes.get("Principled BSDF")
     rgba = (color[0], color[1], color[2], 1.0)
     shader.inputs["Base Color"].default_value = rgba
     shader.inputs["Roughness"].default_value = roughness
     shader.inputs["Metallic"].default_value = metallic
-    if emission > 0.0:
-        shader.inputs["Emission Color"].default_value = rgba
-        shader.inputs["Emission Strength"].default_value = emission
+    shader.inputs["Emission Color"].default_value = rgba
+    shader.inputs["Emission Strength"].default_value = emission
     mat.diffuse_color = rgba
-    _materials[name] = mat
     return mat
 
 
@@ -246,3 +243,13 @@ def preview(into, name, distance_factor=1.6, elevation=28.0, azimuth=35.0, size=
                         (bpy.data.lights, sun_data), (bpy.data.worlds, world), (bpy.data.scenes, scene)):
         block.remove(item)
     return png_path
+
+
+def discard(into):
+    """Removes a collection and its objects once the model is exported.
+
+    Object names are unique in a Blender file, so an object left behind would turn the next `door` into `door.001`.
+    """
+    for obj in list(into.all_objects):
+        bpy.data.objects.remove(obj)
+    bpy.data.collections.remove(into)
