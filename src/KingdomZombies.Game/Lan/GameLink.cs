@@ -22,6 +22,9 @@ public sealed partial class GameLink : Node
     private const int MostPlayers = 8;
     private const int MostStepsAFrame = 4;
 
+    // A message longer than this does not fit one packet, so it is sent the way that puts the pieces together again.
+    private const int MostLooseBytes = 1300;
+
     private readonly HashSet<int> _joined = [];
     private GameSession? _session;
     private string _playerName = "";
@@ -157,7 +160,7 @@ public sealed partial class GameLink : Node
         }
 
         byte[] bytes = MessageCodec.Encode(outgoing.Message);
-        StringName method = outgoing.IsReliable ? MethodName.TakeMessage : MethodName.TakeLooseMessage;
+        StringName method = outgoing.IsReliable || bytes.Length > MostLooseBytes ? MethodName.TakeMessage : MethodName.TakeLooseMessage;
         foreach (int peer in _joined)
         {
             if (isForAll || peer == outgoing.PlayerId)

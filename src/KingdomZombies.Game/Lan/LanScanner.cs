@@ -21,7 +21,7 @@ public sealed partial class LanScanner : Node
 
     public override void _Ready()
     {
-        _isListening = _socket.Bind(LanBeacon.Port) == Error.Ok;
+        _isListening = _socket.Bind(LanBeacon.Port, "0.0.0.0") == Error.Ok;
     }
 
     public override void _Process(double delta)
@@ -47,7 +47,12 @@ public sealed partial class LanScanner : Node
                 && int.TryParse(fields[1], NumberStyles.None, CultureInfo.InvariantCulture, out int port)
                 && int.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out int players))
             {
-                _found[$"{address}:{port}"] = (new LanGame(fields[3], address, port, players), 0d);
+                // A host with several adapters is heard at several addresses: the list shows the first.
+                string key = $"{fields[3]}:{port}";
+                if (!_found.TryGetValue(key, out (LanGame Game, double Age) known) || known.Game.Address == address)
+                {
+                    _found[key] = (new LanGame(fields[3], address, port, players), 0d);
+                }
             }
         }
     }

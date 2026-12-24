@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using Godot;
 
@@ -25,7 +27,6 @@ public sealed partial class LanBeacon : Node
         _gamePort = gamePort;
         _players = players;
         _socket.SetBroadcastEnabled(true);
-        _socket.SetDestAddress("255.255.255.255", Port);
     }
 
     public override void _Process(double delta)
@@ -37,8 +38,22 @@ public sealed partial class LanBeacon : Node
         }
 
         _wait = 1d;
-        string text = string.Create(CultureInfo.InvariantCulture, $"{Tag}|{_gamePort}|{_players()}|{_hostName}");
-        _socket.PutPacket(Encoding.UTF8.GetBytes(text));
+        byte[] packet = Encoding.UTF8.GetBytes(string.Create(CultureInfo.InvariantCulture, $"{Tag}|{_gamePort}|{_players()}|{_hostName}"));
+        foreach (string address in Targets())
+        {
+            _socket.SetDestAddress(address, Port);
+            _socket.PutPacket(packet);
+        }
+    }
+
+    // The whole network, and the network of every adapter of this machine: a machine with several adapters sends
+    // the first only through one of them.
+    private static string[] Targets()
+    {
+        IEnumerable<string> own = IP.GetLocalAddresses()
+            .Where(address => address.Contains('.', StringComparison.Ordinal) && !address.StartsWith("127.", StringComparison.Ordinal))
+            .Select(address => $"{address[..address.LastIndexOf('.')]}.255");
+        return [.. own.Prepend("255.255.255.255").Distinct(StringComparer.Ordinal)];
     }
 
     public override void _ExitTree()
