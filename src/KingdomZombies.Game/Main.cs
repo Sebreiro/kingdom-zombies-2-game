@@ -99,7 +99,7 @@ public sealed partial class Main : Node
             return;
         }
 
-        _scene?.QueueFree();
+        Retire(_scene);
         _scene = new PlayScene();
         AddChild(_scene);
         _scene.Setup(_link, () => Leave(""));
@@ -120,10 +120,21 @@ public sealed partial class Main : Node
         }
     }
 
+    // Takes a scene out of the game. It is freed at the end of the frame, and until then it must not run: its own
+    // frame would capture the mouse again after the menu freed it.
+    private static void Retire(PlayScene? scene)
+    {
+        if (scene is not null)
+        {
+            scene.ProcessMode = ProcessModeEnum.Disabled;
+            scene.QueueFree();
+        }
+    }
+
     // Ends the game on this machine and goes back to the menu, with a line about why.
     private void Leave(string reason)
     {
-        _scene?.QueueFree();
+        Retire(_scene);
         _scene = null;
         _beacon?.QueueFree();
         _beacon = null;

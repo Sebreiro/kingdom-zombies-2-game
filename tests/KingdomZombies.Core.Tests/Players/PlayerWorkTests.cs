@@ -177,6 +177,77 @@ public sealed class PlayerWorkTests
         world.Camp.Stash.Count(ItemIds.Wood).ShouldBe(1);
     }
 
+    [Fact]
+    public void Assign_AWorkerOnTheWayToTheStashWithGoods_StoresThem()
+    {
+        (GameWorld world, _) = Start();
+        Survivor worker = TestWorlds.AddSurvivor(world, 3f, 8f);
+        Building farm = world.Camp.PlaceFinished(BuildingKind.Farm, GameWorld.MainOrigin.Offset(6, 0), 0);
+        PlayerWork.Assign(world, Player, worker.Id, farm.Id);
+        GameSimulation simulation = new(world);
+        for (int tick = 0; tick < 4000 && worker.Act != SurvivorAct.Carry; tick++)
+        {
+            simulation.Step();
+        }
+
+        worker.Act.ShouldBe(SurvivorAct.Carry);
+        world.Camp.Stash.Count(ItemIds.Food).ShouldBe(0);
+
+        PlayerWork.Assign(world, Player, worker.Id, 0).ShouldBeTrue();
+
+        world.Camp.Stash.Count(ItemIds.Food).ShouldBe(2);
+    }
+
+    [Fact]
+    public void Assign_ALumberjackWhoCarriesALog_PutsTheLogDown()
+    {
+        (GameWorld world, _) = Start();
+        Survivor worker = TestWorlds.AddSurvivor(world, 3f, 8f);
+        GridCell cell = GameWorld.MainOrigin.Offset(12, 12);
+        WoodTree tree = world.Woods.Plant(cell, cell.Center, 0, 1f)!;
+        world.Woods.Strike(tree, tree.Position + new MapPoint(1.5f, 0f), 0.9f, WoodTree.FullWood);
+        world.Woods.Pass(Woodland.FallSeconds + 0.1f);
+        Log log = world.Woods.Logs.First();
+        world.Woods.PickUp(log, worker.Id).ShouldBeTrue();
+
+        PlayerWork.Assign(world, Player, worker.Id, 0).ShouldBeTrue();
+
+        world.Woods.CarriedBy(worker.Id).ShouldBeNull();
+    }
+
+    [Fact]
+    public void SetPose_UpOnAFinishedWatchtower_PutsThePlayersSurvivorUp()
+    {
+        (GameWorld world, Survivor body) = Start();
+        Building tower = world.Camp.PlaceFinished(BuildingKind.Watchtower, GameWorld.MainOrigin.Offset(6, 5), 0);
+
+        PlayerWork.SetPose(world, Player, tower.Center, 0f, 0f, SurvivorAct.Idle, isElevated: true);
+
+        body.IsElevated.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SetPose_UpWhereNoTowerStands_KeepsThePlayersSurvivorOnTheGround()
+    {
+        (GameWorld world, Survivor body) = Start();
+
+        PlayerWork.SetPose(world, Player, body.Position, 0f, 0f, SurvivorAct.Idle, isElevated: true);
+
+        body.IsElevated.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void SetPose_DownFromATower_TakesThePlayersSurvivorDown()
+    {
+        (GameWorld world, Survivor body) = Start();
+        Building tower = world.Camp.PlaceFinished(BuildingKind.Watchtower, GameWorld.MainOrigin.Offset(6, 5), 0);
+        PlayerWork.SetPose(world, Player, tower.Center, 0f, 0f, SurvivorAct.Idle, isElevated: true);
+
+        PlayerWork.SetPose(world, Player, tower.Center, 0f, 0f, SurvivorAct.Idle, isElevated: false);
+
+        body.IsElevated.ShouldBeFalse();
+    }
+
     private static (GameWorld World, Survivor Body) Start()
     {
         GameWorld world = TestWorlds.Empty();

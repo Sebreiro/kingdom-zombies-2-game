@@ -257,7 +257,7 @@ public sealed partial class PlayerHands : Node3D
         Camera3D camera = _rig.Camera;
         Vector3 from = camera.GlobalPosition;
         Godot.Collections.Dictionary hit = camera.GetWorld3D().DirectSpaceState.IntersectRay(
-            PhysicsRayQueryParameters3D.Create(from, from - (camera.GlobalBasis.Z * (melee.Reach + 0.7f)), Layers.Solid | Layers.Zombies));
+            PhysicsRayQueryParameters3D.Create(from, from - (camera.GlobalBasis.Z * (melee.Reach + 0.7f)), Layers.Solid | Layers.Zombies | Layers.Low));
         TargetBody? target = hit.Count > 0 ? hit["collider"].AsGodotObject() as TargetBody : null;
         Vector3 place = hit.Count > 0 ? hit["position"].AsVector3() : from;
         switch (target?.Kind)

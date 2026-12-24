@@ -3,6 +3,7 @@ using KingdomZombies.Core.Geometry;
 using KingdomZombies.Core.Inventory;
 using KingdomZombies.Core.Items;
 using KingdomZombies.Core.Items.Catalog;
+using KingdomZombies.Core.Loot;
 using KingdomZombies.Core.Players;
 using KingdomZombies.Core.Simulation;
 using KingdomZombies.Core.Survivors;
@@ -167,6 +168,25 @@ public sealed class ItemMoverTests
 
         magazine.Rounds.ShouldBeEmpty();
         Gear.Stowed(body.Equipment).Where(entry => entry.Item.Template.Id == "9x19_fmj").Sum(entry => entry.Item.Count).ShouldBe(15);
+    }
+
+    [Fact]
+    public void Move_AStackThatOnlyPartlyFits_SaysThatSomethingMoved()
+    {
+        (GameWorld world, Survivor body) = Start();
+        int most = world.Items.Catalog[ItemIds.Scrap].MaxStack;
+        LootBox box = world.Loot.Add(Containers.Toolbox, body.Position, 0f, 1, 1);
+        box.Grid.TryAdd(world.Items.Create(ItemIds.Scrap, most - 10)).ShouldBeTrue();
+        PlayerWork.Open(world, Player, box.Id, 0);
+        world.Store(ItemIds.Scrap, 30);
+        Item loose = InStash(world, ItemIds.Scrap);
+        world.Changes.Clear();
+
+        ItemMover.Move(world, Player, loose.Id, new StoreAddress(StoreKind.LootBox, box.Id), -1, 0, false).ShouldBeTrue();
+
+        box.Grid.Count(ItemIds.Scrap).ShouldBe(most);
+        world.Camp.Stash.Count(ItemIds.Scrap).ShouldBe(20);
+        world.Changes.LootBoxes.ShouldContain(box.Id);
     }
 
     private static (GameWorld World, Survivor Body) Start(float distance = 6f)

@@ -114,8 +114,7 @@ public sealed class GameWorld
         if (_players.Remove(playerId, out PlayerSeat? seat) && Survivors.Find(seat.SurvivorId) is Survivor body)
         {
             body.PlayerId = 0;
-            body.Errand.Restart();
-            PutDownLog(body);
+            Duty.End(this, body);
         }
     }
 
@@ -145,8 +144,8 @@ public sealed class GameWorld
 
         Changes.Happened(GameEventKind.SurvivorDied, survivor.Position, survivor.Id);
         Tally.SurvivorsLost++;
-        PutDownLog(survivor);
-        Camp.Find(survivor.WorkplaceId)?.RemoveWorker(survivor.Id);
+        Duty.PutDownLog(this, survivor);
+        LeaveWork(survivor);
         Item? pouch = survivor.IsNpc ? null : survivor.Equipment.Unequip(EquipmentSlot.Pouch);
         LeaveBag(survivor);
         Survivors.Remove(survivor);
@@ -156,7 +155,7 @@ public sealed class GameWorld
             if (!Seat(seat, pouch) && pouch is not null)
             {
                 // Nobody is left to carry it on: it stays where its owner fell.
-                Loot.PileAt(survivor.Position).Grid.TryAdd(pouch);
+                PutOnTheGround(pouch, survivor.Position);
             }
         }
 
@@ -180,12 +179,22 @@ public sealed class GameWorld
         }
     }
 
-    private void PutDownLog(Survivor survivor)
+    // Takes a survivor off the building they work in, and tells the players that its workers changed.
+    private void LeaveWork(Survivor survivor)
     {
-        if (Woods.CarriedBy(survivor.Id) is Log log)
+        if (Camp.Find(survivor.WorkplaceId) is Building workplace && workplace.RemoveWorker(survivor.Id))
         {
-            Woods.Drop(log, survivor.Position, survivor.Facing);
+            Camp.Touch(workplace);
         }
+
+        survivor.WorkplaceId = 0;
+    }
+
+    private void PutOnTheGround(Item item, MapPoint place)
+    {
+        LootBox pile = Loot.PileAt(place);
+        pile.Grid.TryAdd(item);
+        Loot.Touch(pile);
     }
 
     private void LeaveBag(Survivor survivor)
@@ -213,17 +222,22 @@ public sealed class GameWorld
         }
 
         body.PlayerId = seat.Id;
+        if (body.IsElevated && Camp.Find(body.WorkplaceId) is Building tower)
+        {
+            // A guard who stood on a tower starts on the ground beside it, not inside it.
+            body.Position = Travel.Beside(this, tower, body.Position);
+        }
+
         body.IsElevated = false;
-        StationWork.GiveBack(this, body.Errand);
-        body.Errand.Restart();
-        PutDownLog(body);
+        LeaveWork(body);
+        Duty.End(this, body);
 
         seat.SurvivorId = body.Id;
         seat.OpenBoxId = 0;
         seat.OpenSurvivorId = 0;
         if (pouch is not null && !body.Equipment.TryEquip(pouch, EquipmentSlot.Pouch))
         {
-            Loot.PileAt(body.Position).Grid.TryAdd(pouch);
+            PutOnTheGround(pouch, body.Position);
         }
 
         body.TouchGear();

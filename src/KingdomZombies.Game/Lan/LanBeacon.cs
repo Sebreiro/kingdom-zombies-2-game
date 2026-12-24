@@ -14,6 +14,9 @@ public sealed partial class LanBeacon : Node
     public const string Tag = "KZ2";
 
     private readonly PacketPeerUdp _socket = new();
+
+    // Tells this game from another with the same name, and one game heard at two addresses from two games.
+    private readonly uint _gameId = GD.Randi();
     private double _wait;
 
     // Set in Setup.
@@ -38,7 +41,7 @@ public sealed partial class LanBeacon : Node
         }
 
         _wait = 1d;
-        byte[] packet = Encoding.UTF8.GetBytes(string.Create(CultureInfo.InvariantCulture, $"{Tag}|{_gamePort}|{_players()}|{_hostName}"));
+        byte[] packet = Encoding.UTF8.GetBytes(string.Create(CultureInfo.InvariantCulture, $"{Tag}|{_gamePort}|{_players()}|{_gameId}|{_hostName}"));
         foreach (string address in Targets())
         {
             _socket.SetDestAddress(address, Port);

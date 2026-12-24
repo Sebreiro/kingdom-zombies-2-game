@@ -17,6 +17,8 @@ internal static class Travel
     /// <summary>Moves a survivor toward a point for one tick. Returns true once they are within the given distance.</summary>
     public static bool Go(GameWorld world, Survivor survivor, MapPoint target, float near, float speed, float seconds)
     {
+        // A point inside a trunk cannot be stood on: the nearest point beside the trunk stands in for it.
+        target = Trunks.Around(world.Map, world.Woods, target);
         if (survivor.Position.DistanceTo(target) <= near)
         {
             return true;
@@ -106,7 +108,7 @@ internal static class Travel
         }
 
         IReadOnlyList<GridCell> path = errand.Path;
-        while (errand.PathIndex < path.Count && survivor.Position.DistanceTo(path[errand.PathIndex].Center) < 0.5f)
+        while (errand.PathIndex < path.Count && Trunks.HasReached(world.Map, survivor.Position, path[errand.PathIndex], 0.5f))
         {
             errand.PathIndex++;
         }

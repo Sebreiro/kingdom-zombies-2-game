@@ -9,6 +9,7 @@ using KingdomZombies.Core.Items;
 using KingdomZombies.Core.Items.Catalog;
 using KingdomZombies.Core.Simulation;
 using KingdomZombies.Core.Survivors;
+using KingdomZombies.Core.Terrain;
 using Shouldly;
 using Xunit;
 
@@ -191,5 +192,61 @@ public sealed class ZombieHordeTests
 
         GridCell.At(front.Position).ShouldNotBe(wall);
         back.Position.X.ShouldBeLessThan(edge - 0.3f);
+    }
+
+    [Fact]
+    public void Step_RuinZombieOnItsWayHome_GoesAroundAWall()
+    {
+        GameWorld world = TestWorlds.Empty();
+        GridCell home = GameWorld.MainOrigin.Offset(20, 24);
+        Zombie walker = world.Horde.Spawn(world.Ids, ZombieKind.Walker, home.Center, isWaveBorn: false);
+        for (int x = 17; x <= 23; x++)
+        {
+            world.Camp.PlaceFinished(BuildingKind.Wall, GameWorld.MainOrigin.Offset(x, 22), 0);
+        }
+
+        walker.Position = GameWorld.MainOrigin.Offset(20, 20).Center;
+        GridCell middle = GameWorld.MainOrigin.Offset(20, 22);
+        bool isHome = false;
+        for (int tick = 0; tick < 1600 && !isHome; tick++)
+        {
+            world.Horde.Step(world, GameSimulation.TickSeconds);
+            var at = GridCell.At(walker.Position);
+            (at.Z == middle.Z && System.Math.Abs(at.X - middle.X) <= 2).ShouldBeFalse();
+            isHome = walker.Position.DistanceTo(home.Center) < 1f;
+        }
+
+        isHome.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Step_WaveZombieWithARockOnTheWayToItsLure_BattersTheWallAndStaysOutOfIt()
+    {
+        GameWorld world = TestWorlds.Empty();
+        world.Clock.SetFraction(DayClock.Dusk + 0.01f);
+        for (int x = -15; x <= 15; x++)
+        {
+            for (int z = -6; z <= 8; z++)
+            {
+                if (x is -15 or 15 || z is -6 or 8)
+                {
+                    world.Camp.PlaceFinished(BuildingKind.Wall, GameWorld.MainOrigin.Offset(x, z), 0);
+                }
+            }
+        }
+
+        GridCell here = GameWorld.MainOrigin.Offset(1, 9);
+        world.Map.Set(here.Offset(1, 0), CellUse.Rock);
+        Zombie walker = world.Horde.Spawn(world.Ids, ZombieKind.Walker, here.Center + new MapPoint(0.6f, 0f), isWaveBorn: true);
+        walker.LureTo = here.Center + new MapPoint(30f, 0f);
+        walker.LureSeconds = 15f;
+
+        for (int tick = 0; tick < 200; tick++)
+        {
+            world.Horde.Step(world, GameSimulation.TickSeconds);
+            world.Map.IsOpenTo(GridCell.At(walker.Position), Walker.Zombie).ShouldBeTrue();
+        }
+
+        world.Camp.Buildings.ShouldContain(building => building.Kind == BuildingKind.Wall && building.Health < building.Stats.Health);
     }
 }

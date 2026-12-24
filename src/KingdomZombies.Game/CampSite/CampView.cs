@@ -119,7 +119,8 @@ public sealed partial class CampView : Node3D
         node.GuardHeight = ModelLibrary.Find(model, "guard_point")?.Position.Y ?? 0f;
         if (building.Kind == BuildingKind.SpikeTrap)
         {
-            Colliders.AddBox(model, TargetKind.Building, building.Id, Layers.Usable, new Aabb(-0.9f, 0f, -0.9f, 1.8f, 0.5f, 1.8f));
+            // A trap is walked and shot over, but it can be used, and hammered when it is worn.
+            Colliders.AddBox(model, TargetKind.Building, building.Id, Layers.Usable | Layers.Low, new Aabb(-0.9f, 0f, -0.9f, 1.8f, 0.5f, 1.8f));
         }
         else
         {

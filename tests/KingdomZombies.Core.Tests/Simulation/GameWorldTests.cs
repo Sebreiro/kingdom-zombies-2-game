@@ -1,4 +1,5 @@
 using System.Linq;
+using KingdomZombies.Core.Camp;
 using KingdomZombies.Core.Changes;
 using KingdomZombies.Core.Forest;
 using KingdomZombies.Core.Geometry;
@@ -8,6 +9,7 @@ using KingdomZombies.Core.Loot;
 using KingdomZombies.Core.Players;
 using KingdomZombies.Core.Simulation;
 using KingdomZombies.Core.Survivors;
+using KingdomZombies.Core.Terrain;
 using Shouldly;
 using Xunit;
 
@@ -192,5 +194,68 @@ public sealed class GameWorldTests
 
         world.Woods.CarriedBy(survivor.Id).ShouldBeNull();
         log.Position.ShouldBe(survivor.Position);
+    }
+
+    [Fact]
+    public void Bury_AWorker_MarksTheirBuildingAsChanged()
+    {
+        GameWorld world = TestWorlds.Empty();
+        Survivor worker = TestWorlds.AddSurvivor(world, 0f, 8f);
+        TestWorlds.AddSurvivor(world, 3f, 8f);
+        Building farm = TestWorlds.AddWorkplace(world, BuildingKind.Farm, 5, 4, worker);
+        world.Changes.Clear();
+
+        world.Bury(worker);
+
+        farm.Workers.ShouldBeEmpty();
+        world.Changes.Buildings.ShouldContain(farm.Id);
+    }
+
+    [Fact]
+    public void Join_AsASurvivorWithWork_FreesTheirPlaceInTheBuilding()
+    {
+        GameWorld world = TestWorlds.Empty();
+        Survivor worker = TestWorlds.AddSurvivor(world, 0f, 8f);
+        Building farm = TestWorlds.AddWorkplace(world, BuildingKind.Farm, 5, 4, worker);
+        world.Changes.Clear();
+
+        world.Join(1, "Ann");
+
+        worker.WorkplaceId.ShouldBe(0);
+        farm.Workers.ShouldBeEmpty();
+        world.Changes.Buildings.ShouldContain(farm.Id);
+    }
+
+    [Fact]
+    public void Join_AsAGuardWhoStandsOnATower_StartsOnTheGroundBesideIt()
+    {
+        GameWorld world = TestWorlds.Empty();
+        Survivor guard = TestWorlds.AddSurvivor(world, 0f, 8f);
+        Building tower = TestWorlds.AddWorkplace(world, BuildingKind.Watchtower, 6, 5, guard);
+        guard.Position = tower.Center;
+        guard.IsElevated = true;
+
+        world.Join(1, "Ann");
+
+        guard.IsElevated.ShouldBeFalse();
+        world.Map.IsOpenTo(GridCell.At(guard.Position), Walker.Survivor).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Bury_PlayerWithAPouchBesideAnOlderBag_MarksTheBagAsChanged()
+    {
+        GameWorld world = TestWorlds.Empty();
+        Survivor only = TestWorlds.AddSurvivor(world, 0f, 8f);
+        world.Join(1, "Ann");
+        Item pouch = world.Items.Create("pouch_small");
+        only.Equipment.TryEquip(pouch, EquipmentSlot.Pouch);
+        LootBox older = world.Loot.PileAt(only.Position);
+        older.Grid.TryAdd(world.Items.Create("bandage"));
+        world.Changes.Clear();
+
+        world.Bury(only);
+
+        LootBox holder = world.Loot.Boxes.Single(box => box.Grid.Placements.Any(placement => placement.Item == pouch));
+        world.Changes.LootBoxes.ShouldContain(holder.Id);
     }
 }

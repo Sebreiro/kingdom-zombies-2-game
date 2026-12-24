@@ -33,7 +33,7 @@ Every building has three levels. A higher level works faster or holds more, and 
 | Kitchen | A cook | Saves a share of the food the camp eats at dawn |
 | Infirmary | A medic | Makes bandages, and from level 2 splints and first-aid kits. Heals everyone near the main building while a medic works |
 | Armory | A gunsmith | Makes ammunition from scrap and gunpowder |
-| Watchtower | Guards | A guard on it shoots further and over the walls. A guard needs a gun |
+| Watchtower | Guards | A guard on it shoots further and over the walls. A guard needs a gun. Zombies cannot reach who stands up there, a guard or a player who climbed up |
 | Radio tower | none | Shortens the wait for new survivors |
 | Wall | none | Stops zombies until they break it |
 | Gate | none | A wall that survivors walk through |

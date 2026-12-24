@@ -133,4 +133,64 @@ public sealed class SurvivorWorkTests
         TestWorlds.Run(simulation, 90f);
         world.Camp.Stash.Count(ItemIds.Parts).ShouldBe(1);
     }
+
+    [Fact]
+    public void Step_BuilderWhosePathCrossesATreeInTheMiddleOfItsCell_GetsPastTheTree()
+    {
+        GameWorld world = TestWorlds.Empty();
+        TestWorlds.AddSurvivor(world, 0f, 8f);
+        GridCell gap = GameWorld.MainOrigin.Offset(1, 8);
+        for (int x = -12; x <= 14; x++)
+        {
+            // Two walls with gaps that are not in line: from the first gap the tent cannot be walked to straight.
+            if (x != 1)
+            {
+                world.Camp.PlaceFinished(BuildingKind.Wall, GameWorld.MainOrigin.Offset(x, 8), 0);
+            }
+
+            if (x != 6)
+            {
+                world.Camp.PlaceFinished(BuildingKind.Wall, GameWorld.MainOrigin.Offset(x, 10), 0);
+            }
+        }
+
+        world.Woods.Plant(gap, gap.Center + new MapPoint(0.05f, 0f), 0, 1f);
+        world.Store(ItemIds.Wood, 10);
+        world.Store(ItemIds.Cloth, 6);
+        Building tent = world.Camp.Place(BuildingKind.Tent, GameWorld.MainOrigin.Offset(6, 13), 0)!;
+        GameSimulation simulation = new(world);
+
+        TestWorlds.Run(simulation, 60f);
+
+        tent.WorkLeft.ShouldBeLessThan(tent.Stats.BuildSeconds);
+    }
+
+    [Fact]
+    public void Step_CraftsmanWhoseWorkshopIsTornDown_DoesNotBuildWithTheTimeSpentThere()
+    {
+        GameWorld world = TestWorlds.Empty();
+        world.Store(ItemIds.Scrap, 2);
+        world.Store(ItemIds.Wood, 1);
+        Survivor smith = TestWorlds.AddSurvivor(world, 0f, 8f);
+        Building workshop = TestWorlds.AddWorkplace(world, BuildingKind.Workshop, 5, 4, smith);
+        GameSimulation simulation = new(world);
+        for (int tick = 0; tick < 1200 && world.Camp.Stash.Count(ItemIds.Scrap) > 0; tick++)
+        {
+            simulation.Step();
+        }
+
+        TestWorlds.Run(simulation, 22f);
+        world.Camp.Demolish(workshop, world.Items).ShouldBeTrue();
+        world.Store(ItemIds.Wood, 10);
+        world.Store(ItemIds.Cloth, 6);
+        Building tent = world.Camp.Place(BuildingKind.Tent, GameWorld.MainOrigin.Offset(5, 4), 0)!;
+        float whole = tent.WorkLeft;
+        for (int tick = 0; tick < 1200 && tent.WorkLeft >= whole; tick++)
+        {
+            simulation.Step();
+        }
+
+        tent.WorkLeft.ShouldBeLessThan(whole);
+        tent.WorkLeft.ShouldBeGreaterThan(whole - 2f);
+    }
 }

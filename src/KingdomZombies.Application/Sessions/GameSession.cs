@@ -47,6 +47,7 @@ public sealed class GameSession
     {
         World.Join(playerId, name);
         _selfSent.Remove(playerId);
+        _collector.SendStashAgain();
         return new WorldMessage
         {
             PlayerId = playerId,

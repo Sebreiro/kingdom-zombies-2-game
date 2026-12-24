@@ -21,8 +21,12 @@ public static class PlayerWork
     private const float StashDropDistance = 7f;
     private const int AlarmFromMainLevel = 2;
 
-    /// <summary>Puts the player's survivor where the player's own game says they are.</summary>
-    public static void SetPose(GameWorld world, int playerId, MapPoint position, float facing, float pitch, SurvivorAct act)
+    /// <summary>
+    /// Puts the player's survivor where the player's own game says they are, and up on a tower when they say so
+    /// and stand on one.
+    /// </summary>
+    public static void SetPose(
+        GameWorld world, int playerId, MapPoint position, float facing, float pitch, SurvivorAct act, bool isElevated = false)
     {
         if (world.BodyOf(playerId) is not Survivor body)
         {
@@ -34,6 +38,11 @@ public static class PlayerWork
         body.Facing = facing;
         body.Pitch = pitch;
         body.Act = act;
+
+        // A player is up only where a finished tower or command post stands under them: zombies leave them alone there.
+        var cell = GridCell.At(body.Position);
+        body.IsElevated = isElevated && world.Map.UseAt(cell) == CellUse.Building
+            && world.Camp.Find(world.Map.OwnerAt(cell)) is { IsBuilt: true, Definition.Work: WorkStyle.Guard };
     }
 
     /// <summary>Takes the item of a gear slot into the player's hands.</summary>
@@ -130,8 +139,7 @@ public static class PlayerWork
         }
 
         worker.WorkplaceId = 0;
-        StationWork.GiveBack(world, worker.Errand);
-        worker.Errand.Restart();
+        Duty.End(world, worker);
         if (next is not null && next.AddWorker(worker.Id))
         {
             worker.WorkplaceId = next.Id;

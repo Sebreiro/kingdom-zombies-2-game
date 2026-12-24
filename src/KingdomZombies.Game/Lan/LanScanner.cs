@@ -41,17 +41,18 @@ public sealed partial class LanScanner : Node
 
         while (_isListening && _socket.GetAvailablePacketCount() > 0)
         {
-            string[] fields = Encoding.UTF8.GetString(_socket.GetPacket()).Split('|', 4);
+            string[] fields = Encoding.UTF8.GetString(_socket.GetPacket()).Split('|', 5);
             string address = _socket.GetPacketIP();
-            if (fields.Length == 4 && fields[0] == LanBeacon.Tag
+            if (fields.Length == 5 && fields[0] == LanBeacon.Tag
                 && int.TryParse(fields[1], NumberStyles.None, CultureInfo.InvariantCulture, out int port)
                 && int.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out int players))
             {
-                // A host with several adapters is heard at several addresses: the list shows the first.
-                string key = $"{fields[3]}:{port}";
+                // A host with several adapters is heard at several addresses: the list shows the first. The game's
+                // own number is the key, so two hosts with the same name are two lines.
+                string key = fields[3];
                 if (!_found.TryGetValue(key, out (LanGame Game, double Age) known) || known.Game.Address == address)
                 {
-                    _found[key] = (new LanGame(fields[3], address, port, players), 0d);
+                    _found[key] = (new LanGame(fields[4], address, port, players), 0d);
                 }
             }
         }

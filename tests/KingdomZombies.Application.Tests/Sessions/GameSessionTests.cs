@@ -180,6 +180,42 @@ public sealed class GameSessionTests
         session.World.Survivors.All.ShouldAllBe(survivor => survivor.IsNpc);
     }
 
+    [Fact]
+    public void Apply_PoseCommandUpOnAWatchtower_ShowsEveryoneTheSurvivorUp()
+    {
+        GameSession session = new(seed: 1);
+        session.Join(Player, "Ann");
+        Survivor body = session.World.BodyOf(Player)!;
+        Building tower = session.World.Camp.PlaceFinished(BuildingKind.Watchtower, GameWorld.MainOrigin.Offset(6, 6), 0);
+
+        session.Apply(Player, new PoseCommand(body.Id, tower.Center.X, tower.Center.Z, 0f, 0f, SurvivorAct.Idle, IsElevated: true));
+        Run(session, 2);
+
+        SnapshotMessage snapshot = session.TakeOutgoing().Select(outgoing => outgoing.Message).OfType<SnapshotMessage>().Last();
+        snapshot.Survivors.Single(survivor => survivor.Id == body.Id).IsElevated.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Join_BetweenAStashChangeAndItsUndo_SendsTheTabAgain()
+    {
+        GameSession session = new(seed: 1);
+        session.Join(Player, "Ann");
+        Run(session, 10);
+        session.TakeOutgoing();
+        Stash stash = session.World.Camp.Stash;
+        GridPlacement taken = stash.Tabs[0].Placements[0];
+        stash.Tabs[0].Remove(taken.Item);
+        stash.Touch();
+
+        session.Join(2, "Bob");
+        stash.Tabs[0].TryPlace(taken.Item, taken.X, taken.Y, taken.IsRotated).ShouldBeTrue();
+        stash.Touch();
+        Run(session, 10);
+
+        StashTabData[] tabs = [.. session.TakeOutgoing().Select(outgoing => outgoing.Message).OfType<ChangesMessage>().SelectMany(changes => changes.StashTabs)];
+        tabs.Select(tab => tab.Index).ShouldContain(0);
+    }
+
     private static void Run(GameSession session, int ticks)
     {
         for (int tick = 0; tick < ticks; tick++)

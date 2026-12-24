@@ -7,6 +7,7 @@ using KingdomZombies.Core.Inventory;
 using KingdomZombies.Core.Simulation;
 using KingdomZombies.Core.Survivors;
 using KingdomZombies.Core.Terrain;
+using KingdomZombies.Game.CampSite;
 using KingdomZombies.Game.Lan;
 using KingdomZombies.Game.Scenery;
 
@@ -50,6 +51,7 @@ public sealed partial class PlayerRig : CharacterBody3D
 
     // Set in Setup.
     private GameLink _link = null!;
+    private CampView _camp = null!;
 
     public Camera3D Camera => _camera;
 
@@ -99,9 +101,11 @@ public sealed partial class PlayerRig : CharacterBody3D
         _head.AddChild(_camera);
     }
 
-    public void Setup(GameLink link)
+    /// <summary>Gives the body the link and the camp, which knows where the platform of a tower is.</summary>
+    public void Setup(GameLink link, CampView camp)
     {
         _link = link;
+        _camp = camp;
     }
 
     /// <summary>Puts the body at a place on the map, looking a given way.</summary>
@@ -151,7 +155,7 @@ public sealed partial class PlayerRig : CharacterBody3D
         if (_poseWait <= 0f)
         {
             _poseWait = GameSimulation.TickSeconds;
-            _link.Send(new PoseCommand(_bodyId, GlobalPosition.X, GlobalPosition.Z, _yaw + Mathf.Pi, _pitch, Act()), isReliable: false);
+            _link.Send(new PoseCommand(_bodyId, GlobalPosition.X, GlobalPosition.Z, _yaw + Mathf.Pi, _pitch, Act(), IsOnPlatform()), isReliable: false);
         }
     }
 
@@ -169,6 +173,8 @@ public sealed partial class PlayerRig : CharacterBody3D
         {
             GlobalPosition = MapSpace.ToScene(me.X, me.Z, 0.05f);
             _yaw = me.Facing - Mathf.Pi;
+            _pitch = 0f;
+            _lean = 0f;
             Velocity = Vector3.Zero;
             Stance = Stance.Standing;
             Stamina = MostStamina;
@@ -185,7 +191,12 @@ public sealed partial class PlayerRig : CharacterBody3D
         _yaw = _watch;
         _pitch = -Mathf.Atan2(WatchHeight, WatchDistance);
         Rotation = new Vector3(0f, _yaw, 0f);
+
+        // What the body did last is over: no lean, no sight held to the eye.
+        _lean = 0f;
+        _head.Position = new Vector3(0f, _eyeHeights[0], 0f);
         _head.Rotation = new Vector3(_pitch, 0f, 0f);
+        _camera.Fov = BaseFov;
     }
 
     private void ReadStance()
@@ -243,6 +254,13 @@ public sealed partial class PlayerRig : CharacterBody3D
         _head.Rotation = new Vector3(_pitch, 0f, -_lean * 0.2f);
         float fov = IsAiming ? BaseFov / (Zoom > 1f ? Zoom : 1.25f) : BaseFov + (IsSprinting ? 5f : 0f);
         _camera.Fov = Mathf.Lerp(_camera.Fov, fov, Mathf.Min(1f, seconds * 12f));
+    }
+
+    // Whether the body stands up on the platform of a tower. The host is told, so that zombies leave it alone.
+    private bool IsOnPlatform()
+    {
+        float height = _camp.GuardHeightAt(GlobalPosition);
+        return height > 0f && GlobalPosition.Y > height * 0.5f;
     }
 
     private SurvivorAct Act()

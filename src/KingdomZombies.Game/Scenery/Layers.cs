@@ -13,4 +13,7 @@ internal static class Layers
     public const uint Usable = 4;
 
     public const uint Player = 8;
+
+    /// <summary>What lies low on the ground: a swing lands on it, a walker and a bullet pass over. A spike trap.</summary>
+    public const uint Low = 16;
 }

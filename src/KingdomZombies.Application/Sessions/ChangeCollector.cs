@@ -45,6 +45,16 @@ internal sealed class ChangeCollector
         };
     }
 
+    /// <summary>
+    /// Has every stash tab sent again when the stash is next due. A player who joins gets the stash as it is at
+    /// that moment, which can differ from what was sent last, and a change that is undone would then go unseen.
+    /// </summary>
+    public void SendStashAgain()
+    {
+        _stashVersion = -1;
+        _tabs.Clear();
+    }
+
     /// <summary>Returns what changed since the last call and forgets the world's own list of changes.</summary>
     public ChangesMessage Collect(GameSimulation simulation, bool isStashDue)
     {

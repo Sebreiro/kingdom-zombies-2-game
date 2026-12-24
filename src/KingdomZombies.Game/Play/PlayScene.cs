@@ -93,7 +93,7 @@ public sealed partial class PlayScene : Node3D
         _camp.Setup(client);
         _crowd.Setup(client, _camp);
         _logs.Setup(PlaceOf);
-        _player.Setup(link);
+        _player.Setup(link, _camp);
         _bullets.Setup(link, _effects);
         _hands.Setup(_player, link, _effects, _bullets, _sounds, _hud.Notice);
         _use.Setup(_player, link, Open);

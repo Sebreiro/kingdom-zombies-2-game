@@ -70,4 +70,22 @@ public sealed class SurvivorFightTests
         world.Camp.Stash.Count("762x39_fmj").ShouldBeLessThan(40);
         (WeaponAssembly.MagazineOf(rifle)!.Rounds.Count + (rifle.Chambered is null ? 0 : 1)).ShouldBeGreaterThan(0);
     }
+
+    [Fact]
+    public void Step_SurvivorWhoseGunLacksItsMagazine_FightsWithTheKnife()
+    {
+        GameWorld world = TestWorlds.Empty();
+        Survivor fighter = TestWorlds.AddSurvivor(world, 0f, 10f, ItemIds.Knife);
+        Item pistol = world.Items.Build(WeaponBuilds.Of("p9"));
+        pistol.Chambered = GameItems.Catalog["9x19_fmj"];
+        pistol.RemovePart(SlotIds.Magazine).ShouldBeTrue();
+        fighter.Equipment.TryEquip(pistol, EquipmentSlot.Sidearm);
+        world.Horde.Spawn(world.Ids, ZombieKind.Walker, fighter.Position + new MapPoint(0f, 6f), isWaveBorn: false);
+        GameSimulation simulation = new(world);
+
+        TestWorlds.Run(simulation, 30f);
+
+        world.Horde.Count.ShouldBe(0);
+        fighter.IsAlive.ShouldBeTrue();
+    }
 }

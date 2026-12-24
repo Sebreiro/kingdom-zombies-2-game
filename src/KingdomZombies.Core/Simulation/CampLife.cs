@@ -66,6 +66,10 @@ public sealed class CampLife
             foreach (Survivor survivor in mouths)
             {
                 survivor.Health.Wither(HungerHarm * missing);
+                if (!survivor.IsAlive)
+                {
+                    world.Bury(survivor);
+                }
             }
         }
 
@@ -137,7 +141,7 @@ public sealed class CampLife
         foreach (Survivor survivor in world.Survivors.All)
         {
             BodyHealth health = survivor.Health;
-            if (health.Total >= health.TotalMaximum || survivor.Position.DistanceTo(world.Camp.Main.Center) > CampRange)
+            if (!survivor.IsAlive || health.Total >= health.TotalMaximum || survivor.Position.DistanceTo(world.Camp.Main.Center) > CampRange)
             {
                 continue;
             }

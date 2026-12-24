@@ -121,14 +121,17 @@ public static class ItemMover
             return Merge(spot, target);
         }
 
+        int before = item.Count;
         spot.Remove();
         if (x < 0 ? grid.TryAdd(item) : grid.TryPlace(item, x, y, isRotated))
         {
             return true;
         }
 
+        // A stack can top up the stacks that are there and still have pieces left: those stay where they were,
+        // and the move counts, so that everyone is told about both ends.
         spot.Restore();
-        return false;
+        return item.Count != before;
     }
 
     private static bool Merge(ItemSpot spot, Item target)
@@ -204,15 +207,16 @@ public static class ItemMover
     private static bool Drop(GameWorld world, ItemReach reach, ItemSpot spot)
     {
         LootBox pile = world.Loot.PileAt(reach.Body.Position);
+        int before = spot.Item.Count;
         spot.Remove();
-        if (pile.Grid.TryAdd(spot.Item))
+        bool isAllDown = pile.Grid.TryAdd(spot.Item);
+        if (!isAllDown)
         {
-            world.Loot.Touch(pile);
-            return true;
+            spot.Restore();
         }
 
-        spot.Restore();
-        return false;
+        world.Loot.Touch(pile);
+        return isAllDown || spot.Item.Count != before;
     }
 
     private static bool PlaceApart(ItemGrid grid, Item item)

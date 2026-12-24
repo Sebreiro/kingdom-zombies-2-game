@@ -1,6 +1,5 @@
 using System.Linq;
 using KingdomZombies.Core.Camp;
-using KingdomZombies.Core.Forest;
 using KingdomZombies.Core.Simulation;
 
 namespace KingdomZombies.Core.Survivors;
@@ -25,7 +24,7 @@ public static class SurvivorMind
         {
             errand.WasCalledToArms = isCalled;
             errand.HasArmed = false;
-            Interrupt(world, survivor);
+            Duty.Pause(world, survivor);
         }
 
         if (!isGuard)
@@ -96,24 +95,12 @@ public static class SurvivorMind
         Building? building = world.Camp.Find(survivor.WorkplaceId);
         if (building is null || !building.Workers.Contains(survivor.Id))
         {
-            StationWork.GiveBack(world, survivor.Errand);
+            // The work that was under way ended with the building: its time does not count for the next work.
+            Duty.Pause(world, survivor);
             survivor.WorkplaceId = 0;
             return null;
         }
 
         return building.IsBuilt ? building : null;
-    }
-
-    private static void Interrupt(GameWorld world, Survivor survivor)
-    {
-        if (world.Woods.CarriedBy(survivor.Id) is Log log)
-        {
-            world.Woods.Drop(log, survivor.Position, survivor.Facing);
-        }
-
-        StationWork.GiveBack(world, survivor.Errand);
-        survivor.Errand.Step = 0;
-        survivor.Errand.TargetId = 0;
-        survivor.Errand.Timer = 0f;
     }
 }

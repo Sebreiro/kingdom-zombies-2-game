@@ -30,6 +30,7 @@ internal static class SurvivorArms
         foreach (EquipmentSlot slot in _gunSlots)
         {
             if (survivor.Equipment.In(slot) is Item { Template.Weapon: not null } gun
+                && WeaponAssembly.Measure(gun).IsComplete
                 && (gun.Chambered is not null || (WeaponAssembly.MagazineOf(gun)?.Rounds.Count ?? 0) > 0
                     || (WeaponAssembly.MagazineOf(gun) is not null && HasRounds(world, survivor, gun.Template.Weapon.Caliber))))
             {

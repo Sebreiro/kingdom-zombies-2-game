@@ -102,9 +102,9 @@ internal static class ZombieMind
         {
             Batter(world, zombie, next);
         }
-        else if (zombie.IsWaveBorn && field?.NextFrom(here) is GridCell viaField)
+        else if (zombie.IsWaveBorn && field?.NextFrom(here) is not null)
         {
-            Move(world, zombie, viaField.Center, seconds);
+            FollowField(world, zombie, field, seconds);
         }
         else
         {
@@ -147,9 +147,9 @@ internal static class ZombieMind
             return;
         }
 
-        MapPoint waypoint = zombie.Path[zombie.PathIndex].Center;
-        Move(world, zombie, waypoint, seconds);
-        if (zombie.Position.DistanceTo(waypoint) < 0.4f)
+        GridCell waypoint = zombie.Path[zombie.PathIndex];
+        Move(world, zombie, waypoint.Center, seconds);
+        if (Trunks.HasReached(world.Map, zombie.Position, waypoint, 0.4f))
         {
             zombie.PathIndex++;
         }
@@ -159,7 +159,21 @@ internal static class ZombieMind
     {
         if (zombie.Position.DistanceTo(zombie.WanderTo) > 0.8f)
         {
-            Move(world, zombie, zombie.WanderTo, seconds * 0.5f);
+            // A chase or a noise can leave a wall, a rock or a ruin between the zombie and its spot: it goes around.
+            if (Sight.CanWalk(world.Map, zombie.Position, zombie.WanderTo, Walker.Zombie))
+            {
+                Move(world, zombie, zombie.WanderTo, seconds * 0.5f);
+            }
+            else
+            {
+                FollowPath(world, zombie, zombie.WanderTo, seconds * 0.5f);
+                if (zombie.PathIndex >= zombie.Path.Count)
+                {
+                    // No way leads there: the zombie stays where it is.
+                    zombie.WanderTo = zombie.Position;
+                }
+            }
+
             return;
         }
 
