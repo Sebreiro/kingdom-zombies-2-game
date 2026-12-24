@@ -134,6 +134,8 @@ public static class WorldCodec
             Energy = MathF.Floor(needs.Energy),
             Water = MathF.Floor(needs.Water),
             IsInPain = health.IsInPain,
+            LegFactor = health.LegFactor,
+            ArmFactor = health.ArmFactor,
         };
     }
 

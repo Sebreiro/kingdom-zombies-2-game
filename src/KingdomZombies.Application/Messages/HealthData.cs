@@ -19,4 +19,10 @@ public sealed record HealthData
     public float Water { get; init; }
 
     public bool IsInPain { get; init; }
+
+    /// <summary>The share of walking speed the legs still allow.</summary>
+    public float LegFactor { get; init; } = 1f;
+
+    /// <summary>The share of steadiness the arms still allow.</summary>
+    public float ArmFactor { get; init; } = 1f;
 }
