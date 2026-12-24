@@ -49,7 +49,7 @@ public static class PlayerWork
     public static bool PickUpLog(GameWorld world, int playerId, int logId)
     {
         return world.BodyOf(playerId) is Survivor body && world.Woods.FindLog(logId) is Log log
-            && world.Woods.CarriedBy(body.Id) is null && log.Position.DistanceTo(body.Position) <= LogReach
+            && world.Woods.CarriedBy(body.Id) is null && log.DistanceTo(body.Position) <= LogReach
             && world.Woods.PickUp(log, body.Id);
     }
 

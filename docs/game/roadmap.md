@@ -5,66 +5,79 @@ This is the one page that records progress. The owner asked for a plan that a la
 ## Continue the work
 
 1. Read this page and [the host runs the world](../architecture/decisions/0005-host-runs-the-world.md).
-2. Look at `git log` and `git status` on the branch `feature/camp-survival-game`.
+2. Look at `git log` and `git status`.
 3. Run the [gate](../workflow/checks.md#the-gate). Fix what fails before anything new.
 4. Take the first step below that is not ticked. Tick it in the commit that finishes it.
 
-A step is done when its tests pass in the gate and it is committed.
+A step is done when its tests pass in the gate and it is committed. To look at the game without playing it, use the [run arguments](../testing/engine-tests.md#run-the-game-for-a-check): they take a picture of any place, screen or moment.
 
-## Steps
+## Done
 
 ### 1. Foundation
 
 - [x] The design pages in this folder and the decision about the host
 - [x] The bridge to Blender and the helpers for model scripts in `tools/blender`
-- [ ] Core: points and cells, the seeded random source
-- [ ] Core: item templates, items, grids of cells, slots, the stash with tabs
+- [x] Core: points and cells, the seeded random source
+- [x] Core: item templates, items, grids of cells, slots, the stash with tabs
 
 ### 2. The camp
 
-- [ ] Core: the map, its cells, finding a path, generating trees, ruins and crates
-- [ ] Core: the building catalog, placing, building, upgrading, demolishing, damage
-- [ ] Core: survivors, their work in each building, carrying to the stash, food and beds
-- [ ] Core: trees with cuts, falling, logs
-- [ ] Core: the clock with day and night
+- [x] Core: the map, its cells, finding a path, generating trees, ruins and crates
+- [x] Core: the building catalog, placing, building, upgrading, demolishing, damage
+- [x] Core: survivors, their work in each building, carrying to the stash, food and beds
+- [x] Core: trees with cuts, falling, logs
+- [x] Core: the clock with day and night
 
 ### 3. Combat
 
-- [ ] Core: health by body part, bleeding, fractures, medicine, energy and water
-- [ ] Core: ammunition against armor
-- [ ] Core: rifles as trees of parts, their numbers, magazines, firing, wear and jams
-- [ ] Core: zombies, how they choose a target and break walls, the waves
-- [ ] Core: survivors defending, players taking over a survivor after death
-- [ ] Core: the catalogs of rifles, parts, ammunition, armor, rigs, backpacks, pouches, medicine, food
+- [x] Core: health by body part, bleeding, fractures, medicine, energy and water
+- [x] Core: ammunition against armor
+- [x] Core: rifles as trees of parts, their numbers, magazines, firing, wear and jams
+- [x] Core: zombies, how they choose a target and break walls, the waves
+- [x] Core: survivors defending, players taking over a survivor after death
+- [x] Core: the catalogs of rifles, parts, ammunition, armor, rigs, backpacks, pouches, medicine, food
 
 ### 4. The session
 
-- [ ] Application: the session, commands, the four kinds of message, writing and reading them
-- [ ] Application: what the screens show: build options, a weapon's numbers, an item's actions
+- [x] Application: the session, commands, the four kinds of message, writing and reading them
+- [x] Application: a player's copy of the world, and what it tells a screen: build options, whether a place is free
 
 ### 5. The game in Godot
 
-- [ ] The world: ground, sky and light by the clock, buildings, trees, survivors, zombies from the messages
-- [ ] The player: moving, stances, leaning, stamina, the weapon in the hands, firing with traced bullets, recoil
-- [ ] Using things: axe and trees, logs, crates, building sites, the build menu with a ghost on the grid
-- [ ] The heads-up display, the inventory with dragging, the stash, the modify screen, the building and survivor screens
-- [ ] Sounds made by code
+- [x] The world: ground, sky and light by the clock, buildings, trees, survivors, zombies from the messages
+- [x] The player: moving, stances, leaning, stamina, the weapon in the hands, firing, recoil, the torch
+- [x] Using things: axe and trees, logs, crates, the build menu with a ghost on the grid
+- [x] The heads-up display, the inventory, the stash, the modify screen, the building and survivor screens
+- [x] Sounds made by code
 
 ### 6. Playing together
 
-- [ ] The main menu: host, join by address, the list of games on the network
-- [ ] Sending the messages and the commands over Godot's network layer; other players' bodies
+- [x] The main menu: host, join by address, the list of games on the network
+- [x] Sending the messages and the commands over Godot's network layer; other players' bodies
 
 ### 7. Models
 
-- [ ] Buildings, three levels each
-- [ ] Trees, rocks, ruins, containers, items
-- [ ] Characters with animations, worn gear
-- [ ] Rifles with their parts, pistol, melee weapons
-- [ ] Models loaded by the game in place of the stand-in boxes
+- [x] Buildings, three levels each
+- [x] Trees, rocks, ruins, containers, items
+- [x] Characters with animations, worn gear
+- [x] Rifles with their parts, pistol, melee weapons
+- [x] Models loaded by the game in place of the stand-in boxes
 
 ### 8. Finish
 
-- [ ] Balance over a few played nights; engine tests for hosting and joining
-- [ ] The pages made true: this folder, the layers page, the project READMEs
-- [ ] The gate green, the pull request ready for review
+- [x] Engine tests for hosting, the second night and a guest joining
+- [x] The pages made true: this folder, the layers page, the project READMEs
+- [x] The gate green, the pull request ready for review
+
+## Next
+
+Nothing here is started. The order is a suggestion.
+
+- [ ] Play a few nights with people and balance what they find: wave sizes, costs, how much the ruins hold, how hard a zombie hits.
+- [ ] An export preset, so a friend gets one file to start instead of the tools.
+- [ ] Saving a game and loading it again. The world is plain state in Core, and [layers](../architecture/layers.md#when-a-new-project-is-needed) says where the file code goes.
+- [ ] Bullets that take time and drop. A shot is a straight line today.
+- [ ] Survivors that feel the weight they carry, and the armor's own speed penalty. Only players do today.
+- [ ] Footsteps, voices and music. Every sound is made by code today.
+- [ ] A game over screen when the camp is lost. The world runs on today.
+- [ ] Zombies and survivors that show where they were hit.

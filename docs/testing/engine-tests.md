@@ -80,7 +80,7 @@ To look at the game without playing it, start it with a window and ask for a pic
 | `--snap-after=6` | The seconds until the picture. Three without it |
 | `--menu` | The picture is one of the main menu |
 | `--warp=203,216,8,-4` | Puts the player at x and z, turned and tilted by degrees. The camp center is at 201, 201 |
-| `--visit=zombie` | Puts the player in front of the nearest `zombie`, `tree`, `box` or `ruin` |
+| `--visit=zombie` | Puts the player in front of the nearest `zombie`, `tree`, `box` or `ruin`. `--tilt=-35` makes them look down by that many degrees there |
 | `--press=fire@1.5,aim@2+3` | Presses an input action at a second of the run, held for 0.1 seconds or for the seconds after `+` |
 | `--open=build` | Opens a screen two seconds before the picture: `inventory`, `build`, `building`, `survivor`, `pause`, `ghost` |
 

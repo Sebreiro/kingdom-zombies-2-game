@@ -15,7 +15,7 @@ namespace KingdomZombies.Game.Play;
 /// <summary>
 /// A run of the game for a check without a person at the keyboard. The arguments after "--" ask for it:
 /// "--warp=x,z,turn,tilt" puts the player somewhere, "--visit=ruin", "zombie", "tree" or "box" puts them in front
-/// of one, "--press=action@seconds+held,..." presses keys, "--open=name" opens a screen two seconds before the end,
+/// of one, tilted by "--tilt=degrees", "--press=action@seconds+held,..." presses keys, "--open=name" opens a screen two seconds before the end,
 /// and "--snap=file" saves a picture of the screen after "--snap-after=seconds" and ends the game.
 /// </summary>
 public sealed partial class SmokeRun : Node
@@ -26,6 +26,7 @@ public sealed partial class SmokeRun : Node
     private float[]? _warp;
     private string? _open;
     private string? _visit;
+    private string[] _arguments = [];
 
     // Set in Setup.
     private PlayerRig _player = null!;
@@ -43,6 +44,7 @@ public sealed partial class SmokeRun : Node
         _scene = scene;
         _link = link;
         _player = scene.Player;
+        _arguments = arguments;
 
         // A key pressed here must be seen as just pressed by the scripts that run in the same frame.
         ProcessPriority = -100;
@@ -133,7 +135,10 @@ public sealed partial class SmokeRun : Node
         }
 
         MapPoint place = MapSpace.ToMap(places.MinBy(point => point.DistanceSquaredTo(me)));
-        _player.Warp(place.X, place.Z, 0f, what is "box" ? -0.6f : -0.05f);
+        float tilt = RunOptions.ValueOf(_arguments, "--tilt=") is string degrees
+            ? Mathf.DegToRad(float.Parse(degrees, CultureInfo.InvariantCulture))
+            : what is "box" ? -0.6f : -0.05f;
+        _player.Warp(place.X, place.Z, 0f, tilt);
         return true;
     }
 }

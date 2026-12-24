@@ -50,6 +50,22 @@ public sealed class PlayerWorkTests
     }
 
     [Fact]
+    public void PickUpLog_FromBeyondTheEndOfTheLog_ReachesTheLogNotItsMiddle()
+    {
+        (GameWorld world, _) = Start();
+        GridCell cell = GameWorld.MainOrigin.Offset(12, 0);
+        WoodTree tree = world.Woods.Plant(cell, cell.Center, 0, 1f)!;
+        world.Woods.Strike(tree, tree.Position + new MapPoint(1.5f, 0f), 1f, WoodTree.FullWood);
+        world.Woods.Pass(Woodland.FallSeconds + 0.1f);
+        Log log = world.Woods.Logs.First();
+        MapPoint beyondTheEnd = log.Position + (MapPoint.FromAngle(log.Angle) * 3.6f);
+
+        PlayerWork.SetPose(world, Player, beyondTheEnd, 0f, 0f, SurvivorAct.Idle);
+
+        PlayerWork.PickUpLog(world, Player, log.Id).ShouldBeTrue();
+    }
+
+    [Fact]
     public void PickUpLog_FromTooFar_IsRefused()
     {
         (GameWorld world, _) = Start();

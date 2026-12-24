@@ -92,7 +92,7 @@ public sealed partial class CampView : Node3D
         {
             if (node.Fire is not null)
             {
-                node.Fire.LightEnergy = 4.5f + (Mathf.Sin(_flicker * 9f) * 0.25f) + (Mathf.Sin(_flicker * 23f) * 0.15f);
+                node.Fire.LightEnergy = (_client.IsNight ? 4.5f : 2f) + (Mathf.Sin(_flicker * 9f) * 0.25f) + (Mathf.Sin(_flicker * 23f) * 0.15f);
             }
 
             if (node.Flood is not null)
