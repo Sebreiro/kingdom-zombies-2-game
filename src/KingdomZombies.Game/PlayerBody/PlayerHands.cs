@@ -90,7 +90,7 @@ public sealed partial class PlayerHands : Node3D
 
         Item? held = _link.Client.Held;
         bool isGun = held?.Template.Weapon is not null;
-        bool isFree = _rig.HasBody && !_rig.IsHeld && _busy <= 0f && !_rig.IsCarrying;
+        bool isFree = _rig.HasBody && !_rig.IsHeld && !_rig.IsBuilding && _busy <= 0f && !_rig.IsCarrying;
         _rig.IsAiming = isFree && isGun && Input.IsActionPressed("aim") && !_rig.IsSprinting;
         if (!isFree)
         {

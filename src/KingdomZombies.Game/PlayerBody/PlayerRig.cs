@@ -57,6 +57,9 @@ public sealed partial class PlayerRig : CharacterBody3D
     /// <summary>Set while a screen is open: the body then stands still and does not turn.</summary>
     public bool IsHeld { get; set; }
 
+    /// <summary>Set while the player places a building: the hands then leave the fire key alone.</summary>
+    public bool IsBuilding { get; set; }
+
     /// <summary>Set by the hands: aiming slows the walk and narrows the view.</summary>
     public bool IsAiming { get; set; }
 

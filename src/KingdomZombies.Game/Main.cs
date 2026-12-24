@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using Godot;
 using KingdomZombies.Application.Messages;
@@ -29,7 +30,8 @@ public sealed partial class Main : Node
         string[] arguments = OS.GetCmdlineUserArgs();
         if (arguments.Contains("--host", StringComparer.Ordinal))
         {
-            Error error = _link.Host("Host", GameLink.DefaultPort, seed: 1);
+            string? port = arguments.FirstOrDefault(argument => argument.StartsWith("--port=", StringComparison.Ordinal));
+            Error error = _link.Host("Host", port is null ? GameLink.DefaultPort : int.Parse(port[7..], CultureInfo.InvariantCulture), seed: 1);
             if (error != Error.Ok)
             {
                 GD.PushError($"The game cannot be hosted: {error}.");
@@ -50,7 +52,7 @@ public sealed partial class Main : Node
             {
                 SmokeRun smoke = new();
                 _scene.AddChild(smoke);
-                smoke.Setup(_scene.Player, arguments);
+                smoke.Setup(_scene, arguments);
                 _scene.IsUnattended = true;
             }
 

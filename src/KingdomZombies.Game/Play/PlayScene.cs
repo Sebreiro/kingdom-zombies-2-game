@@ -2,6 +2,7 @@ using Godot;
 using KingdomZombies.Application.Commands;
 using KingdomZombies.Application.Messages;
 using KingdomZombies.Application.Mirror;
+using KingdomZombies.Game.Bags;
 using KingdomZombies.Game.CampSite;
 using KingdomZombies.Game.Crowd;
 using KingdomZombies.Game.Guns;
@@ -30,6 +31,8 @@ public sealed partial class PlayScene : Node3D
     private ShotEffects _effects = null!;
     private SoundBank _sounds = null!;
     private HudScreen _hud = null!;
+    private CanvasLayer _screens = null!;
+    private InventoryScreen _inventory = null!;
 
     // Set in Setup.
     private GameLink _link = null!;
@@ -56,6 +59,9 @@ public sealed partial class PlayScene : Node3D
         _effects = Add(new ShotEffects());
         _sounds = Add(new SoundBank());
         _hud = Add(new HudScreen());
+        _screens = Add(new CanvasLayer { Layer = 2 });
+        _inventory = new InventoryScreen();
+        _screens.AddChild(_inventory);
     }
 
     /// <summary>Builds the scene from the world the host sent.</summary>
@@ -72,6 +78,7 @@ public sealed partial class PlayScene : Node3D
         _hands.Setup(_player, link, _effects, _sounds, _hud.Notice);
         _use.Setup(_player, link, Open);
         _hud.Setup(link, _player, _use);
+        _inventory.Setup(link, _sounds);
         _events = new EventShow(client, _sounds, _effects, _hud);
         _events.RememberNames();
         foreach (BuildingData building in client.Buildings.Values)
@@ -159,8 +166,34 @@ public sealed partial class PlayScene : Node3D
         }
     }
 
+    /// <summary>Opens a screen by its name, as a key would.</summary>
+    public void OpenWindow(string name)
+    {
+        if (name == "inventory")
+        {
+            _inventory.Open();
+        }
+    }
+
     public override void _Process(double delta)
     {
+        if (_player.HasBody && Input.IsActionJustPressed("inventory"))
+        {
+            if (_inventory.Visible)
+            {
+                _inventory.Close();
+            }
+            else if (!_player.IsHeld)
+            {
+                _inventory.Open();
+            }
+        }
+        else if (Input.IsActionJustPressed("pause") && _inventory.Visible)
+        {
+            _inventory.Close();
+        }
+
+        _player.IsHeld = _inventory.Visible;
         if (!IsUnattended)
         {
             Input.MouseMode = _player.IsHeld ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
@@ -173,6 +206,7 @@ public sealed partial class PlayScene : Node3D
         if (target.Kind == TargetKind.LootBox)
         {
             _link.Send(new OpenCommand(target.Id, 0));
+            _inventory.Open();
         }
     }
 

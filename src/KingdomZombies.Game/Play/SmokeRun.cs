@@ -8,7 +8,7 @@ namespace KingdomZombies.Game.Play;
 
 /// <summary>
 /// A run of the game for a check without a person at the keyboard. The arguments after "--" ask for it:
-/// "--warp=x,z,turn,tilt" puts the player somewhere, and "--snap=file" saves a picture of the screen after
+/// "--warp=x,z,turn,tilt" puts the player somewhere, "--open=name" opens a screen, and "--snap=file" saves a picture of the screen after
 /// "--snap-after=seconds" and ends the game.
 /// </summary>
 public sealed partial class SmokeRun : Node
@@ -20,6 +20,8 @@ public sealed partial class SmokeRun : Node
 
     // Set in Setup.
     private PlayerRig _player = null!;
+    private PlayScene _scene = null!;
+    private string? _open;
 
     /// <summary>Whether the arguments ask for such a run.</summary>
     public static bool IsAsked(string[] arguments)
@@ -27,9 +29,10 @@ public sealed partial class SmokeRun : Node
         return arguments.Any(argument => argument.StartsWith("--snap=", StringComparison.Ordinal) || argument.StartsWith("--warp=", StringComparison.Ordinal));
     }
 
-    public void Setup(PlayerRig player, string[] arguments)
+    public void Setup(PlayScene scene, string[] arguments)
     {
-        _player = player;
+        _scene = scene;
+        _player = scene.Player;
         foreach (string argument in arguments)
         {
             string value = argument[(argument.IndexOf('=', StringComparison.Ordinal) + 1)..];
@@ -40,6 +43,10 @@ public sealed partial class SmokeRun : Node
             else if (argument.StartsWith("--snap-after=", StringComparison.Ordinal))
             {
                 _snapAfter = double.Parse(value, CultureInfo.InvariantCulture);
+            }
+            else if (argument.StartsWith("--open=", StringComparison.Ordinal))
+            {
+                _open = value;
             }
             else if (argument.StartsWith("--warp=", StringComparison.Ordinal))
             {
@@ -57,6 +64,12 @@ public sealed partial class SmokeRun : Node
         }
 
         _snapAfter -= delta;
+        if (_open is not null && _snapAfter <= 2d && _player.HasBody)
+        {
+            _scene.OpenWindow(_open);
+            _open = null;
+        }
+
         if (_snapPath is not null && _snapAfter <= 0d)
         {
             GetViewport().GetTexture().GetImage().SavePng(_snapPath);
