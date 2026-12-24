@@ -57,7 +57,9 @@ public sealed class CampLife
         int food = (int)MathF.Ceiling(mouths.Length * FoodPerDay * (1f - saved));
         int water = mouths.Length * WaterPerDay;
         int served = world.Camp.Stash.Take(ItemIds.Food, food) + world.Camp.Stash.Take(ItemIds.Water, water);
-        float missing = 1f - (served / (float)Math.Max(1, food + water));
+
+        // A camp of players only has nobody to feed: players eat what they carry.
+        float missing = food + water == 0 ? 0f : 1f - (served / (float)(food + water));
         if (missing > 0.01f)
         {
             world.Changes.Happened(GameEventKind.FoodRanOut, world.Camp.Main.Center);

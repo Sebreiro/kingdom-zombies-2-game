@@ -15,6 +15,7 @@ public static class SurvivorHarm
     private const float ReductionPerClass = 0.13f;
     private const float MostReduction = 0.75f;
     private const float WearPerBlow = 1.5f;
+    private const float FractureChance = 0.07f;
 
     private static readonly (BodyPart Part, int Weight)[] _spread =
     [
@@ -56,6 +57,13 @@ public static class SurvivorHarm
 
     private static void Wound(BodyHealth health, BodyPart part, SeededRandom random)
     {
+        // Only an arm or a leg breaks: the health ignores the call for another part.
+        if (random.Chance(FractureChance))
+        {
+            health.Fracture(part);
+        }
+
+
         if (random.Chance(0.05f))
         {
             health.Bleed(part, BleedLevel.Heavy);

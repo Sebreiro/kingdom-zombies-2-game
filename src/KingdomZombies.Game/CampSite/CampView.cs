@@ -95,6 +95,11 @@ public sealed partial class CampView : Node3D
                 node.Fire.LightEnergy = 4.5f + (Mathf.Sin(_flicker * 9f) * 0.25f) + (Mathf.Sin(_flicker * 23f) * 0.15f);
             }
 
+            if (node.Flood is not null)
+            {
+                node.Flood.Visible = _client.IsNight;
+            }
+
             if (node.Door is not null)
             {
                 bool isOpen = _client.Now.Survivors.Any(survivor => MapSpace.ToScene(survivor.X, survivor.Z).DistanceTo(node.Holder.Position) < DoorReach);
@@ -125,6 +130,12 @@ public sealed partial class CampView : Node3D
         {
             node.Fire = new OmniLight3D { LightColor = new Color(1f, 0.55f, 0.2f), OmniRange = 26f, OmniAttenuation = 0.7f, Position = new Vector3(0f, 1.6f, 0f) };
             flame.AddChild(node.Fire);
+        }
+
+        if (building.Kind == BuildingKind.CampCenter && building.Level >= BuildingDefinition.MaximumLevel)
+        {
+            node.Flood = new OmniLight3D { LightColor = new Color(0.85f, 0.92f, 1f), LightEnergy = 3f, OmniRange = 46f, OmniAttenuation = 0.6f, Position = new Vector3(0f, 7.5f, 0f) };
+            model.AddChild(node.Flood);
         }
     }
 

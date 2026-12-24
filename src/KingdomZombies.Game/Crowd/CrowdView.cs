@@ -148,7 +148,6 @@ public sealed partial class CrowdView : Node3D
             if (state.Kind == ZombieKind.Armored)
             {
                 view.Attach("vest", "chest", ModelLibrary.Create("gear/plate_vest"), Vector3.Zero);
-                view.Attach("helmet", "head", ModelLibrary.Create("gear/helmet"), Vector3.Zero);
             }
 
             _zombies[state.Id] = view;

@@ -3,6 +3,7 @@ using Godot;
 using KingdomZombies.Application.Commands;
 using KingdomZombies.Application.Messages;
 using KingdomZombies.Application.Mirror;
+using KingdomZombies.Core.Inventory;
 using KingdomZombies.Core.Simulation;
 using KingdomZombies.Core.Survivors;
 using KingdomZombies.Core.Terrain;
@@ -189,7 +190,9 @@ public sealed partial class PlayerRig : CharacterBody3D
         IsSprinting = !IsHeld && Input.IsActionPressed("sprint") && input.Y < -0.1f && Stance == Stance.Standing
             && Stamina > 1f && !IsAiming && !isCarrying;
         HealthData health = _link.Client.Self.Health;
-        float speed = _speeds[(int)Stance] * health.LegFactor * (IsSprinting ? 1.7f : 1f) * (IsAiming ? 0.6f : 1f) * (isCarrying ? 0.68f : 1f);
+        float weight = _link.Client.Gear.TotalWeight;
+        float speed = _speeds[(int)Stance] * health.LegFactor * Burden.SpeedFactor(weight)
+            * (IsSprinting ? 1.7f : 1f) * (IsAiming ? 0.6f : 1f) * (isCarrying ? 0.68f : 1f);
         Vector3 wish = new Basis(Vector3.Up, _yaw) * new Vector3(input.X, 0f, input.Y) * speed;
         Vector3 velocity = Velocity;
         velocity.X = Mathf.MoveToward(velocity.X, wish.X, seconds * 30f);
@@ -198,12 +201,12 @@ public sealed partial class PlayerRig : CharacterBody3D
         if (IsOnFloor() && !IsHeld && Input.IsActionJustPressed("jump") && Stance == Stance.Standing && Stamina > JumpCost)
         {
             velocity.Y = JumpSpeed;
-            Stamina -= JumpCost;
+            Stamina -= JumpCost * Burden.StaminaFactor(weight);
         }
 
         Velocity = velocity;
         MoveAndSlide();
-        Stamina = Mathf.Clamp(Stamina + ((IsSprinting ? -SprintCost : StaminaGain) * seconds), 0f, MostStamina);
+        Stamina = Mathf.Clamp(Stamina + ((IsSprinting ? -SprintCost * Burden.StaminaFactor(weight) : StaminaGain) * seconds), 0f, MostStamina);
         float edge = WorldMap.Metres - 1f;
         GlobalPosition = new Vector3(Mathf.Clamp(GlobalPosition.X, 1f, edge), Mathf.Max(GlobalPosition.Y, 0f), Mathf.Clamp(GlobalPosition.Z, 1f, edge));
     }

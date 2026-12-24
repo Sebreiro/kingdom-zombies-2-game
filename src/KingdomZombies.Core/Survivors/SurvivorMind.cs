@@ -38,7 +38,18 @@ public static class SurvivorMind
             return;
         }
 
-        if (isGuard)
+        if (isGuard && isCalled && !errand.HasArmed && SurvivorArms.NeedsGun(world, survivor))
+        {
+            // A guard without a gun that fires is of no use on a tower: they fetch one first.
+            if (survivor.IsElevated)
+            {
+                survivor.IsElevated = false;
+                survivor.Position = Travel.Beside(world, workplace!, survivor.Position);
+            }
+
+            GuardDuty.Arm(world, survivor, seconds);
+        }
+        else if (isGuard)
         {
             GuardDuty.Stand(world, survivor, workplace!, seconds);
         }

@@ -36,6 +36,24 @@ internal static class GuardDuty
         }
     }
 
+    /// <summary>Sends a survivor to the stash for a weapon. Returns true once they have been there.</summary>
+    public static bool Arm(GameWorld world, Survivor survivor, float seconds)
+    {
+        Errand errand = survivor.Errand;
+        if (errand.HasArmed)
+        {
+            return true;
+        }
+
+        if (Travel.Go(world, survivor, world.StashPoint, StashReach, Travel.RunSpeed, seconds))
+        {
+            SurvivorArms.ArmFromStash(world, survivor);
+            errand.HasArmed = true;
+        }
+
+        return false;
+    }
+
     /// <summary>
     /// Sends a survivor who is called to arms to the stash for a weapon, then to a place around the main building,
     /// each survivor to their own.
@@ -43,14 +61,8 @@ internal static class GuardDuty
     public static void Defend(GameWorld world, Survivor survivor, float seconds)
     {
         Errand errand = survivor.Errand;
-        if (!errand.HasArmed)
+        if (!Arm(world, survivor, seconds))
         {
-            if (Travel.Go(world, survivor, world.StashPoint, StashReach, Travel.RunSpeed, seconds))
-            {
-                SurvivorArms.ArmFromStash(world, survivor);
-                errand.HasArmed = true;
-            }
-
             return;
         }
 

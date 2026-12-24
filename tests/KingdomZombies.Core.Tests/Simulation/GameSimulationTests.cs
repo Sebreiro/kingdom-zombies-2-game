@@ -69,6 +69,20 @@ public sealed class GameSimulationTests
     }
 
     [Fact]
+    public void Step_AtDawnWithOnlyPlayersInTheCamp_DoesNotCallTheCampHungry()
+    {
+        GameSimulation simulation = new(TestWorlds.Empty());
+        GameWorld world = simulation.World;
+        TestWorlds.AddSurvivor(world, 0f, 8f);
+        world.Join(1, "Ann");
+        world.Clock.SetFraction(0.999f);
+
+        TestWorlds.Run(simulation, 5f);
+
+        world.Changes.Events.Select(gameEvent => gameEvent.Kind).ShouldNotContain(GameEventKind.FoodRanOut);
+    }
+
+    [Fact]
     public void Step_WithAWaterCollector_FillsBottlesByItself()
     {
         GameSimulation simulation = new(TestWorlds.Empty());

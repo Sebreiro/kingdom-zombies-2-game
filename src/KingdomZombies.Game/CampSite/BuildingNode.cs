@@ -26,6 +26,9 @@ internal sealed class BuildingNode
     /// <summary>The fire of a camp center, or null.</summary>
     public OmniLight3D? Fire { get; set; }
 
+    /// <summary>The floodlight of a camp center of the top level, lit at night, or null.</summary>
+    public OmniLight3D? Flood { get; set; }
+
     /// <summary>How high above the ground a guard stands, or zero.</summary>
     public float GuardHeight { get; set; }
 }

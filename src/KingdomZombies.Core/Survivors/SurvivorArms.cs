@@ -75,10 +75,16 @@ internal static class SurvivorArms
         return gun.Chambered is not null;
     }
 
+    /// <summary>Tells whether a trip to the stash can give a survivor a firearm: the camp allows it and they have none that fires.</summary>
+    public static bool NeedsGun(GameWorld world, Survivor survivor)
+    {
+        return world.Camp.MainLevel >= ArmedFromMainLevel && ReadyGun(world, survivor) is null;
+    }
+
     /// <summary>Hands an unarmed survivor a firearm from the stash that has rounds, when the camp allows it.</summary>
     public static void ArmFromStash(GameWorld world, Survivor survivor)
     {
-        if (world.Camp.MainLevel < ArmedFromMainLevel || ReadyGun(world, survivor) is not null)
+        if (!NeedsGun(world, survivor))
         {
             return;
         }

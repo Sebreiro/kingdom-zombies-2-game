@@ -1,6 +1,7 @@
 using KingdomZombies.Core.Camp;
 using KingdomZombies.Core.Forest;
 using KingdomZombies.Core.Geometry;
+using KingdomZombies.Core.Inventory;
 using KingdomZombies.Core.Items.Catalog;
 using KingdomZombies.Core.Simulation;
 using KingdomZombies.Core.Survivors;
@@ -85,5 +86,26 @@ public sealed class SurvivorWorkTests
 
         guard.IsElevated.ShouldBeTrue();
         guard.Position.ShouldBe(tower.Center);
+    }
+
+    [Fact]
+    public void Step_GuardWithoutAGunWhenTheAlarmRings_FetchesOneFromTheStashFirst()
+    {
+        GameWorld world = TestWorlds.Empty();
+        world.Store(ItemIds.Wood, 60);
+        world.Store(ItemIds.Scrap, 20);
+        world.Store(ItemIds.Cloth, 10);
+        world.Camp.Upgrade(world.Camp.Main);
+        world.Camp.AddWork(world.Camp.Main, 90f);
+        world.Camp.Stash.Add(world.Items.Build(WeaponBuilds.Of("akm")));
+        Survivor guard = TestWorlds.AddSurvivor(world, 0f, 8f);
+        TestWorlds.AddWorkplace(world, BuildingKind.Watchtower, 6, 5, guard);
+        world.Camp.IsAlarmRaised = true;
+        GameSimulation simulation = new(world);
+
+        TestWorlds.Run(simulation, 40f);
+
+        guard.Equipment.In(EquipmentSlot.FirstWeapon).ShouldNotBeNull();
+        guard.IsElevated.ShouldBeTrue();
     }
 }

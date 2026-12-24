@@ -19,11 +19,11 @@ The main building holds the stash: tabs of item cells, as many as are needed. Ev
 
 ## The night
 
-The first night is quiet. From the second night on, zombies come out of the dark at the edge of the map, more of them each night. They go for the camp, and where a wall or a tower stands in the way they tear it down. Every survivor defends: guards shoot from the towers, the others fight at the fire with what they carry.
+The first night is quiet. From the second night on, zombies come out of the dark 70 to 95 metres from the camp, eight on the second night and six more each night after, and more again for every extra player. They go for the camp, turn on a survivor they see and toward a shot they hear, and where a wall or a tower stands in the way they tear it down. Every survivor defends: guards shoot from the towers, the others fight at the fire with what they carry. At dawn the zombies of the wave burn away.
 
 ## Death
 
-A player who dies takes over one of the remaining survivors, chosen at random, with what that survivor carries. With no survivor left the camp is lost.
+A player who dies takes over one of the remaining survivors, chosen at random, with what that survivor carries. With no survivor left the game says the camp is lost; the world runs on, and a player without a body waits for a survivor to arrive.
 
 ## Playing together
 
@@ -34,8 +34,9 @@ One player hosts and the others join over the local network, by a list of games 
 | Area | Code |
 | --- | --- |
 | Items, cells, stash | `Items/`, `Inventory/` in Core |
-| Rifles, parts, ammunition, armor, health | `Weapons/`, `Ballistics/`, `Health/` in Core |
-| Buildings, workers, trees | `Camp/`, `Survivors/`, `Forestry/` in Core |
-| Zombies, waves, the clock | `Zombies/`, `DayCycle/` in Core |
+| Rifles, ammunition against armor, health | `Weapons/`, `Ballistics/`, `Health/` in Core; the parts, rounds and armor are data in `Items/Catalog/` |
+| Buildings, workers, trees | `Camp/`, `Survivors/`, `Forest/` in Core |
+| Zombies, waves, the clock | `Horde/`, `Daylight/` in Core |
+| The map, loot, what a player may do | `Terrain/`, `Loot/`, `Players/` in Core |
 | Commands, what a screen shows, what is sent to the other players | Application |
 | What a player sees, hears and presses | Game |

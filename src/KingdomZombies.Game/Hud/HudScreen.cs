@@ -116,7 +116,10 @@ public sealed partial class HudScreen : CanvasLayer
         _noticeLeft -= seconds;
         _notice.Visible = _noticeLeft > 0f;
         _hurt = Math.Max(0f, _hurt - seconds);
-        _pain.Color = new Color(0.7f, 0f, 0f, _hurt * 0.6f);
+
+        // A hit flashes red; pain that no painkiller dulls keeps a red pulse on the view.
+        float ache = health.IsInPain ? 0.1f + (0.05f * MathF.Sin(Time.GetTicksMsec() * 0.004f)) : 0f;
+        _pain.Color = new Color(0.7f, 0f, 0f, Math.Max(_hurt * 0.6f, ache));
         for (int index = _lines.Count - 1; index >= 0; index--)
         {
             _lines[index] = (_lines[index].Text, _lines[index].Left - seconds);

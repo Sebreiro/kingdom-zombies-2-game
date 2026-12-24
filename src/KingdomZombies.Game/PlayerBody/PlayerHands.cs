@@ -48,6 +48,7 @@ public sealed partial class PlayerHands : Node3D
     private Node3D _pivot = null!;
     private SpotLight3D _torch = null!;
     private bool _isPocketTorchOn;
+    private float _aimSpeed = 7f;
 
     // Set in Setup.
     private PlayerRig _rig = null!;
@@ -154,7 +155,11 @@ public sealed partial class PlayerHands : Node3D
         bool isGun = held.Template.Weapon is not null;
         _muzzle = isGun ? WeaponModel.MuzzleEnd(_model) : Vector3.Zero;
         _sightHeight = isGun ? WeaponModel.SightHeight(_model, held) : 0f;
-        _rig.Zoom = isGun ? WeaponAssembly.Measure(held).Zoom : 1f;
+        WeaponNumbers? numbers = isGun ? WeaponAssembly.Measure(held) : null;
+        _rig.Zoom = numbers?.Zoom ?? 1f;
+
+        // A handy weapon comes up to the eye faster than a clumsy one.
+        _aimSpeed = 4f + (Math.Clamp(numbers?.Ergonomics ?? 50f, 0f, 100f) * 0.06f);
     }
 
     // Returns true when a key was taken that keeps the hands from shooting this frame.
@@ -343,7 +348,7 @@ public sealed partial class PlayerHands : Node3D
     // Puts the item where the hands hold it now: at the hip, at the eye, dipped while busy, in the arc of a swing.
     private void Place(float seconds, bool isGun)
     {
-        _aim = Mathf.MoveToward(_aim, _rig.IsAiming ? 1f : 0f, seconds * 7f);
+        _aim = Mathf.MoveToward(_aim, _rig.IsAiming ? 1f : 0f, seconds * _aimSpeed);
         _kick = Mathf.MoveToward(_kick, 0f, seconds * 7f);
         _bob += seconds * _rig.GroundSpeed * 2.4f;
         Vector3 sway = new Vector3(Mathf.Sin(_bob) * 0.007f, Mathf.Abs(Mathf.Cos(_bob)) * 0.006f, 0f) * (1f - _aim);

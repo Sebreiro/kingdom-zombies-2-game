@@ -153,7 +153,11 @@ public sealed class GameWorld
         if (_players.TryGetValue(survivor.PlayerId, out PlayerSeat? seat))
         {
             seat.SurvivorId = 0;
-            Seat(seat, pouch);
+            if (!Seat(seat, pouch) && pouch is not null)
+            {
+                // Nobody is left to carry it on: it stays where its owner fell.
+                Loot.PileAt(survivor.Position).Grid.TryAdd(pouch);
+            }
         }
 
         if (Survivors.Count == 0)
@@ -178,11 +182,12 @@ public sealed class GameWorld
         }
     }
 
-    private void Seat(PlayerSeat seat, Item? pouch)
+    // Gives a player a survivor nobody plays. False when there is none.
+    private bool Seat(PlayerSeat seat, Item? pouch)
     {
         if (Survivors.FreeBody() is not Survivor body)
         {
-            return;
+            return false;
         }
 
         body.PlayerId = seat.Id;
@@ -203,5 +208,6 @@ public sealed class GameWorld
 
         body.TouchGear();
         Changes.Happened(GameEventKind.PlayerTookOver, body.Position, body.Id, seat.Id);
+        return true;
     }
 }

@@ -62,6 +62,21 @@ public sealed class GameWorldTests
     }
 
     [Fact]
+    public void Bury_PlayerWithAPouchAndNoSurvivorLeft_LeavesThePouchWhereTheyFell()
+    {
+        GameWorld world = TestWorlds.Empty();
+        TestWorlds.AddSurvivor(world, 0f, 8f);
+        world.Join(1, "Ann");
+        Survivor only = world.BodyOf(1)!;
+        Item pouch = world.Items.Create("pouch_small");
+        only.Equipment.TryEquip(pouch, EquipmentSlot.Pouch);
+
+        world.Bury(only);
+
+        world.Loot.Boxes.SelectMany(box => box.Grid.Placements).Select(placement => placement.Item).ShouldContain(pouch);
+    }
+
+    [Fact]
     public void Bury_TheLastSurvivor_LosesTheCamp()
     {
         GameWorld world = TestWorlds.Empty();
