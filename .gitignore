@@ -19,6 +19,9 @@ TestResults/
 # Per-machine Claude Code settings.
 .claude/settings.local.json
 
+# Per-machine local files.
+.local/
+
 # OS file-browser metadata.
 Thumbs.db
 Desktop.ini
